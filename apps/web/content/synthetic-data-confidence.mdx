@@ -1,0 +1,45 @@
+---
+title: Synthetic data without synthetic confidence
+description: How to use generated datasets for coverage and privacy without mistaking realism for evidence.
+publishedAt: "2026-10-29"
+author: Dusker AI Research
+category: Guides
+image: /blog/synthetic-data.svg
+tags:
+  - synthetic-data
+  - evaluation
+  - datasets
+draft: false
+---
+
+Synthetic data can make rare cases visible, reduce exposure of sensitive records, and accelerate early experimentation. It can also create a polished mirror of the assumptions used to generate it.
+
+The central risk is circularity: a model generates examples, another model learns from them, and a model-based evaluator confirms that the outputs look right. Every component may share the same blind spots.
+
+## Choose a narrow job for synthetic data
+
+Generated examples are strongest when the desired structure is known and the missing coverage is specific. They can exercise parser boundaries, simulate combinations of documented attributes, or expand a small set of expert-authored scenarios.
+
+They are weaker as evidence about how real people speak, what failures occur naturally, or how frequently cases appear in production.
+
+## Anchor generation in observed reality
+
+Begin with a taxonomy built from real, consented, and appropriately governed data. Generate within defined gaps, then compare synthetic and real distributions across language, length, complexity, and label frequency.
+
+Similarity is not enough. Ask domain experts whether generated cases preserve causal relationships and operational constraints.
+
+<Callout type="warning" title="Fluency is not fidelity">
+  Synthetic examples can sound more coherent than real requests. That
+  cleanliness may make a system look better while removing exactly the ambiguity
+  it must handle.
+</Callout>
+
+## Preserve provenance
+
+Every record should indicate how it was created, which model and prompt produced it, what seed material was used, and which reviews it passed. Provenance makes it possible to remove a flawed generation batch and measure dependence on synthetic data.
+
+## Keep a real-data holdout
+
+Final claims should be tested on a representative real-data set that was not used to design generation prompts. Report synthetic and real performance separately. A gain on generated data is a development signal, not proof of production improvement.
+
+Synthetic data is most useful as a coverage tool. It helps teams ask more questions and test known boundaries. Confidence still comes from independent evidence, transparent provenance, and performance on the world the system will actually encounter.

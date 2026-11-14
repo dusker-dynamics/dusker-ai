@@ -1,0 +1,56 @@
+---
+title: A field guide to reproducible AI research
+description: Simple practices that turn promising experiments into results another team can verify and build on.
+publishedAt: "2026-11-05"
+author: Dusker AI Research
+category: AI research
+image: /blog/reproducible-research.svg
+tags:
+  - research
+  - reproducibility
+  - experiments
+draft: false
+---
+
+AI experiments are unusually sensitive to hidden context. A model alias changes, a dataset is cleaned in place, or a system prompt lives only in a notebook cell. The result may look convincing while being impossible to reproduce a week later.
+
+Reproducibility is not paperwork added after discovery. It is the infrastructure that lets a team distinguish a real improvement from a lucky run.
+
+## Record the complete experimental state
+
+The minimum useful record includes model and provider versions, prompts, decoding settings, tool definitions, dataset revisions, evaluator versions, and code commits. Store this state next to the result rather than reconstructing it later.
+
+For hosted models, save request and response metadata. A friendly model name is not enough when providers update weights behind an alias.
+
+## Separate exploration from confirmation
+
+Exploration should be fast and permissive. Try ideas, inspect examples, and change direction. Confirmation is different: freeze the hypothesis and evaluation protocol before running the final comparison.
+
+This separation reduces the temptation to tune the measurement after seeing the answer. It also keeps the test set from quietly becoming training material for the prompt.
+
+### Report distributions, not just averages
+
+AI behavior varies across runs and task slices. Report confidence intervals and per-category results. A two-point average gain can conceal a major regression for one language, customer segment, or difficulty level.
+
+<Callout type="warning" title="One run is a demonstration, not a result">
+  Repeat stochastic experiments with fixed seed sets and report variation. When
+  deterministic replay is unavailable, preserve raw outputs for audit.
+</Callout>
+
+## Make the artifact runnable
+
+A strong research artifact should include:
+
+1. a versioned environment or lockfile;
+2. immutable input identifiers;
+3. one command that runs the experiment;
+4. one command that regenerates tables and figures;
+5. a short limitations note describing what was not tested.
+
+The goal is not to eliminate every source of variation. It is to make important variation visible and to give another researcher a credible path to the same conclusion.
+
+## Treat negative results as reusable knowledge
+
+Failed approaches disappear easily, so teams repeat them. Keep concise experiment notes that explain what changed, what was expected, and what evidence rejected the idea. Negative results become valuable when future work can search and compare them.
+
+Reproducible research moves a team from memorable demos to cumulative progress. Each experiment becomes a stable step another person can inspect, challenge, and extend.

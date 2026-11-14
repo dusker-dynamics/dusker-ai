@@ -1,0 +1,61 @@
+---
+title: AI benchmarks that survive contact with users
+description: A practical framework for measuring AI quality when leaderboard scores stop telling the whole story.
+publishedAt: "2026-11-10"
+author: Dusker AI Research
+category: Benchmarks
+image: /blog/ai-benchmarks.svg
+tags:
+  - benchmarks
+  - evaluation
+  - reliability
+featured: true
+draft: false
+---
+
+AI benchmarks are useful compression. They turn thousands of model responses into a score that teams can compare, track, and discuss. The problem begins when that score becomes a substitute for understanding the product.
+
+A model can improve on a public benchmark while getting worse at the work your users actually do. Useful evaluation starts by treating the benchmark as an instrument, not the objective.
+
+## Start with the decision
+
+Before writing an evaluation set, name the decision it will support. Are you choosing a model, checking a prompt change, or deciding whether an agent is safe to release? Each decision needs different evidence.
+
+For model selection, broad capability and cost matter. For a prompt change, paired examples from your own traffic are stronger. For a release, failure severity and recovery behavior matter as much as average quality.
+
+<Callout type="info" title="A benchmark should change an action">
+  If a score cannot tell the team whether to ship, revise, or investigate, it is
+  probably a dashboard metric rather than an evaluation.
+</Callout>
+
+## Build a representative task set
+
+A durable task set combines three sources:
+
+- frequent requests that represent the center of usage;
+- difficult edge cases with meaningful business impact;
+- adversarial cases that expose unsafe or misleading behavior.
+
+Do not sample only successful production traces. Include abandoned sessions, corrections, escalations, and cases where users quietly worked around the system. Those traces often contain the most valuable evidence.
+
+### Weight failures by consequence
+
+Not every miss has equal cost. A slightly awkward summary is different from a fabricated compliance statement. We use severity-weighted scoring so a small number of critical failures cannot hide behind a high average.
+
+## Measure the system, not only the answer
+
+Agentic systems need measurements beyond final-answer similarity. Track whether the agent selected the right tool, used trustworthy evidence, respected permissions, and recovered when a dependency failed.
+
+A compact scorecard can include:
+
+1. **Outcome quality** — was the user’s goal achieved?
+2. **Grounding** — can important claims be traced to evidence?
+3. **Process quality** — were tools and intermediate steps appropriate?
+4. **Efficiency** — how much time, cost, and user effort did the result require?
+5. **Recovery** — did the system notice and repair a bad path?
+
+## Keep humans in the calibration loop
+
+LLM judges make large evaluation runs affordable, but they inherit biases from their prompts and reference material. Calibrate them regularly against expert reviewers. Track disagreement, not just correlation, and inspect the examples where the judge is confidently wrong.
+
+The best benchmark is not the one with the most rows. It is the one your team trusts enough to use before every meaningful change—and updates whenever the product or its users change.

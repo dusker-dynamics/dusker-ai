@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Reasoning graph illustration</title><desc id="desc">Connected decision nodes form a branching reasoning graph.</desc>
+  <defs><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="#DEDCD7"/></pattern></defs>
+  <rect width="1600" height="900" fill="#F7F7F4"/><rect width="1600" height="900" fill="url(#p)"/>
+  <g fill="none" stroke="#242124" stroke-width="8" stroke-linecap="round"><path d="M290 450H520"/><path d="M650 450C770 450 740 270 870 270H1050"/><path d="M650 450C770 450 740 630 870 630H1050"/><path d="M1180 270c130 0 80 180 210 180"/><path d="M1180 630c130 0 80-180 210-180"/></g>
+  <g stroke="#242124" stroke-width="7"><rect x="180" y="380" width="220" height="140" rx="70" fill="#242124"/><rect x="510" y="380" width="170" height="140" rx="36" fill="#A99BFF"/><rect x="860" y="200" width="330" height="140" rx="36" fill="#93C5FD"/><rect x="860" y="560" width="330" height="140" rx="36" fill="#B7E4C7"/><circle cx="1390" cy="450" r="86" fill="#FFB98A"/></g>
+  <g fill="#FFF"><circle cx="250" cy="450" r="14"/><circle cx="290" cy="450" r="14"/><circle cx="330" cy="450" r="14"/></g><path d="M925 270h200M925 630h200" stroke="#242124" stroke-width="12" stroke-linecap="round"/><path d="m1360 450 20 20 42-48" fill="none" stroke="#242124" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

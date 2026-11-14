@@ -1,0 +1,110 @@
+{
+  "categories": [
+    {
+      "id": "engineering-ai",
+      "label": "Engineering & AI",
+      "description": "Build, evaluate, and operate dependable AI systems and the infrastructure behind them."
+    },
+    {
+      "id": "product-program",
+      "label": "Product & Program",
+      "description": "Turn research and customer needs into clear products, priorities, and delivery plans."
+    },
+    {
+      "id": "sales-partnerships",
+      "label": "Sales & Partnerships",
+      "description": "Help organizations understand where rigorous AI evaluation and engineering create value."
+    },
+    {
+      "id": "people-operations",
+      "label": "People & Operations",
+      "description": "Create the systems, hiring practices, and team environment that help excellent work happen."
+    }
+  ],
+  "positions": [
+    {
+      "id": "ENG-AI-001",
+      "slug": "ai-engineer",
+      "title": "AI Engineer",
+      "categoryId": "engineering-ai",
+      "department": "AI Engineering",
+      "location": "Jaipur or Remote, India",
+      "workplaceType": "Hybrid / Remote",
+      "employmentType": "Full-time",
+      "experience": "3+ years",
+      "postedAt": "2026-11-11",
+      "applyEmail": "info@dusker.ai",
+      "mdxFile": "ai-engineer.mdx"
+    },
+    {
+      "id": "ENG-EVAL-002",
+      "slug": "ai-evaluation-engineer",
+      "title": "AI Evaluation Engineer",
+      "categoryId": "engineering-ai",
+      "department": "Research Engineering",
+      "location": "Jaipur or Remote, India",
+      "workplaceType": "Hybrid / Remote",
+      "employmentType": "Full-time",
+      "experience": "3+ years",
+      "postedAt": "2026-11-11",
+      "applyEmail": "info@dusker.ai",
+      "mdxFile": "ai-evaluation-engineer.mdx"
+    },
+    {
+      "id": "PROD-PM-001",
+      "slug": "product-manager-ai-platform",
+      "title": "Product Manager, AI Platform",
+      "categoryId": "product-program",
+      "department": "Product",
+      "location": "Jaipur or Remote, India",
+      "workplaceType": "Hybrid / Remote",
+      "employmentType": "Full-time",
+      "experience": "4+ years",
+      "postedAt": "2026-11-11",
+      "applyEmail": "info@dusker.ai",
+      "mdxFile": "product-manager-ai-platform.mdx"
+    },
+    {
+      "id": "PROG-TPM-002",
+      "slug": "technical-program-manager",
+      "title": "Technical Program Manager",
+      "categoryId": "product-program",
+      "department": "Program Management",
+      "location": "Jaipur or Remote, India",
+      "workplaceType": "Hybrid / Remote",
+      "employmentType": "Full-time",
+      "experience": "4+ years",
+      "postedAt": "2026-11-11",
+      "applyEmail": "info@dusker.ai",
+      "mdxFile": "technical-program-manager.mdx"
+    },
+    {
+      "id": "GTM-SALES-001",
+      "slug": "enterprise-sales-lead",
+      "title": "Enterprise Sales Lead",
+      "categoryId": "sales-partnerships",
+      "department": "Go-to-Market",
+      "location": "India",
+      "workplaceType": "Remote with travel",
+      "employmentType": "Full-time",
+      "experience": "5+ years",
+      "postedAt": "2026-11-11",
+      "applyEmail": "info@dusker.ai",
+      "mdxFile": "enterprise-sales-lead.mdx"
+    },
+    {
+      "id": "PEOPLE-HR-001",
+      "slug": "people-operations-talent-partner",
+      "title": "People Operations & Talent Partner",
+      "categoryId": "people-operations",
+      "department": "People",
+      "location": "Jaipur, Rajasthan, India",
+      "workplaceType": "Hybrid",
+      "employmentType": "Full-time",
+      "experience": "4+ years",
+      "postedAt": "2026-11-11",
+      "applyEmail": "info@dusker.ai",
+      "mdxFile": "people-operations-talent-partner.mdx"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+---
+title: Reasoning graphs make agent decisions inspectable
+description: Why branching, evidence-aware reasoning graphs are replacing fragile linear chains in production AI systems.
+publishedAt: "2026-11-08"
+author: Dusker AI Research
+category: Reasoning
+image: /blog/reasoning-graphs.svg
+tags:
+  - reasoning
+  - graphs
+  - agents
+draft: false
+---
+
+Linear chains are a convenient way to explain model reasoning: one step follows another until an answer appears. Real work is rarely that tidy. Useful agents branch, compare evidence, revise assumptions, and sometimes return to an earlier decision.
+
+A reasoning graph makes that structure explicit. Nodes represent claims, observations, tool results, or decisions. Edges describe how one piece of information supports, contradicts, or depends on another.
+
+## From traces to structure
+
+Most agent platforms already capture traces. A trace tells you what happened in time. A reasoning graph adds meaning: why a step mattered and which later decisions depend on it.
+
+That distinction becomes important during debugging. If a source turns out to be stale, a graph can identify every conclusion derived from it. In a long text trace, the same investigation becomes manual archaeology.
+
+## A useful node model
+
+We have found four node types sufficient for many systems:
+
+- **Observation** — data returned by a user, tool, or environment;
+- **Hypothesis** — an interpretation that may still be revised;
+- **Action** — a tool call or operation that changes state;
+- **Decision** — a selected path with an explicit confidence and rationale.
+
+Edges should stay equally legible. Labels such as `supports`, `contradicts`, `requires`, and `replaces` are more useful than generic connections.
+
+<Callout type="idea" title="Keep uncertainty visible">
+  Confidence belongs on the claim it describes, not only on the final answer.
+  Local uncertainty helps the system choose where to gather more evidence.
+</Callout>
+
+## Graphs enable targeted recovery
+
+When an action fails, a linear agent often restarts or improvises from the latest message. A graph can preserve valid branches and repair only the affected path. That reduces repeated tool calls and makes recovery more predictable.
+
+The same structure enables parallel work. Independent branches can gather evidence simultaneously, then join at a decision node with clear merge criteria.
+
+## Avoid graph theater
+
+Adding nodes does not automatically make reasoning trustworthy. A graph is valuable only when its structure affects execution, evaluation, or review. Generated explanations that merely decorate an opaque decision can create false confidence.
+
+Start small: capture evidence and decisions around one high-risk workflow. Use the graph to answer concrete questions during incidents. Expand it only when the additional structure improves diagnosis or control.
+
+Reasoning graphs are not a promise that models think like diagrams. They are an engineering interface—a way to make complex AI behavior easier for people and systems to inspect, test, and repair.

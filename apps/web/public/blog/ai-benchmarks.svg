@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">AI benchmark dashboard illustration</title>
+  <desc id="desc">A clean abstract benchmark dashboard with score bars and evaluation markers.</desc>
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#6C5CE7"/><stop offset="1" stop-color="#2D8CFF"/></linearGradient><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#E9E9E5"/></pattern></defs>
+  <rect width="1600" height="900" fill="#F7F7F4"/><rect width="1600" height="900" fill="url(#p)"/>
+  <rect x="235" y="158" width="1130" height="584" rx="28" fill="#FFF" stroke="#D9D9D4" stroke-width="3"/>
+  <circle cx="292" cy="211" r="9" fill="#FF6B6B"/><circle cx="324" cy="211" r="9" fill="#FFD166"/><circle cx="356" cy="211" r="9" fill="#7AD6A0"/>
+  <path d="M300 646V332M300 646H1295" stroke="#CFCFCA" stroke-width="3"/>
+  <rect x="390" y="468" width="110" height="178" rx="12" fill="#DCD8FF"/><rect x="546" y="401" width="110" height="245" rx="12" fill="#B8D8FF"/><rect x="702" y="346" width="110" height="300" rx="12" fill="url(#g)"/><rect x="858" y="430" width="110" height="216" rx="12" fill="#BCEBCB"/><rect x="1014" y="382" width="110" height="264" rx="12" fill="#FFD7BE"/>
+  <path d="M367 430c135-23 236-112 367-106 162 7 247 89 419 20" fill="none" stroke="#17171B" stroke-width="10" stroke-linecap="round"/><g fill="#FFF" stroke="#17171B" stroke-width="8"><circle cx="367" cy="430" r="17"/><circle cx="734" cy="324" r="17"/><circle cx="1153" cy="344" r="17"/></g>
+</svg>

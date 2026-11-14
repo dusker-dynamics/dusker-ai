@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Synthetic data illustration</title><desc id="desc">Two data distributions are compared under a magnifying lens.</desc>
+  <defs><pattern id="p" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0H0V52" fill="none" stroke="#E8E7E2"/></pattern></defs><rect width="1600" height="900" fill="#F7F7F4"/><rect width="1600" height="900" fill="url(#p)"/>
+  <rect x="170" y="165" width="915" height="570" rx="30" fill="#FFF" stroke="#242124" stroke-width="7"/><path d="M270 635V275M270 635H985" stroke="#242124" stroke-width="8" stroke-linecap="round"/>
+  <path d="M310 605c88-15 105-220 205-220s130 180 220 180 105-210 220-210" fill="none" stroke="#806EF1" stroke-width="19" stroke-linecap="round"/><path d="M310 570c90-15 100-130 205-130s120 95 220 95 120-115 220-115" fill="none" stroke="#FF9F68" stroke-width="12" stroke-dasharray="22 18" stroke-linecap="round"/>
+  <circle cx="1125" cy="450" r="210" fill="#DDF0FF" fill-opacity=".88" stroke="#242124" stroke-width="9"/><path d="m1278 603 190 190" stroke="#242124" stroke-width="45" stroke-linecap="round"/><g fill="#2D8CFF"><circle cx="1045" cy="410" r="18"/><circle cx="1130" cy="345" r="18"/><circle cx="1195" cy="465" r="18"/><circle cx="1085" cy="535" r="18"/></g>
+</svg>
