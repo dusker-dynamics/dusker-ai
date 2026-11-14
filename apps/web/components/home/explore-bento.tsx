@@ -7,7 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { ResearchVisual } from "@/components/home/explore-research-visual";
 import { NetworkVisual } from "@/components/home/explore-network-visual";
 import { DatasetsVisual } from "@/components/home/explore-datasets-visual";
@@ -18,30 +18,11 @@ type ExploreAction = {
   external?: boolean;
 };
 
-// "Go deeper" section as a bento grid (mirrors the About page's
-// EnterpriseCapabilities treatment): asymmetric 12-column grid with the
-// research card tall on the left and expert network / datasets stacked on
-// the right. Visual on top, text block below, one route per card.
 export function ExploreBento() {
   const reduced = useReducedMotion();
 
-  const reveal = (index: number) => ({
-    initial: reduced ? false : ({ opacity: 0, y: 24 } as const),
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.2 },
-    transition: {
-      duration: 0.55,
-      delay: index * 0.08,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  });
-
   return (
-    <div className="mt-8 overflow-hidden rounded-2xl border border-[#e3e3df] bg-white lg:grid lg:grid-cols-12">
-      <motion.article
-        {...reveal(0)}
-        className="flex flex-col border-b border-[#e3e3df] lg:col-span-7 lg:row-span-2 lg:border-b-0 lg:border-r"
-      >
+    <div className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
         <BentoCardBody
           href="/research"
           meta="Research"
@@ -51,12 +32,7 @@ export function ExploreBento() {
         >
           <ResearchVisual />
         </BentoCardBody>
-      </motion.article>
 
-      <motion.article
-        {...reveal(1)}
-        className="flex flex-col border-b border-[#e3e3df] lg:col-span-5 lg:border-b-0"
-      >
         <BentoCardBody
           href="/experts"
           meta="Network"
@@ -72,9 +48,7 @@ export function ExploreBento() {
         >
           <NetworkVisual reduced={reduced} />
         </BentoCardBody>
-      </motion.article>
 
-      <motion.article {...reveal(2)} className="flex flex-col lg:col-span-5">
         <BentoCardBody
           href="/datasets"
           meta="Data"
@@ -84,7 +58,6 @@ export function ExploreBento() {
         >
           <DatasetsVisual reduced={reduced} />
         </BentoCardBody>
-      </motion.article>
     </div>
   );
 }
@@ -105,63 +78,42 @@ function BentoCardBody({
   children: ReactNode;
 }) {
   return (
-    <article className="group flex flex-1 flex-col">
-      {/* Card link covers the visual and the text; action pills sit below
-          as real anchors so we never nest links. */}
+    <article className="group flex min-w-0 flex-col">
       <Link
         href={href}
-        aria-label={title}
-        className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123c67]/40 focus-visible:ring-inset"
+        className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
-        <div className="relative z-10 flex min-h-0 flex-1">
-          {/* Gentle zoom on the visual when the card is hovered */}
-          <div className="relative flex w-full min-w-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.015] motion-reduce:transition-none">
-            {children}
-          </div>
+        <div className="h-[280px] overflow-hidden bg-surface">
+          {children}
         </div>
-        <div className="relative z-30 bg-white px-6 pt-6 sm:px-8 sm:pt-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.12em] text-[#8a8587]">
-              <span>{meta}</span>
-              <span className="h-px w-5 bg-[#d9d9d3] transition-all duration-300 group-hover:w-8 group-hover:bg-[#123c67]/40 motion-reduce:transition-none" />
-              <span>Dusker AI</span>
-            </div>
-            <HugeiconsIcon
-              icon={ArrowUpRight01Icon}
-              size={18}
-              className="shrink-0 text-[#c5c5bf] transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#123c67] motion-reduce:transition-none"
-              aria-hidden="true"
-            />
+        <div className="pt-7">
+          <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+            <span>{meta}</span>
+            <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} aria-hidden="true" />
           </div>
-          <h3 className="mt-4 text-2xl font-medium leading-tight tracking-[-0.03em] sm:text-[1.75rem]">
+          <h3 className="mt-4 text-[22px] font-medium leading-snug tracking-[-0.02em]">
             {title}
           </h3>
-          <p className="mt-3 max-w-xl text-[15px] leading-7 text-[#686466]">
+          <p className="mt-3 text-base leading-7 text-muted-foreground">
             {line}
           </p>
         </div>
       </Link>
 
       {actions?.length ? (
-        <div className="flex flex-wrap items-center gap-3 bg-white px-6 pb-6 pt-5 sm:px-8 sm:pb-8">
+        <div className="flex flex-wrap items-center gap-3 pt-6">
           {actions.map((action) => (
             <ActionPill key={action.label} {...action} />
           ))}
         </div>
-      ) : (
-        // Keep the rhythm even for cards without actions.
-        <div className="bg-white pb-6 sm:pb-8" />
-      )}
+      ) : null}
     </article>
   );
 }
 
-// Secondary action button, built from the site's semantic tokens
-// (soft primary fill, control radius, nav typography) so it reads as a
-// lighter-weight companion to the main CTA button.
 function ActionPill({ label, href, external }: ExploreAction) {
   const className =
-    "rounded-control inline-flex h-9 items-center gap-1.5 bg-primary-soft px-4 font-mono text-nav font-medium uppercase tracking-nav text-primary-ink transition-colors duration-200 hover:bg-primary hover:text-primary-foreground motion-reduce:transition-none";
+    "inline-flex min-h-11 items-center gap-3 rounded-control border border-border-strong px-4 font-mono text-xs uppercase tracking-[0.06em] transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none";
 
   if (external) {
     return (

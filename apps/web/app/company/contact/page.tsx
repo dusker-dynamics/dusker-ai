@@ -12,50 +12,49 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="bg-white text-[#242124]">
-      <div className="mx-auto w-full max-w-[1480px] px-5 pb-24 pt-20 sm:px-8 sm:pb-32 sm:pt-28 lg:px-10">
-        <header className="grid gap-8 border-b border-[#dedede] pb-14 sm:pb-20 lg:grid-cols-[1fr_0.72fr] lg:items-end lg:gap-20">
+    <div className="bg-background text-foreground">
+      <div className="mx-auto w-full max-w-7xl px-5 pb-20 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:px-10">
+        <header className="grid gap-6 border-b border-border pb-10 sm:pb-12 lg:grid-cols-[1fr_0.72fr] lg:items-end lg:gap-16">
           <div>
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#686466]">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Contact
             </p>
-            <h1 className="mt-6 max-w-4xl text-balance text-5xl font-medium leading-[1.02] tracking-[-0.055em] sm:text-7xl lg:text-[5.5rem]">
+            <h1 className="mt-4 max-w-xl text-balance text-[40px] font-medium leading-[1.08] tracking-[-0.04em] sm:text-[56px]">
               Tell us what you&apos;re building.
             </h1>
           </div>
-          <p className="max-w-xl text-lg leading-8 text-[#686466]">
-            Share the goal, the constraints, and where your AI system needs to
-            become more reliable. We&apos;ll start with the details that matter.
+          <p className="max-w-md text-base leading-7 text-muted-foreground">
+            Share your goals, constraints, and where your AI system needs to
+            become more reliable.
           </p>
         </header>
 
-        <div className="grid gap-14 pt-14 sm:pt-20 lg:grid-cols-[0.42fr_1fr] lg:gap-20 xl:gap-28">
+        <div className="grid gap-8 pt-10 sm:pt-12 lg:grid-cols-[0.42fr_1fr] lg:gap-12">
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <h2 className="text-2xl font-medium tracking-[-0.025em]">
+            <h2 className="text-[22px] font-medium tracking-[-0.025em]">
               Contact details
             </h2>
-            <p className="mt-4 max-w-sm leading-7 text-[#686466]">
-              Prefer a direct channel? Reach us by email, and include enough
-              context for us to route the conversation.
+            <p className="mt-3 max-w-sm text-base leading-7 text-muted-foreground">
+              Prefer email? Send us a little context about your project.
             </p>
-            <div className="mt-8 space-y-4 border-t border-[#e4e4e0] pt-6 text-sm">
+            <div className="mt-6 space-y-4 border-t border-border pt-6 text-base">
               <a
                 href={siteConfig.contact.emailHref}
-                className="group inline-flex items-center gap-3 text-[#3f3a3c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="group inline-flex min-h-12 max-w-full items-center gap-3 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                <span className="grid size-10 place-items-center rounded-full border border-[#dedede]">
+                <span className="grid size-11 shrink-0 place-items-center rounded-md bg-surface text-primary-ink">
                   <HugeiconsIcon
                     icon={Mail01Icon}
                     size={18}
                     aria-hidden="true"
                   />
                 </span>
-                <span className="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-current">
+                <span className="break-all underline decoration-border underline-offset-4 transition-colors group-hover:decoration-current">
                   {siteConfig.contact.email}
                 </span>
               </a>
-              <div className="flex items-center gap-3 text-[#3f3a3c]">
-                <span className="grid size-10 place-items-center rounded-full border border-[#dedede]">
+              <div className="flex min-h-12 items-center gap-3 text-foreground">
+                <span className="grid size-11 shrink-0 place-items-center rounded-md bg-surface text-primary-ink">
                   <HugeiconsIcon
                     icon={Location01Icon}
                     size={18}

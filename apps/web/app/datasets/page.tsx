@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { ContactPanel } from "@/components/contact/contact-panel";
 
 export const metadata: Metadata = {
   title: "Datasets",
@@ -164,23 +165,17 @@ const comingSoon: CatalogItem[] = [
   },
 ];
 
-function SampleLink({ dark = false }: { dark?: boolean }) {
+function SampleLink() {
   return (
     <Link
       href="/talk-to-us"
-      className={`group inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] ${
-        dark ? "text-white" : "text-[#242124]"
-      }`}
+      className="group inline-flex min-h-11 items-center gap-2 rounded-control font-mono text-xs font-medium text-primary-ink transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       Request samples
       <HugeiconsIcon
         icon={ArrowRight01Icon}
-        size={14}
-        className={
-          dark
-            ? "transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
-            : "text-[#123c67] transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
-        }
+        size={16}
+        className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
         aria-hidden="true"
       />
     </Link>
@@ -189,66 +184,52 @@ function SampleLink({ dark = false }: { dark?: boolean }) {
 
 function DatasetCard({ dataset }: { dataset: Dataset }) {
   return (
-    <article className="flex flex-col rounded-md border border-[#dedede] bg-white p-6 transition-[border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#e7e7e3] hover:shadow-[0_18px_36px_-22px_rgba(36,33,36,0.3)] motion-reduce:transition-none">
-      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#817b7e]">
-        {dataset.tag}
-      </p>
-
-      <h3 className="mt-3 text-xl font-medium leading-tight tracking-[-0.025em] sm:text-2xl">
+    <article className="flex flex-col rounded-panel border border-border bg-surface-raised p-6 xl:p-7">
+      <p className="font-mono text-xs text-muted-foreground">{dataset.tag}</p>
+      <h3 className="mt-3 text-[22px] font-medium leading-snug tracking-[-0.025em]">
         {dataset.name}
       </h3>
       {dataset.mapsTo ? (
-        <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#817b7e]">
-          Maps to: {dataset.mapsTo}
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">
+          <span className="font-mono">Maps to:</span> {dataset.mapsTo}
         </p>
       ) : null}
-      <p className="mt-3 text-[15px] leading-6 text-[#686466]">
+      <p className="mt-4 text-[15px] leading-6 text-muted-foreground">
         {dataset.description}
       </p>
 
-      <dl className="mt-5 border-t border-[#dedede]">
+      <dl className="mt-5 border-t border-border">
         {dataset.specs.map((spec) => (
           <div
             key={spec.label}
-            className="flex items-baseline justify-between gap-4 border-b border-[#dedede] py-2.5 last:border-b-0"
+            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border py-3 last:border-b-0"
           >
-            <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#817b7e]">
+            <dt className="font-mono text-xs text-muted-foreground">
               {spec.label}
             </dt>
-            <dd className="text-right text-sm font-medium">{spec.value}</dd>
+            <dd className="text-[15px] font-medium">{spec.value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="mt-auto pt-5">
+      <div className="mt-auto border-t border-border pt-3">
         <SampleLink />
       </div>
     </article>
   );
 }
 
-function CatalogRow({ item, index }: { item: CatalogItem; index: number }) {
+function CatalogRow({ item }: { item: CatalogItem }) {
   return (
-    <article className="flex flex-col gap-3 p-6 transition-colors duration-200 hover:bg-[#fafaf8] motion-reduce:transition-none sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-      <div className="flex min-w-0 gap-5">
-        <span className="pt-0.5 font-mono text-[11px] tabular-nums text-[#817b7e]">
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h3 className="text-lg font-medium tracking-[-0.02em]">
-              {item.name}
-            </h3>
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#817b7e]">
-              {item.meta}
-            </span>
-          </div>
-          <p className="mt-1 max-w-xl text-[15px] leading-6 text-[#686466]">
-            {item.description}
-          </p>
-        </div>
-      </div>
-      <div className="shrink-0 sm:pl-8">
+    <article className="p-6">
+      <p className="font-mono text-xs text-muted-foreground">{item.meta}</p>
+      <h3 className="mt-2 text-xl font-medium leading-snug tracking-[-0.02em]">
+        {item.name}
+      </h3>
+      <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+        {item.description}
+      </p>
+      <div className="mt-2">
         <SampleLink />
       </div>
     </article>
@@ -257,37 +238,35 @@ function CatalogRow({ item, index }: { item: CatalogItem; index: number }) {
 
 export default function DatasetsPage() {
   return (
-    <div className="bg-white text-[#242124]">
-      <div className="mx-auto w-full max-w-[1480px] px-5 pb-24 pt-20 sm:px-8 sm:pb-32 sm:pt-28 lg:px-10">
-        <header className="grid gap-8 border-b border-[#dedede] pb-14 sm:pb-20 lg:grid-cols-[1fr_0.72fr] lg:items-end lg:gap-20">
+    <div className="bg-background text-foreground">
+      <div className="mx-auto w-full max-w-[1480px] px-5 pb-16 pt-12 sm:px-8 sm:pt-16 lg:px-10">
+        <header className="grid gap-7 border-b border-border pb-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-16">
           <div>
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#686466]">
-              Datasets
-            </p>
-            <h1 className="mt-6 max-w-5xl text-balance text-5xl font-medium leading-[1.02] tracking-[-0.055em] sm:text-7xl lg:text-[5.5rem]">
+            <p className="font-mono text-xs text-muted-foreground">Datasets</p>
+            <h1 className="mt-4 max-w-2xl text-balance text-[40px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
               Off-the-shelf data, ready to license.
             </h1>
           </div>
-          <div>
-            <p className="max-w-xl text-lg leading-8 text-[#686466]">
-              Expert-built, verified datasets for eval, SFT, and RL. License the
-              catalog as-is, or have us extend any set to your harness.
+          <div className="max-w-lg">
+            <p className="text-base leading-7 text-muted-foreground">
+              Verified datasets for eval, SFT, and RL. License as-is or extend a
+              set to your harness.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link
                 href="/talk-to-us"
-                className="inline-flex min-h-11 items-center rounded-md bg-[#242124] px-6 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 items-center rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 Request samples
               </Link>
               <a
                 href="#catalog"
-                className="group inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#686466] hover:text-[#242124]"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-control font-mono text-xs text-primary-ink hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 Browse catalog
                 <HugeiconsIcon
                   icon={ArrowRight01Icon}
-                  size={15}
+                  size={16}
                   className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
                   aria-hidden="true"
                 />
@@ -296,106 +275,104 @@ export default function DatasetsPage() {
           </div>
         </header>
 
-        <dl className="grid grid-cols-2 border-b border-[#dedede] sm:grid-cols-4">
+        <dl className="grid grid-cols-2 border-b border-border bg-surface sm:grid-cols-4">
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="border-b border-[#dedede] px-1 py-6 sm:border-b-0 sm:px-6 [&:nth-child(odd)]:border-r sm:[&:not(:last-child)]:border-r"
+              className="flex flex-col border-border px-4 py-5 max-sm:[&:nth-child(-n+2)]:border-b max-sm:[&:nth-child(odd)]:border-r sm:px-6 sm:[&:not(:last-child)]:border-r"
             >
-              <dd className="text-2xl font-medium tracking-[-0.025em] sm:text-3xl">
-                {stat.value}
-              </dd>
-              <dt className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#817b7e]">
+              <dt className="mt-1 text-xs leading-5 text-muted-foreground">
                 {stat.label}
               </dt>
+              <dd className="order-first text-2xl font-medium tracking-[-0.025em]">
+                {stat.value}
+              </dd>
             </div>
           ))}
         </dl>
 
-        <section
-          id="catalog"
-          className="scroll-mt-24 border-b border-[#dedede] py-14 sm:py-20"
-        >
-          <div className="max-w-3xl">
-            <h2 className="text-3xl font-medium tracking-[-0.035em] sm:text-4xl">
-              Off-the-shelf datasets, ready to license
-            </h2>
-            <p className="mt-3 text-base leading-7 text-[#686466]">
-              Private, verified data with deterministic rewards, ready for eval,
-              SFT, or RL.
-            </p>
+        <section id="catalog" className="scroll-mt-24 py-12 sm:py-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-[30px] font-medium tracking-[-0.035em] sm:text-[32px]">
+                Dataset catalog
+              </h2>
+              <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+                Expert-built data across coding, STEM, agents, physical AI, and
+                healthcare.
+              </p>
+            </div>
+            <nav aria-label="Catalog sections" className="flex flex-wrap gap-x-5">
+              <a
+                href="#also"
+                className="inline-flex min-h-11 items-center rounded-control font-mono text-xs text-primary-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Catalog extras
+              </a>
+              <a
+                href="#coming-soon"
+                className="inline-flex min-h-11 items-center rounded-control font-mono text-xs text-primary-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Coming soon
+              </a>
+            </nav>
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {catalogDatasets.map((dataset) => (
               <DatasetCard key={dataset.name} dataset={dataset} />
             ))}
           </div>
         </section>
 
-        <section
-          id="also"
-          className="scroll-mt-24 border-b border-[#dedede] py-14 sm:py-20"
-        >
-          <div className="grid gap-10 lg:grid-cols-[0.62fr_1.38fr] lg:gap-16">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#686466]">
-                Catalog extras
-              </p>
-              <h2 className="mt-3 text-3xl font-medium tracking-[-0.035em] sm:text-4xl">
-                Also in the catalog
-              </h2>
-              <p className="mt-3 text-base leading-7 text-[#686466]">
-                Smaller sets and specialty captures, available on request.
-              </p>
-            </div>
-
-            <div className="divide-y divide-[#dedede] overflow-hidden rounded-md border border-[#dedede]">
-              {alsoInCatalog.map((item, index) => (
-                <CatalogRow key={item.name} item={item} index={index} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="coming-soon"
-          className="scroll-mt-24 border-b border-[#dedede] py-14 sm:py-20"
-        >
-          <div className="grid gap-10 lg:grid-cols-[0.62fr_1.38fr] lg:gap-16">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#686466]">
-                Waitlist
-              </p>
-              <h2 className="mt-3 text-3xl font-medium tracking-[-0.035em] sm:text-4xl">
-                Coming soon
-              </h2>
-              <p className="mt-3 text-base leading-7 text-[#686466]">
-                In production now. Join the waitlist to get samples first.
-              </p>
-            </div>
-
-            <div className="divide-y divide-[#dedede] overflow-hidden rounded-md border border-[#dedede]">
-              {comingSoon.map((item, index) => (
-                <CatalogRow key={item.name} item={item} index={index} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <div className="pt-14 sm:pt-20">
-          <div className="rounded-md border border-[#dedede] bg-white px-6 py-20 text-center sm:py-28">
-            <h2 className="mx-auto max-w-3xl text-balance text-4xl font-medium leading-[1.08] tracking-[-0.045em] sm:text-6xl">
-              Get samples in 24 hours.
+        <div className="grid gap-10 border-t border-border py-12 lg:grid-cols-2 lg:gap-6">
+          <section id="also" className="scroll-mt-24">
+            <h2 className="text-[30px] font-medium tracking-[-0.035em]">
+              Also in the catalog
             </h2>
-            <Link
-              href="/talk-to-us"
-              className="mt-10 inline-flex min-h-12 items-center rounded-md bg-[#242124] px-7 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Talk to us
-            </Link>
-          </div>
+            <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+              Specialty datasets and captures, available on request.
+            </p>
+            <div className="mt-5 divide-y divide-border rounded-panel border border-border bg-surface-raised">
+              {alsoInCatalog.map((item) => (
+                <CatalogRow key={item.name} item={item} />
+              ))}
+            </div>
+          </section>
+
+          <section id="coming-soon" className="scroll-mt-24">
+            <h2 className="text-[30px] font-medium tracking-[-0.035em]">
+              Coming soon
+            </h2>
+            <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+              In production. Join the waitlist for first samples.
+            </p>
+            <div className="mt-5 divide-y divide-border rounded-panel border border-border bg-surface-raised">
+              {comingSoon.map((item) => (
+                <CatalogRow key={item.name} item={item} />
+              ))}
+            </div>
+          </section>
         </div>
+
+        <section aria-labelledby="contact-heading" className="border-t border-border pt-12 sm:pt-16">
+          <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-24">
+            <ContactPanel
+              headingId="contact-heading"
+              eyebrow="Find the right dataset"
+              title="Get samples in 24 hours."
+              description="Verified data for your next evaluation or training run."
+              actionLabel="Request samples"
+            />
+            <p className="max-w-xs text-lg leading-8 text-muted-foreground lg:mx-auto">
+              Your tasks.
+              <br />
+              Your harness.
+              <br />
+              Verified from the start.
+            </p>
+          </div>
+        </section>
       </div>
     </div>
   );

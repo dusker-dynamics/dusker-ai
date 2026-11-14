@@ -48,7 +48,7 @@ export function ApplyDialog({
       <button
         type="button"
         onClick={openDialog}
-        className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md bg-[#242124] px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary-ink px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white hover:bg-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         Apply for this role
         <HugeiconsIcon
@@ -64,18 +64,18 @@ export function ApplyDialog({
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-[#dedede] bg-white p-0 text-[#242124] shadow-xl backdrop:bg-black/40"
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-lg border border-border bg-surface-raised p-0 text-foreground backdrop:bg-foreground/40"
         aria-labelledby={titleId}
       >
         <div className="p-6 sm:p-8">
           <div className="flex items-start justify-between gap-6">
             <div>
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#746f71]">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
                 Apply by email
               </p>
               <h2
                 id={titleId}
-                className="mt-2 text-2xl font-medium leading-tight tracking-[-0.025em]"
+                className="mt-3 text-[22px] font-medium leading-snug tracking-[-0.025em]"
               >
                 {positionTitle}
               </h2>
@@ -83,7 +83,7 @@ export function ApplyDialog({
             <form method="dialog">
               <button
                 type="submit"
-                className="grid size-11 cursor-pointer place-items-center rounded-full border border-[#dedede] hover:bg-[#f4f4f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-md border border-border hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink"
                 aria-label="Close application dialog"
               >
                 <HugeiconsIcon
@@ -95,16 +95,16 @@ export function ApplyDialog({
             </form>
           </div>
 
-          <div className="mt-7 divide-y divide-[#e3e3df] border-y border-[#e3e3df]">
+          <div className="mt-7 divide-y divide-border border-y border-border">
             <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-              <span className="inline-flex items-center gap-2 font-medium">
+              <span className="inline-flex min-w-0 items-center gap-2 break-all text-base font-medium">
                 <HugeiconsIcon icon={Mail01Icon} size={18} aria-hidden="true" />
                 {email}
               </span>
               <button
                 type="button"
                 onClick={copyEmail}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border border-[#d5d5d0] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.06em] hover:border-[#8d898b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-border px-4 font-mono text-xs font-medium uppercase tracking-[0.06em] hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink"
               >
                 {copyState === "copied" ? (
                   <HugeiconsIcon
@@ -124,10 +124,10 @@ export function ApplyDialog({
               </button>
             </div>
             <div className="py-4">
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#746f71]">
+              <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
                 Subject
               </p>
-              <p className="mt-1.5 text-sm">{subject}</p>
+              <p className="mt-2 text-base leading-7">{subject}</p>
             </div>
           </div>
 
@@ -137,13 +137,13 @@ export function ApplyDialog({
             </p>
           ) : null}
 
-          <p className="mt-4 text-sm text-[#625d60]">
+          <p className="mt-5 text-base leading-7 text-muted-foreground">
             Attach your resume and relevant work links.
           </p>
 
           <a
             href={mailtoHref}
-            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#242124] px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary-ink px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white hover:bg-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised"
           >
             Open email app
             <HugeiconsIcon

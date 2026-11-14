@@ -52,67 +52,71 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
   });
 
   return (
-    <div className="bg-white text-[#242124]">
-      <div className="mx-auto w-full max-w-[1480px] px-5 pb-24 pt-20 sm:px-8 sm:pb-32 sm:pt-28 lg:px-10">
-        <header className="max-w-4xl">
-          <h1 className="text-balance text-5xl font-medium tracking-[-0.055em] sm:text-6xl lg:text-[5rem] lg:leading-none">
+    <div className="bg-background text-foreground">
+      <div className="mx-auto w-full max-w-[1480px] px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:px-10">
+        <header className="max-w-3xl">
+          <h1 className="text-balance text-[40px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
             The Dusker AI blog
           </h1>
-          <p className="mt-7 max-w-2xl text-base leading-7 text-[#5f5a5d] sm:text-lg">
-            Research, benchmarks, and practical guides for building AI systems
-            you can understand, evaluate, and trust.
+          <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">
+            Research, benchmarks, and practical guides for building dependable AI
+            systems.
           </p>
         </header>
 
         {featured ? (
-          <section className="mt-16 sm:mt-20" aria-labelledby="featured-title">
-            <article className="group relative grid overflow-hidden rounded-lg border border-[#dedede] bg-white lg:grid-cols-[1.08fr_0.92fr]">
-              <div className="relative min-h-56 overflow-hidden border-b border-[#e5e5e5] bg-[#f8f8f6] sm:min-h-72 lg:min-h-[315px] lg:border-b-0 lg:border-r">
-                {featured.post.data.image ? (
-                  <Image
-                    src={featured.post.data.image}
-                    alt=""
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 50vw, 100vw"
-                    className="object-cover"
-                  />
-                ) : null}
-              </div>
-              <div className="flex flex-col justify-center p-7 sm:p-9 lg:p-10">
-                <div className="flex flex-wrap items-center gap-3 text-sm text-[#686466]">
-                  <span className="rounded-full border border-[#dedede] px-3 py-1 text-xs font-medium text-[#242124]">
-                    {featured.post.data.category}
-                  </span>
-                  <span>{featured.readingTime} min read</span>
+          <section className="mt-10 sm:mt-12" aria-labelledby="featured-title">
+            <article>
+              <Link
+                href={featured.post.url}
+                className="group grid overflow-hidden rounded-menu border border-border bg-surface-raised text-foreground transition-colors hover:border-primary-ink/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:grid-cols-[0.9fr_1.1fr]"
+              >
+                <div className="relative aspect-[1.9/1] overflow-hidden bg-surface md:aspect-auto md:min-h-72">
+                  {featured.post.data.image ? (
+                    <Image
+                      src={featured.post.data.image}
+                      alt=""
+                      fill
+                      priority
+                      sizes="(min-width: 1480px) 630px, (min-width: 768px) 45vw, 100vw"
+                      className="object-cover"
+                    />
+                  ) : null}
                 </div>
-                <h2
-                  id="featured-title"
-                  className="mt-5 text-balance text-3xl font-medium leading-[1.12] tracking-[-0.035em] sm:text-4xl lg:text-[2.35rem]"
-                >
-                  <Link
-                    href={featured.post.url}
-                    className="after:absolute after:inset-0"
+                <div className="flex flex-col justify-center p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-muted-foreground">
+                    <span className="rounded-control bg-primary-soft px-2.5 py-1 text-primary-ink">Featured</span>
+                    <span>{featured.post.data.category}</span>
+                    <span>{featured.readingTime} min read</span>
+                  </div>
+                  <h2
+                    id="featured-title"
+                    className="mt-4 max-w-xl text-balance text-[26px] font-medium leading-tight tracking-[-0.025em] text-foreground transition-colors group-hover:text-primary-ink sm:text-[30px]"
                   >
                     {featured.post.data.title}
-                  </Link>
-                </h2>
-                <p className="mt-5 max-w-xl text-base leading-7 text-[#686466]">
-                  {featured.post.data.description}
-                </p>
-                <span className="relative mt-7 inline-flex w-fit items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] after:absolute after:bottom-[-5px] after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-200 group-hover:after:scale-x-100 motion-reduce:after:transition-none">
-                  Read more <HugeiconsIcon icon={ArrowRight01Icon} size={15} />
-                </span>
-              </div>
+                  </h2>
+                  <p className="mt-3 line-clamp-2 max-w-xl text-[15px] leading-6 text-muted-foreground">
+                    {featured.post.data.description}
+                  </p>
+                  <span className="mt-6 inline-flex min-h-11 w-fit items-center gap-3 rounded-control bg-primary-soft px-4 font-mono text-xs text-primary-ink">
+                    Read article
+                    <HugeiconsIcon
+                      icon={ArrowRight01Icon}
+                      size={15}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+              </Link>
             </article>
           </section>
         ) : null}
 
         <nav
           aria-label="Blog categories"
-          className="mt-14 overflow-x-auto border-b border-[#ececec] sm:mt-20"
+          className="mt-10 border-b border-border pb-3 sm:mt-12"
         >
-          <ul className="flex min-w-max gap-8 sm:gap-10">
+          <ul className="flex flex-wrap gap-2">
             {categories.map((category, index) => (
               <li key={category}>
                 <Link
@@ -121,10 +125,10 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                       ? "/blogs#latest-articles"
                       : `/blogs?category=${encodeURIComponent(category)}#latest-articles`
                   }
-                  className={`block border-b-2 px-0.5 pb-4 text-sm transition-colors ${
+                  className={`inline-flex min-h-11 items-center rounded-control border px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                     activeCategory === category
-                      ? "border-[#242124] font-medium text-[#242124]"
-                      : "border-transparent text-[#686466] hover:text-[#242124]"
+                      ? "border-foreground bg-foreground font-medium text-background"
+                      : "border-border bg-surface-raised text-muted-foreground hover:border-primary-ink/35 hover:bg-primary-soft hover:text-primary-ink"
                   }`}
                   aria-current={
                     activeCategory === category ? "page" : undefined
@@ -137,8 +141,8 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
           </ul>
         </nav>
 
-        <section id="latest-articles" className="scroll-mt-28 pt-10">
-          <h2 className="sr-only">Latest articles</h2>
+        <section id="latest-articles" className="scroll-mt-28 pt-8">
+          <h2 className="mb-6 text-2xl font-medium tracking-[-0.025em]">Latest articles</h2>
           {articles.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {articles.map(({ post, readingTime }) => (
@@ -150,7 +154,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
               ))}
             </div>
           ) : (
-            <p className="rounded-lg border border-dashed border-[#d8d8d8] px-6 py-12 text-center text-[#686466]">
+            <p className="rounded-menu border border-dashed border-border-strong bg-primary-soft px-6 py-12 text-center text-muted-foreground">
               More {activeCategory.toLowerCase()} articles are on the way.
             </p>
           )}

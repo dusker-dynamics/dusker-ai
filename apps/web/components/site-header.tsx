@@ -11,7 +11,6 @@ import {
   Menu01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import BookDemoButton from "@/components/pixel-perfect/book-demo-button";
 import {
   navigation,
   primaryNavigationAction,
@@ -52,11 +51,11 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="bg-surface-raised/95 sticky top-0 z-50 border-b border-border">
-      <div className="mx-auto flex h-[72px] w-full max-w-[1480px] items-center justify-between px-5 sm:px-8 lg:px-10">
+    <header className="sticky top-0 z-50 border-b border-border bg-background">
+      <div className="mx-auto flex h-[72px] w-full max-w-[1480px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
         <Link
           href="/"
-          className="rounded-control inline-flex min-h-11 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           aria-label="Dusker AI home"
         >
           <span className="grid size-8 place-items-center">
@@ -69,14 +68,14 @@ export function SiteHeader() {
               priority
             />
           </span>
-          <span className="font-wordmark text-wordmark tracking-wordmark font-semibold uppercase text-foreground">
+          <span className="font-wordmark text-lg font-medium uppercase tracking-[0.08em] text-foreground">
             Dusker AI
           </span>
         </Link>
 
         <nav
           aria-label="Primary navigation"
-          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex"
+          className="ml-auto hidden items-center gap-2 lg:flex xl:gap-5"
           onKeyDown={(event) => {
             if (event.key === "Escape") setDesktopGroup(null);
           }}
@@ -92,7 +91,7 @@ export function SiteHeader() {
                       ? "page"
                       : undefined
                   }
-                  className="group/nav-link rounded-control text-nav tracking-nav relative px-3.5 py-2.5 font-mono font-medium uppercase text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group/nav-link relative inline-flex min-h-11 items-center rounded-[4px] px-3 text-[13px] font-normal text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-200 group-hover/nav-link:after:scale-x-100 group-focus-visible/nav-link:after:scale-x-100 motion-reduce:after:transition-none">
                     {entry.item.label}
@@ -120,7 +119,7 @@ export function SiteHeader() {
                   type="button"
                   aria-expanded={open}
                   aria-controls={`desktop-${entry.id}-menu`}
-                  className="group/nav-trigger rounded-control text-nav tracking-nav inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2.5 font-mono font-medium uppercase text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group/nav-trigger inline-flex min-h-11 items-center gap-1.5 rounded-[4px] px-3 text-[13px] font-normal text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => setDesktopGroup(open ? null : entry.id)}
                 >
                   <span className="relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-200 group-hover/nav-trigger:after:scale-x-100 group-focus-visible/nav-trigger:after:scale-x-100 motion-reduce:after:transition-none">
@@ -139,7 +138,7 @@ export function SiteHeader() {
                     id={`desktop-${entry.id}-menu`}
                     className="absolute left-1/2 top-full w-56 -translate-x-1/2 pt-2"
                   >
-                    <div className="rounded-menu bg-surface-raised space-y-1 border border-border-strong p-1.5 shadow-menu">
+                    <div className="space-y-1 rounded-[4px] border border-border bg-background p-2">
                       {entry.items.map((item) => {
                         const itemActive = isCurrentPath(pathname, item.href);
                         return (
@@ -147,7 +146,7 @@ export function SiteHeader() {
                             key={item.href}
                             href={item.href}
                             aria-current={itemActive ? "page" : undefined}
-                            className={`rounded-control flex min-h-12 items-center px-4 py-3 font-mono text-sm font-medium uppercase tracking-[0.06em] transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none ${itemActive ? "bg-surface-hover text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                            className={`flex min-h-12 items-center rounded-[4px] px-4 py-3 text-[13px] transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${itemActive ? "bg-surface text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                           >
                             {item.label}
                           </Link>
@@ -161,19 +160,16 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="hidden lg:block">
-          <BookDemoButton
-            href={primaryNavigationAction.href}
-            variant="sky"
-            className="font-mono"
-          >
-            {primaryNavigationAction.label.toUpperCase()}
-          </BookDemoButton>
-        </div>
+        <Link
+          href={primaryNavigationAction.href}
+          className="hidden min-h-11 shrink-0 items-center justify-center rounded-[4px] bg-primary px-5 font-mono text-xs uppercase tracking-[0.04em] text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:inline-flex"
+        >
+          {primaryNavigationAction.label}
+        </Link>
 
         <button
           type="button"
-          className="rounded-menu grid size-11 place-items-center text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+          className="grid size-11 shrink-0 place-items-center rounded-[4px] text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
           aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={mobileOpen}
           aria-controls="mobile-navigation"
@@ -192,7 +188,7 @@ export function SiteHeader() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="mobile-nav-enter bg-surface-raised fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-y-auto px-5 pb-8 pt-8 sm:px-8 lg:hidden"
+          className="mobile-nav-enter fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-y-auto bg-background px-5 pb-8 pt-8 sm:px-8 lg:hidden"
         >
           <div className="mx-auto flex min-h-full max-w-2xl flex-col">
             <div className="divide-y divide-border border-y border-border">
@@ -205,7 +201,7 @@ export function SiteHeader() {
                       href={entry.item.href}
                       aria-current={active ? "page" : undefined}
                       onClick={closeMobileMenu}
-                      className="flex min-h-16 items-center justify-between py-4 font-mono text-xl font-medium uppercase tracking-[0.05em] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      className="flex min-h-16 items-center justify-between py-4 text-base font-normal text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                     >
                       {entry.item.label}
                       <HugeiconsIcon
@@ -220,17 +216,17 @@ export function SiteHeader() {
 
                 return (
                   <div key={entry.id} className="py-4">
-                    <p className="flex min-h-10 items-center font-mono text-xl font-medium uppercase tracking-[0.05em] text-foreground">
+                    <p className="flex min-h-10 items-center font-mono text-xs uppercase tracking-[0.05em] text-subtle-foreground">
                       {entry.label}
                     </p>
 
-                    <div className="mt-2 grid gap-1">
+                    <div className="mt-2 grid gap-2">
                       {entry.items.map((item) => (
                         <Link
                           key={item.href}
                           href={item.href}
                           onClick={closeMobileMenu}
-                          className="rounded-control flex min-h-12 items-center bg-surface px-4 py-3 font-mono text-sm font-medium uppercase tracking-[0.05em] text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="flex min-h-12 items-center rounded-[4px] px-4 py-3 text-sm text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           {item.label}
                         </Link>
@@ -241,15 +237,14 @@ export function SiteHeader() {
               })}
             </div>
 
-            <div className="mt-auto flex justify-end pt-10">
-              <BookDemoButton
+            <div className="mt-auto flex pt-10">
+              <Link
                 href={primaryNavigationAction.href}
-                variant="sky"
-                className="font-mono"
-                onNavigate={closeMobileMenu}
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-[4px] bg-primary px-6 font-mono text-xs uppercase tracking-[0.04em] text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                onClick={closeMobileMenu}
               >
-                {primaryNavigationAction.label.toUpperCase()}
-              </BookDemoButton>
+                {primaryNavigationAction.label}
+              </Link>
             </div>
           </div>
         </nav>

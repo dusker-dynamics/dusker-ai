@@ -60,10 +60,10 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
   }).format(new Date(position.postedAt));
 
   return (
-    <article className="bg-white text-[#242124]">
-      <header className="mx-auto w-full max-w-[1480px] px-5 pb-14 pt-16 sm:px-8 sm:pb-20 sm:pt-24 lg:px-10">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#686466]">
-          <Link href="/company/careers" className="hover:text-[#242124]">
+    <article className="bg-background text-foreground">
+      <header className="mx-auto w-full max-w-[1200px] px-5 pb-10 pt-12 sm:px-8 sm:pb-14 sm:pt-16 lg:px-10">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
+          <Link href="/company/careers" className="inline-flex min-h-11 items-center rounded-sm hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink">
             Careers
           </Link>
           <HugeiconsIcon
@@ -75,15 +75,15 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
           <span>{category.label}</span>
         </div>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-20">
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-12">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.1em] text-[#746f71]">
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
               {position.id}
             </p>
-            <h1 className="mt-4 max-w-5xl text-balance text-5xl font-medium leading-[1.02] tracking-[-0.055em] sm:text-7xl lg:text-[5.25rem]">
+            <h1 className="mt-4 max-w-3xl text-balance text-[44px] font-medium leading-[1.1] tracking-[-0.04em] sm:text-[52px]">
               {position.title}
             </h1>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[#625d60]">
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm leading-6 text-muted-foreground">
               <span className="inline-flex items-center gap-2">
                 <HugeiconsIcon
                   icon={Briefcase01Icon}
@@ -108,7 +108,7 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
                 />
                 {position.employmentType}
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#817b7e]">
+              <span className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
                 Posted {postedAt}
               </span>
             </div>
@@ -121,32 +121,32 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
         </div>
       </header>
 
-      <div className="border-t border-[#dedede]">
-        <div className="mx-auto grid w-full max-w-[1480px] gap-14 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,52rem)_18rem] lg:justify-between lg:gap-16 lg:px-10">
-          <div className="prose max-w-none prose-headings:tracking-[-0.025em] prose-p:text-[#514c4f] prose-li:text-[#514c4f]">
+      <div className="border-t border-border">
+        <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,45rem)_18rem] lg:justify-between lg:gap-12 lg:px-10">
+          <div className="prose w-full max-w-[45rem] text-base leading-7 prose-headings:font-medium prose-headings:tracking-[-0.025em] prose-headings:text-foreground prose-h2:text-[30px] prose-h3:text-[22px] prose-p:text-muted-foreground prose-a:text-primary-ink prose-strong:text-foreground prose-li:text-muted-foreground">
             <Description />
           </div>
 
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-xl border border-[#e2e2dc] bg-[#fbfbf8] p-6">
+            <div className="rounded-lg border border-border bg-surface-raised p-6">
               <h2 className="text-xl font-medium tracking-[-0.02em]">
                 Role overview
               </h2>
-              <dl className="mt-5 divide-y divide-[#e4e4e0] text-sm">
+              <dl className="mt-5 divide-y divide-border text-sm leading-6">
                 <div className="py-4">
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#817b7e]">
+                  <dt className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
                     Workplace
                   </dt>
                   <dd className="mt-1.5">{position.workplaceType}</dd>
                 </div>
                 <div className="py-4">
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#817b7e]">
+                  <dt className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
                     Experience
                   </dt>
                   <dd className="mt-1.5">{position.experience}</dd>
                 </div>
                 <div className="py-4">
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#817b7e]">
+                  <dt className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
                     Team
                   </dt>
                   <dd className="mt-1.5 inline-flex items-center gap-2">
@@ -159,7 +159,7 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
                   </dd>
                 </div>
                 <div className="py-4">
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#817b7e]">
+                  <dt className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
                     Employment
                   </dt>
                   <dd className="mt-1.5">{position.employmentType}</dd>
@@ -178,16 +178,15 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
         </div>
       </div>
 
-      <div className="border-t border-[#dedede]">
-        <div className="mx-auto w-full max-w-[1480px] px-5 py-10 sm:px-8 lg:px-10">
+      <div className="border-t border-border">
+        <div className="mx-auto w-full max-w-[1200px] px-5 py-6 sm:px-8 lg:px-10">
           <Link
             href="/company/careers"
-            className="group inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#686466] hover:text-[#242124]"
+            className="inline-flex min-h-12 items-center gap-2 rounded-sm font-mono text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink"
           >
             <HugeiconsIcon
               icon={ArrowLeft01Icon}
               size={15}
-              className="transition-transform duration-200 group-hover:-translate-x-1 motion-reduce:transition-none"
               aria-hidden="true"
             />
             Back to all roles

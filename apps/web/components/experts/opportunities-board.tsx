@@ -46,14 +46,14 @@ export function OpportunitiesBoard() {
   return (
     <section
       id="opportunities"
-      className="scroll-mt-24 border-b border-[#dedede] py-16 sm:py-24"
+      className="scroll-mt-24 border-b border-border py-12 sm:py-16"
     >
-      <div className="flex flex-col justify-between gap-7 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#686466]">
+          <p className="text-sm font-medium text-muted-foreground">
             Open opportunities
           </p>
-          <h2 className="mt-5 text-4xl font-medium tracking-[-0.045em] sm:text-6xl">
+          <h2 className="mt-3 text-[32px] font-medium leading-tight tracking-[-0.035em] sm:text-4xl">
             Find your next project.
           </h2>
         </div>
@@ -61,22 +61,14 @@ export function OpportunitiesBoard() {
           href={EXPERTS_PORTAL_URL}
           target="_blank"
           rel="noreferrer"
-          className="group relative inline-flex min-h-12 w-fit items-center gap-3 rounded-full border border-[#242124] bg-[#b8dcff] p-1.5 pl-5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#242124] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.55),3px_3px_0_#242124] transition-[background-color,box-shadow] duration-300 hover:bg-[#c6e5ff] hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.55),4px_4px_0_#242124] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-border-strong px-4 py-2.5 text-sm font-medium transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          <span className="relative z-10 flex items-center gap-2.5 py-2.5">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#242124]/35 motion-reduce:animate-none" />
-              <span className="relative inline-flex size-2 rounded-full bg-[#242124]" />
-            </span>
-            View all
-          </span>
-          <span className="relative z-10 grid size-8 place-items-center rounded-full bg-[#242124] text-white">
-            <HugeiconsIcon
-              icon={ArrowUpRight01Icon}
-              size={14}
-              aria-hidden="true"
-            />
-          </span>
+          View all
+          <HugeiconsIcon
+            icon={ArrowUpRight01Icon}
+            size={16}
+            aria-hidden="true"
+          />
         </a>
       </div>
 
@@ -84,37 +76,37 @@ export function OpportunitiesBoard() {
         Showing all {opportunities.length} opportunities
       </p>
 
-      <div className="mt-12 grid gap-3 sm:mt-14 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {opportunities.map((opportunity) => (
           <article
             key={opportunity.name}
-            className="group flex flex-col rounded-lg border border-[#dedede] bg-white p-5"
+            className="flex flex-col rounded-panel border border-border bg-surface-raised p-6 lg:p-7"
           >
-            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#746f71]">
+            <span className="text-xs font-medium text-muted-foreground">
               {opportunity.category}
             </span>
 
-            <h3 className="mt-3 text-xl font-medium leading-tight tracking-[-0.03em] sm:text-2xl">
+            <h3 className="mt-3 text-xl font-medium leading-7 tracking-[-0.02em]">
               {opportunity.name}
             </h3>
 
             <ul
-              className="mt-4 flex flex-wrap gap-1.5 pb-5"
+              className="mt-4 flex flex-wrap gap-2 pb-5"
               aria-label="Required skills"
             >
               {opportunity.skills.map((skill) => (
                 <li
                   key={skill}
-                  className="rounded-full bg-[#f1f1ed] px-2.5 py-1 text-xs text-[#625d60]"
+                  className="rounded-control bg-surface px-2.5 py-1 text-xs leading-5 text-muted-foreground"
                 >
                   {skill}
                 </li>
               ))}
             </ul>
 
-            <div className="mt-auto flex items-end justify-between gap-4 border-t border-[#dedede] pt-4">
+            <div className="mt-auto flex items-end justify-between gap-4 border-t border-border pt-4">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#817b7e]">
+                <p className="text-xs text-muted-foreground">
                   Estimated pay
                 </p>
                 <p className="mt-1 text-base font-medium">{opportunity.pay}</p>
@@ -124,12 +116,12 @@ export function OpportunitiesBoard() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Apply for ${opportunity.name}`}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-[#242124] px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.07em] text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 Apply
                 <HugeiconsIcon
                   icon={ArrowUpRight01Icon}
-                  size={13}
+                  size={16}
                   aria-hidden="true"
                 />
               </a>

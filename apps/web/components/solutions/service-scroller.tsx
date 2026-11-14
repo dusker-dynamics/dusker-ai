@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useReducedMotion } from "framer-motion";
-import { cn } from "@/lib/utils";
 import { BenchmarkVisual } from "./visuals/benchmark-visual";
 import { EvalReportVisual } from "./visuals/eval-report-visual";
 import { AgentRunVisual } from "./visuals/agent-run-visual";
@@ -15,219 +14,151 @@ import { BarWaveVisual } from "./visuals/bar-wave-visual";
 
 const services = [
   {
+    id: "benchmarking",
     number: "01",
-    label: "Benchmarking",
     title: "AI Agent Benchmarking",
-    line: "Score agents on tasks they can't game.",
+    line: "Real-world tasks. Reproducible scores.",
     Visual: BenchmarkVisual,
   },
   {
+    id: "evaluation",
     number: "02",
-    label: "Evaluation",
     title: "AI Agent Evaluation",
-    line: "Rubric-graded evals with deterministic rewards.",
+    line: "Clear rubrics. Evidence behind every verdict.",
     Visual: EvalReportVisual,
   },
   {
+    id: "enterprise-agents",
     number: "03",
-    label: "Agents",
     title: "Enterprise AI Agents",
-    line: "Deployed agents for real operational workflows.",
+    line: "Your workflows, with the right tools and oversight.",
     Visual: AgentRunVisual,
   },
   {
+    id: "readiness",
     number: "04",
-    label: "Risk",
-    title: "Agent Readiness & Risk Assessment",
-    line: "Find failure modes before production does.",
+    title: "Readiness & Risk Assessment",
+    line: "Find failure modes before you ship.",
     Visual: ReadinessVisual,
   },
   {
+    id: "monitoring",
     number: "05",
-    label: "Monitoring",
-    title: "Continuous Monitoring & Regression Testing",
-    line: "Regression checks on every release.",
+    title: "Monitoring & Regression Testing",
+    line: "Catch regressions with every release.",
     Visual: RegressionBoardVisual,
   },
   {
+    id: "fine-tuning",
     number: "06",
-    label: "Tuning",
-    title: "Supervised Fine-Tuning (SFT) & RL",
-    line: "Post-training that moves held-out benchmarks.",
+    title: "Fine-tuning & Reinforcement Learning",
+    line: "Better behavior, measured on unseen tasks.",
     Visual: TrainingCurveVisual,
   },
   {
+    id: "physical-ai",
     number: "07",
-    label: "Physical AI",
     title: "Physical AI",
-    line: "From teleop data to deployable robot policies.",
+    line: "From human demonstrations to robot policies.",
     Visual: BarWaveVisual,
   },
-];
+] as const;
 
 export function ServiceScroller() {
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
-  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const current = services[active]!;
+  const ActiveVisual = current.Visual;
 
   useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const selectHash = () => {
+      const index = services.findIndex((service) => `#${service.id}` === window.location.hash);
+      if (index < 0) return;
+      setActive(index);
+      if (desktop.matches) rowRefs.current[index]?.scrollIntoView({ block: "center" });
+    };
+    selectHash();
+
     const observer = new IntersectionObserver(
       (entries) => {
+        if (!desktop.matches) return;
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActive(Number(entry.target.getAttribute("data-index")));
-          }
+          if (entry.isIntersecting) setActive(Number(entry.target.getAttribute("data-index")));
         }
       },
-      // Only the row crossing the viewport's centre becomes active.
-      { rootMargin: "-45% 0px -45% 0px" },
+      { rootMargin: "-35% 0px -45% 0px" },
     );
     rowRefs.current.forEach((row) => row && observer.observe(row));
-    return () => observer.disconnect();
+    window.addEventListener("hashchange", selectHash);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", selectHash);
+    };
   }, []);
 
   const select = (index: number) => {
     setActive(index);
-    rowRefs.current[index]?.scrollIntoView({
-      behavior: reduced ? "auto" : "smooth",
-      block: "center",
-    });
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      rowRefs.current[index]?.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "center",
+      });
+    }
   };
 
   return (
-    <section className="pb-14 sm:pb-20">
-      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#686466]">
-        What we deliver
-      </p>
-
-      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-        {/* Sticky visual stage (desktop) */}
-        <div className="relative hidden lg:block">
-          <div className="sticky top-28 h-[520px] overflow-hidden rounded-2xl border border-[#e3e3df] bg-white">
-            {services.map((service, i) => {
-              const Visual = service.Visual;
-
-              return (
-                <div
-                  key={service.number}
-                  aria-hidden={i !== active}
-                  className={cn(
-                    "absolute inset-0 flex transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                    i === active
-                      ? "opacity-100"
-                      : "pointer-events-none opacity-0",
-                  )}
-                >
-                  <Visual reduced={reduced} />
-                </div>
-              );
-            })}
-
-            <span className="absolute bottom-5 left-5 z-40 flex items-center gap-2 rounded-full border border-[#e2e2dc] bg-white/90 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#526b7e] shadow-[0_6px_18px_rgb(36_33_36/0.12)] backdrop-blur-sm">
-              <span className="size-1.5 rounded-full bg-[#a9d2ff]" />
-              {services[active]!.number} · {services[active]!.label}
-            </span>
-
-            {/* Selection rail */}
-            <div className="absolute right-4 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2">
-              {services.map((service, i) => (
-                <button
-                  key={service.number}
-                  type="button"
-                  onClick={() => select(i)}
-                  aria-label={`Show ${service.title}`}
-                  aria-current={i === active}
-                  className={cn(
-                    "rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                    i === active
-                      ? "h-6 w-2 bg-[#123c67] ring-2 ring-white/70"
-                      : "size-2 bg-[#c5c5bf] hover:bg-[#8b8688]",
-                  )}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Scroll list */}
-        <div className="min-w-0">
-          {services.map((service, i) => {
-            const Visual = service.Visual;
-            const isActive = i === active;
-
-            return (
-              <div
-                key={service.number}
-                ref={(el) => {
-                  rowRefs.current[i] = el;
-                }}
-                data-index={i}
-                className="border-b border-[#e3e3df] py-10 first:pt-2 sm:py-12"
-              >
-                {/* Inline visual (mobile only) */}
-                <div className="mb-8 overflow-hidden rounded-xl border border-[#e3e3df] lg:hidden">
-                  <Visual reduced={reduced} />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => select(i)}
-                  className="group flex w-full cursor-pointer items-start gap-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  <span
-                    className={cn(
-                      "mt-1 font-mono text-[11px] tabular-nums transition-colors duration-300 motion-reduce:transition-none",
-                      isActive ? "text-[#123c67]" : "text-[#c5c5bf]",
-                    )}
-                  >
-                    {service.number}
-                  </span>
-
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className={cn(
-                        "font-mono text-[10px] uppercase tracking-[0.12em] transition-colors duration-300 motion-reduce:transition-none",
-                        isActive ? "text-[#123c67]" : "text-[#c5c5bf]",
-                      )}
-                    >
-                      {service.label}
-                    </p>
-                    <h3
-                      className={cn(
-                        "mt-2 text-2xl font-medium leading-tight tracking-[-0.03em] transition-colors duration-300 sm:text-[1.75rem] motion-reduce:transition-none",
-                        "group-hover:text-[#242124]",
-                        isActive ? "text-[#242124]" : "text-[#8b8688]",
-                      )}
-                    >
-                      {service.title}
-                    </h3>
-                    <p
-                      className={cn(
-                        "mt-2 max-w-xl text-[15px] leading-7 transition-colors duration-300 motion-reduce:transition-none",
-                        isActive ? "text-[#686466]" : "text-[#a3a09b]",
-                      )}
-                    >
-                      {service.line}
-                    </p>
-                  </div>
-
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "mt-2 shrink-0 text-[#123c67] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                      isActive
-                        ? "translate-x-0 opacity-100"
-                        : "-translate-x-1 opacity-0",
-                    )}
-                  >
-                    <HugeiconsIcon icon={ArrowRight01Icon} size={20} />
-                  </span>
-                </button>
-              </div>
-            );
-          })}
+    <div className="grid items-start gap-10 pb-16 sm:pb-20 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
+      <div className="hidden lg:sticky lg:top-24 lg:block">
+        <div
+          role="region"
+          aria-label={`Service preview: ${current.title}`}
+          data-service={current.id}
+          className="overflow-hidden rounded-control border border-border bg-surface"
+        >
+          <ActiveVisual reduced={reduced} />
         </div>
       </div>
-    </section>
+      <ol className="min-w-0 divide-y divide-border border-y border-border">
+        {services.map((service, index) => (
+          <li
+            key={service.id}
+            id={service.id}
+            ref={(element) => { rowRefs.current[index] = element; }}
+            data-index={index}
+            className="scroll-mt-28"
+          >
+            <button
+              type="button"
+              onClick={() => select(index)}
+              aria-pressed={index === active}
+              aria-label={`Preview ${service.title}`}
+              className={`group flex min-h-[136px] w-full items-center gap-5 border-l-2 px-4 py-7 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none sm:gap-6 ${index === active ? "border-primary-ink bg-surface" : "border-transparent hover:bg-surface/70"}`}
+            >
+              <span className="self-start pt-1 font-mono text-xs text-muted-foreground">{service.number}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xl font-medium leading-snug tracking-[-0.02em] sm:text-[22px]">
+                  {service.title}
+                </span>
+                <span className="mt-2 block text-[15px] leading-6 text-muted-foreground">
+                  {service.line}
+                </span>
+              </span>
+              <HugeiconsIcon icon={ArrowRight01Icon} size={19} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+            </button>
+            {index === active ? (
+              <div
+                role="region"
+                aria-label={`Service preview: ${service.title}`}
+                className="mb-6 mt-2 overflow-hidden rounded-control border border-border bg-surface lg:hidden"
+              >
+                <ActiveVisual reduced={reduced} />
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

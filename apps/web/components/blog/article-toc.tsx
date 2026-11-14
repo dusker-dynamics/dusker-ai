@@ -9,7 +9,7 @@ export function MobileArticleTOC({ items }: { items: TOCItemType[] }) {
   if (items.length === 0) return null;
 
   return (
-    <div className="border-y border-[#e5e5e5] py-2">
+    <div className="border-y border-border py-1 text-sm text-muted-foreground [&_button]:min-h-11 [&_button]:text-sm [&_summary]:min-h-11">
       <InlineTOC items={items}>On this page</InlineTOC>
     </div>
   );
@@ -20,11 +20,11 @@ export function ArticleTOC({ items }: { items: TOCItemType[] }) {
 
   return (
     <TOCProvider toc={items}>
-      <div className="overflow-hidden">
-        <p className="mb-5 text-2xl font-medium tracking-[-0.025em] text-[#4f4a4d]">
-          Table of contents
+      <div className="overflow-hidden border-l border-border pl-5">
+        <p className="mb-4 font-mono text-xs text-muted-foreground">
+          On this page
         </p>
-        <TOCScrollArea className="max-h-[calc(100svh-11rem)] pe-3">
+        <TOCScrollArea className="max-h-[calc(100svh-11rem)] pe-3 text-sm text-muted-foreground [&_a]:min-h-11 [&_a]:py-2 [&_a]:text-sm [&_a]:transition-colors [&_a]:hover:text-primary-ink [&_a]:focus-visible:outline-2 [&_a]:focus-visible:-outline-offset-2 [&_a]:focus-visible:outline-ring">
           <TOCItems>
             {items.map((item) => (
               <TOCItem key={item.url} item={item} />

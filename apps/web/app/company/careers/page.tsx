@@ -16,18 +16,18 @@ export const metadata: Metadata = {
 
 export default function CareersPage() {
   return (
-    <div className="bg-white text-[#242124]">
-      <div className="mx-auto w-full max-w-[1480px] px-5 pb-24 pt-20 sm:px-8 sm:pb-32 sm:pt-28 lg:px-10">
-        <div className="grid gap-14 lg:grid-cols-[0.55fr_1fr] lg:gap-20 xl:gap-28">
+    <div className="bg-background text-foreground">
+      <div className="mx-auto w-full max-w-[1240px] px-5 pb-20 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:px-10">
+        <div className="grid gap-12 lg:grid-cols-[0.55fr_1fr] lg:gap-16 xl:gap-24">
           <header className="lg:sticky lg:top-28 lg:self-start">
-            <h1 className="text-6xl font-medium leading-[1.02] tracking-[-0.05em] sm:text-7xl lg:text-[5.5rem]">
+            <h1 className="text-[40px] font-medium leading-[1.1] tracking-[-0.04em] sm:text-[56px]">
               Careers
             </h1>
-            <p className="mt-8 max-w-md text-lg leading-8 text-[#686466]">
+            <p className="mt-6 max-w-md text-base leading-7 text-muted-foreground">
               Join a small team working across research, engineering, product,
               go-to-market, and people operations.
             </p>
-            <p className="mt-6 font-mono text-xs uppercase tracking-[0.1em] text-[#746f71]">
+            <p className="mt-6 font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
               {careerPositions.length} open positions
             </p>
           </header>
@@ -40,41 +40,37 @@ export default function CareersPage() {
                 <section
                   key={category.id}
                   id={category.id}
-                  className="scroll-mt-28 py-12 first:pt-2 sm:py-16"
+                  className="scroll-mt-28 pb-10 last:pb-0 sm:pb-12"
                 >
-                  <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#817b7e]">
+                  <h2 className="flex items-center justify-between gap-4 text-xl font-medium tracking-[-0.02em]">
                     {category.label}
-                  </p>
+                    <span className="font-mono text-xs font-normal tracking-normal text-muted-foreground">
+                      {positions.length} {positions.length === 1 ? "role" : "roles"}
+                    </span>
+                  </h2>
 
-                  <div className="mt-5">
+                  <div className="mt-5 divide-y divide-border border-y border-border">
                     {positions.map((position) => (
-                      <article
-                        key={position.id}
-                        className="group/card relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-[#dedede] after:transition-opacity after:duration-300 after:content-[''] first:before:absolute first:before:inset-x-0 first:before:top-0 first:before:h-px first:before:bg-[#dedede] first:before:transition-opacity first:before:duration-300 first:before:content-[''] hover:after:opacity-0 hover:first:before:opacity-0 [&:has(+article:hover)]:after:opacity-0 motion-reduce:after:transition-none motion-reduce:first:before:transition-none"
-                      >
+                      <article key={position.id}>
                         <Link
                           href={`/company/careers/${position.slug}`}
-                          className="relative flex flex-col gap-2 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:py-6"
+                          className="group flex min-h-20 items-center justify-between gap-5 px-3 py-5 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-ink motion-reduce:transition-none sm:px-4 sm:py-6"
                         >
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -inset-x-4 -inset-y-2 z-10 rounded-xl border border-[#e7e7e3] bg-white opacity-0 shadow-[0_18px_36px_-22px_rgba(36,33,36,0.3)] transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:opacity-100 motion-reduce:transition-none"
-                          />
-                          <span className="relative z-20 flex items-center">
-                            <HugeiconsIcon
-                              icon={ArrowRight01Icon}
-                              size={20}
-                              strokeWidth={2}
-                              className="absolute left-0 -translate-x-2 text-[#123c67] opacity-0 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-x-0 group-hover/card:opacity-100 motion-reduce:transition-none"
-                              aria-hidden="true"
-                            />
-                            <h3 className="text-lg font-medium tracking-[-0.02em] transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:pl-8 motion-reduce:transition-none sm:text-xl">
+                          <span className="flex min-w-0 flex-col gap-2">
+                            <h3 className="text-lg font-medium leading-snug tracking-[-0.02em] sm:text-xl">
                               {position.title}
                             </h3>
+                            <span className="text-sm leading-6 text-muted-foreground">
+                              {position.location}
+                            </span>
                           </span>
-                          <span className="relative z-20 font-mono text-xs uppercase tracking-[0.08em] text-[#686466]">
-                            {position.location}
-                          </span>
+                          <HugeiconsIcon
+                            icon={ArrowRight01Icon}
+                            size={20}
+                            strokeWidth={1.8}
+                            className="shrink-0 text-muted-foreground group-hover:text-primary-ink"
+                            aria-hidden="true"
+                          />
                         </Link>
                       </article>
                     ))}

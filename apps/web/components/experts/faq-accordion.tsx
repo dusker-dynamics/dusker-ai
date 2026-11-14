@@ -20,14 +20,14 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
   const id = useId().replaceAll(":", "");
 
   return (
-    <div className="border-t border-[#dedede]">
+    <div className="border-t border-border">
       {items.map((item, index) => {
         const isOpen = openIndex === index;
         const triggerId = `${id}-faq-trigger-${index}`;
         const panelId = `${id}-faq-panel-${index}`;
 
         return (
-          <div key={item.question} className="border-b border-[#dedede]">
+          <div key={item.question} className="border-b border-border">
             <h3>
               <button
                 id={triggerId}
@@ -35,7 +35,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                 onClick={() => setOpenIndex(isOpen ? null : index)}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                className="flex min-h-20 w-full cursor-pointer items-center justify-between gap-6 py-5 text-left text-lg font-medium tracking-[-0.02em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:min-h-24 sm:text-xl"
+                className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-6 py-4 text-left text-base font-normal text-foreground transition-colors hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:text-lg"
               >
                 {item.question}
                 <motion.span
@@ -44,7 +44,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                     duration: shouldReduceMotion ? 0 : 0.22,
                     ease: "easeOut",
                   }}
-                  className="shrink-0"
+                  className="shrink-0 text-muted-foreground"
                 >
                   <HugeiconsIcon icon={PlusIcon} size={20} aria-hidden="true" />
                 </motion.span>
@@ -71,7 +71,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                   }}
                   className="overflow-hidden"
                 >
-                  <p className="max-w-2xl pb-7 pr-12 leading-7 text-[#686466] sm:pb-8">
+                  <p className="max-w-2xl pb-5 pr-10 text-base leading-7 text-muted-foreground">
                     {item.answer}
                   </p>
                 </motion.div>

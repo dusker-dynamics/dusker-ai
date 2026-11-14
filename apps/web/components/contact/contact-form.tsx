@@ -21,7 +21,7 @@ function FieldError({ id, errors }: FieldErrorProps) {
   if (!errors?.length) return null;
 
   return (
-    <p id={id} className="mt-2 text-sm text-red-700">
+    <p id={id} className="mt-2 text-sm leading-6 text-destructive">
       {errors[0]}
     </p>
   );
@@ -34,7 +34,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex min-h-12 cursor-pointer items-center gap-3 rounded-md bg-[#242124] px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-black disabled:cursor-wait disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-md bg-primary-ink px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-primary-ink/90 disabled:cursor-wait disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       {pending ? (
         <HugeiconsIcon
@@ -52,7 +52,7 @@ function SubmitButton() {
 }
 
 const fieldClassName =
-  "mt-3 min-h-14 w-full rounded-md border border-[#d7d7d3] bg-white px-5 text-base text-[#242124] outline-none transition-[border-color,box-shadow] placeholder:text-[#8a8587] hover:border-[#aaa6a8] focus:border-[#242124] focus:ring-2 focus:ring-[#242124]/10 aria-[invalid=true]:border-red-600 aria-[invalid=true]:ring-red-600/10";
+  "mt-2 min-h-12 w-full rounded-md border border-border bg-background px-4 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary-ink focus:ring-2 focus:ring-ring/20 aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/20";
 
 export function ContactForm() {
   const [state, formAction] = useActionState(submitContactForm, initialState);
@@ -65,7 +65,7 @@ export function ContactForm() {
   const errors = state.fieldErrors;
 
   return (
-    <form action={formAction} noValidate className="min-w-0">
+    <form action={formAction} noValidate className="min-w-0 rounded-lg border border-border bg-surface-raised p-6 sm:p-8">
       <div
         ref={statusRef}
         tabIndex={-1}
@@ -74,10 +74,10 @@ export function ContactForm() {
       >
         {state.message ? (
           <div
-            className={`mb-8 rounded-md border px-5 py-4 text-sm leading-6 ${
+            className={`mb-8 rounded-md border px-4 py-4 text-[15px] leading-6 ${
               state.status === "error"
-                ? "border-red-200 bg-red-50 text-red-800"
-                : "border-[#b9ddc5] bg-[#f0faf3] text-[#235c35]"
+                ? "border-destructive/30 bg-destructive/5 text-destructive"
+                : "border-border bg-surface text-foreground"
             }`}
           >
             {state.message}
@@ -96,11 +96,11 @@ export function ContactForm() {
         />
       </div>
 
-      <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label
             htmlFor="firstName"
-            className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#686466]"
+            className="text-sm font-medium text-foreground"
           >
             First name
           </label>
@@ -121,7 +121,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="lastName"
-            className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#686466]"
+            className="text-sm font-medium text-foreground"
           >
             Last name
           </label>
@@ -142,7 +142,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="company"
-            className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#686466]"
+            className="text-sm font-medium text-foreground"
           >
             Company
           </label>
@@ -163,7 +163,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="title"
-            className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#686466]"
+            className="text-sm font-medium text-foreground"
           >
             Title
           </label>
@@ -182,10 +182,10 @@ export function ContactForm() {
         </div>
       </div>
 
-      <div className="mt-7">
+      <div className="mt-6">
         <label
           htmlFor="email"
-          className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#686466]"
+          className="text-sm font-medium text-foreground"
         >
           Work email
         </label>
@@ -204,11 +204,11 @@ export function ContactForm() {
         <FieldError id="email-error" errors={errors?.email} />
       </div>
 
-      <fieldset className="mt-10">
-        <legend className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#686466]">
+      <fieldset className="mt-8 border-t border-border pt-6">
+        <legend className="text-sm font-medium text-foreground">
           What are you interested in?
         </legend>
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-3 flex flex-wrap gap-3">
           {contactInterestOptions.map((interest) => (
             <label key={interest.value} className="relative cursor-pointer">
               <input
@@ -217,7 +217,7 @@ export function ContactForm() {
                 value={interest.value}
                 className="peer sr-only"
               />
-              <span className="inline-flex min-h-11 items-center rounded-full border border-[#d7d7d3] bg-white py-2.5 pl-5 pr-10 text-sm text-[#454042] transition-colors hover:border-[#9b9799] peer-checked:border-[#242124] peer-checked:bg-[#242124] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
+              <span className="inline-flex min-h-12 items-center rounded-md border border-border bg-background py-3 pl-4 pr-10 text-[15px] text-foreground transition-colors hover:border-muted-foreground peer-checked:border-primary-ink peer-checked:bg-primary-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
                 {interest.label}
               </span>
               <HugeiconsIcon
@@ -233,17 +233,17 @@ export function ContactForm() {
         <FieldError id="interests-error" errors={errors?.interests} />
       </fieldset>
 
-      <div className="mt-10">
+      <div className="mt-8 border-t border-border pt-6">
         <label
           htmlFor="project"
-          className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#686466]"
+          className="text-sm font-medium text-foreground"
         >
           Tell us more about your project
         </label>
         <textarea
           id="project"
           name="project"
-          rows={7}
+          rows={5}
           maxLength={5000}
           placeholder="What are you building, and where can we help?"
           required
@@ -251,24 +251,24 @@ export function ContactForm() {
           aria-describedby={errors?.project ? "project-error" : "project-help"}
           className={`${fieldClassName} resize-y py-4 leading-7`}
         />
-        <div className="mt-2 flex items-start justify-between gap-4">
+        <div className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <div>
             <FieldError id="project-error" errors={errors?.project} />
             {!errors?.project ? (
-              <p id="project-help" className="text-sm text-[#817b7e]">
+              <p id="project-help" className="text-sm leading-6 text-muted-foreground">
                 Please do not include confidential or sensitive information.
               </p>
             ) : null}
           </div>
-          <span className="shrink-0 font-mono text-[11px] text-[#928d8f]">
+          <span className="shrink-0 font-mono text-sm leading-6 text-muted-foreground">
             5,000 max
           </span>
         </div>
       </div>
 
-      <div className="mt-9 flex flex-wrap items-center gap-5">
+      <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-6">
         <SubmitButton />
-        <p className="max-w-md text-sm leading-6 text-[#817b7e]">
+        <p className="max-w-md text-sm leading-6 text-muted-foreground">
           Submitting validates the request. Email delivery will be connected
           with Resend in the next step.
         </p>
