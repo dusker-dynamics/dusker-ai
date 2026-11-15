@@ -58,11 +58,11 @@ export type BuilderTemplate = {
 };
 
 const KIND_TONES: Record<string, "neutral" | "info" | "warning" | "success"> = {
-  resume_review: "info",
+  resume: "info",
   work_authorization: "info",
-  quiz: "success",
+  screener_quiz: "success",
   assessment: "warning",
-  interview: "neutral",
+  custom: "neutral",
 };
 
 export function StepsBuilder({
@@ -311,7 +311,7 @@ function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: () => vo
     resolver: zodResolver(stepTemplateSchema),
     defaultValues: {
       name: "",
-      kind: "quiz",
+      kind: "screener_quiz",
       description: "",
       instructionsMd: "",
       linkUrl: "",

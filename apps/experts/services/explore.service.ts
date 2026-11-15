@@ -256,6 +256,46 @@ export async function getOpportunityBySlug(slug: string) {
   };
 }
 
+export async function getOpportunityById(id: string) {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from("opportunities")
+    .select("*")
+    .eq("id", id)
+    .eq("status", "published")
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    ...data,
+    pay_min: Number(data.pay_min),
+    pay_max: Number(data.pay_max),
+    country_gating: (data.country_gating as string[]) ?? [],
+  };
+}
+
+/** Public (no-auth) fetch for listing pages and OG metadata. */
+export async function getPublicOpportunity(slug: string) {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from("opportunities")
+    .select(
+      `id, slug, title, type, currency, pay_min, pay_max, pay_unit, contract_label,
+       location_label, country_gating, description_md, requirements_md, published_at, status`,
+    )
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    ...data,
+    pay_min: Number(data.pay_min),
+    pay_max: Number(data.pay_max),
+    country_gating: (data.country_gating as string[]) ?? [],
+  };
+}
+
 export async function listSimilarOpportunities(
   opportunityId: string,
   type: string,

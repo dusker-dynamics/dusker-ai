@@ -181,14 +181,13 @@ export async function startApplication(
 }
 
 /**
- * Submit: persists quiz answers (immutable after insert), records reusable
- * step completions, and flips the application to `submitted`.
+ * Submit: verifies every required step is complete, snapshots quiz answers
+ * into the immutable application_answers table, and flips the application
+ * to `submitted`.
  */
-export async function submitApplication(input: {
-  opportunityId: string;
-  answers: Array<{ questionId: string; answer: string }>;
-  stepPayloads: Array<{ stepId: string; payload: Record<string, unknown> }>;
-}): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function submitApplication(
+  opportunityId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Platform is not configured yet." };
   const {
@@ -196,21 +195,15 @@ export async function submitApplication(input: {
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Please sign in again." };
 
-  const application = await getApplicationForOpportunity(input.opportunityId);
+  const application = await getApplicationForOpportunity(opportunityId);
   if (!application) return { ok: false, error: "Start the application first." };
   if (application.status !== "in_progress") {
     return { ok: false, error: "This application was already submitted." };
   }
 
   // Verify required steps are complete (defense in depth against direct calls).
-  const { steps } = await getOpportunitySteps(input.opportunityId);
-  const completions = await supabase
-    .from("user_step_completions")
-    .select("step_id")
-    .eq("user_id", user.id);
-  const completedSet = new Set(
-    (completions.data ?? []).map((row) => row.step_id as string),
-  );
+  const { steps, completions } = await getOpportunitySteps(opportunityId);
+  const completedSet = new Set(completions.map((row) => row.step_id as string));
   for (const step of steps) {
     const stepId = (step.step as { id: string } | null)?.id;
     if (!stepId || !completedSet.has(stepId)) {
@@ -221,23 +214,30 @@ export async function submitApplication(input: {
   const { data: opportunity } = await supabase
     .from("opportunities")
     .select("title, slug")
-    .eq("id", input.opportunityId)
+    .eq("id", opportunityId)
     .single();
 
-  if (input.stepPayloads.length > 0) {
-    const { error } = await supabase.from("user_step_completions").upsert(
-      input.stepPayloads.map((payload) => ({
-        user_id: user.id,
-        step_id: payload.stepId,
-        payload: payload.payload,
-      })),
-    );
-    if (error) return { ok: false, error: "Could not save your step data." };
+  // Quiz answers were collected per-step at completion time; copy them into
+  // the immutable application_answers snapshot.
+  const answers: Array<{ questionId: string; answer: string }> = [];
+  for (const step of steps) {
+    const stepId = (step.step as { id: string; kind?: string } | null)?.id;
+    if (!stepId) continue;
+    const completion = completions.find((row) => row.step_id === stepId);
+    const payloadAnswers = (completion?.payload as { answers?: Record<string, string> } | null)
+      ?.answers;
+    if (!payloadAnswers) continue;
+    for (const question of step.questions) {
+      const value = payloadAnswers[String(question.id)];
+      if (value != null && value !== "") {
+        answers.push({ questionId: String(question.id), answer: value });
+      }
+    }
   }
 
-  if (input.answers.length > 0) {
+  if (answers.length > 0) {
     const { error } = await supabase.from("application_answers").insert(
-      input.answers.map((answer) => ({
+      answers.map((answer) => ({
         application_id: application.id,
         question_id: answer.questionId,
         answer: answer.answer,
@@ -261,6 +261,43 @@ export async function submitApplication(input: {
     link: `/applications/${application.id}`,
   });
 
+  return { ok: true };
+}
+
+/**
+ * Mark one reusable step complete for the signed-in user (upsert). The step
+ * must be attached to a published listing; completions persist across apps.
+ */
+export async function completeStep(
+  opportunityId: string,
+  stepTemplateId: string,
+  payload: Record<string, unknown>,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "Platform is not configured yet." };
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Please sign in again." };
+
+  const { data: attached } = await supabase
+    .from("opportunity_steps")
+    .select("id")
+    .eq("opportunity_id", opportunityId)
+    .eq("step_id", stepTemplateId)
+    .maybeSingle();
+  if (!attached) return { ok: false, error: "That step is not part of this application." };
+
+  const { error } = await supabase.from("user_step_completions").upsert(
+    {
+      user_id: user.id,
+      step_id: stepTemplateId,
+      payload,
+    },
+    { onConflict: "user_id,step_id" },
+  );
+
+  if (error) return { ok: false, error: "Could not save this step." };
   return { ok: true };
 }
 
