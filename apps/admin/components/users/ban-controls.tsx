@@ -1,0 +1,113 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { banSchema, unbanSchema } from "@repo/experts-shared/schemas";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Input, Textarea } from "@/components/ui/inputs";
+import { formResolver } from "@/lib/forms";
+import { toastSuccess } from "@/lib/toast";
+import { useServerAction } from "@/lib/hooks/use-server-action";
+import { banUserAction, unbanUserAction } from "@/app/(admin)/users/actions";
+
+export function BanControls({
+  userId,
+  status,
+}: {
+  userId: string;
+  status: string;
+}) {
+  const router = useRouter();
+  const { pending, run } = useServerAction();
+  const [dialog, setDialog] = useState<"ban" | "unban" | null>(null);
+
+  const banForm = useForm<z.input<typeof banSchema>>({
+    resolver: zodResolver(banSchema),
+    defaultValues: { userId, reason: "" },
+    mode: "onBlur",
+  });
+
+  const unbanForm = useForm<{ userId: string; liftNote: string }>({
+    resolver: formResolver<{ userId: string; liftNote: string }>(unbanSchema),
+    defaultValues: { userId, liftNote: "" },
+    mode: "onBlur",
+  });
+
+  const onBan = banForm.handleSubmit(async (values) => {
+    const result = await run(() => banUserAction(userId, values), { errorTitle: "Ban failed" });
+    if (result?.ok) {
+      toastSuccess("User banned", "Their sessions were ended immediately.");
+      setDialog(null);
+      banForm.reset({ userId, reason: "" });
+      router.refresh();
+    }
+  });
+
+  const onUnban = unbanForm.handleSubmit(async (values) => {
+    const result = await run(() => unbanUserAction(userId, values), { errorTitle: "Unban failed" });
+    if (result?.ok) {
+      toastSuccess("User unbanned", "They can sign in again.");
+      setDialog(null);
+      router.refresh();
+    }
+  });
+
+  return (
+    <>
+      {status === "banned" ? (
+        <Button variant="secondary" size="sm" onClick={() => setDialog("unban")}>
+          Unban user
+        </Button>
+      ) : (
+        <Button variant="destructive" size="sm" onClick={() => setDialog("ban")}>
+          Ban user
+        </Button>
+      )}
+
+      <Dialog open={dialog === "ban"} onClose={() => setDialog(null)} title="Ban this user?">
+        <form onSubmit={onBan} noValidate className="flex flex-col gap-4">
+          <Field
+            label="Reason (goes to the audit trail)"
+            required
+            error={banForm.formState.errors.reason?.message}
+            htmlFor="banReason"
+          >
+            <Textarea id="banReason" rows={3} {...banForm.register("reason")} />
+          </Field>
+          <p className="text-[13px] text-muted-foreground">
+            Their sessions end immediately and middleware blocks any future sign-in.
+          </p>
+          <div className="flex items-center gap-2">
+            <Button type="submit" variant="destructive" disabled={pending}>
+              {pending ? "Banning…" : "Ban user"}
+            </Button>
+            <Button variant="ghost" onClick={() => setDialog(null)}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+
+      <Dialog open={dialog === "unban"} onClose={() => setDialog(null)} title="Lift the ban">
+        <form onSubmit={onUnban} noValidate className="flex flex-col gap-4">
+          <Field label="Lift note (optional)" htmlFor="liftNote">
+            <Input id="liftNote" {...unbanForm.register("liftNote")} />
+          </Field>
+          <div className="flex items-center gap-2">
+            <Button type="submit" disabled={pending}>
+              {pending ? "Unbanning…" : "Unban"}
+            </Button>
+            <Button variant="ghost" onClick={() => setDialog(null)}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </>
+  );
+}

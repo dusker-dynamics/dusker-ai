@@ -1,0 +1,163 @@
+import "server-only";
+
+import { createAdminClient } from "@/lib/supabase/admin";
+import { recordAdminAction } from "./audit.service";
+import { sendEmail } from "./email.service";
+import { createNotification } from "@/services/notifications.service";
+
+export type DeletionRequestRow = {
+  id: string;
+  user_id: string;
+  user_name: string;
+  user_email: string;
+  reason: string | null;
+  status: string;
+  requested_at: string;
+  processed_at: string | null;
+  note: string | null;
+};
+
+export async function listDeletionRequests(): Promise<{ items: DeletionRequestRow[] }> {
+  const admin = createAdminClient();
+  if (!admin) return { items: [] };
+
+  const { data } = await admin
+    .from("deletion_requests")
+    .select(
+      `id, user_id, reason, status, requested_at, processed_at, note,
+       user:profiles ( full_name )`,
+    )
+    .order("requested_at", { ascending: false })
+    .limit(200);
+
+  const userIds = (data ?? []).map((row) => row.user_id as string);
+  const emails = new Map<string, string>();
+  for (const userId of userIds) {
+    const { data: authUser } = await admin.auth.admin.getUserById(userId);
+    if (authUser?.user?.email) emails.set(userId, authUser.user.email);
+  }
+
+  return {
+    items: (data ?? []).map((row) => {
+      const user = row.user as unknown;
+      const userName = Array.isArray(user)
+        ? ((user[0] as { full_name?: string } | undefined)?.full_name ?? "")
+        : ((user as { full_name?: string } | null)?.full_name ?? "");
+      return {
+        id: row.id as string,
+        user_id: row.user_id as string,
+        user_name: userName,
+        user_email: emails.get(row.user_id as string) ?? "",
+        reason: (row.reason as string | null) ?? null,
+        status: row.status as string,
+        requested_at: row.requested_at as string,
+        processed_at: (row.processed_at as string | null) ?? null,
+        note: (row.note as string | null) ?? null,
+      };
+    }),
+  };
+}
+
+/** Accept: hard-delete the user (cascades wipe profile + applications). */
+export async function processDeletionRequest(input: {
+  adminId: string;
+  requestId: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const admin = createAdminClient();
+  if (!admin) return { ok: false, error: "Console is not configured." };
+
+  const { data: request } = await admin
+    .from("deletion_requests")
+    .select("id, user_id, status")
+    .eq("id", input.requestId)
+    .single();
+  if (!request) return { ok: false, error: "Request not found." };
+  if (request.status !== "pending") {
+    return { ok: false, error: "This request was already processed." };
+  }
+
+  const { error: deleteError } = await admin.auth.admin.deleteUser(
+    request.user_id as string,
+  );
+  if (deleteError) return { ok: false, error: deleteError.message };
+
+  await admin
+    .from("deletion_requests")
+    .update({ status: "processed", processed_at: new Date().toISOString() })
+    .eq("id", input.requestId);
+
+  await recordAdminAction({
+    adminId: input.adminId,
+    action: "deletion_request_processed",
+    targetType: "deletion_request",
+    targetId: input.requestId,
+    details: { userId: request.user_id },
+  });
+
+  return { ok: true };
+}
+
+/** Reject: keep the account, explain why in a note. */
+export async function rejectDeletionRequest(input: {
+  adminId: string;
+  requestId: string;
+  note: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const admin = createAdminClient();
+  if (!admin) return { ok: false, error: "Console is not configured." };
+
+  const { data: request } = await admin
+    .from("deletion_requests")
+    .select("id, user_id, status")
+    .eq("id", input.requestId)
+    .single();
+  if (!request) return { ok: false, error: "Request not found." };
+  if (request.status !== "pending") {
+    return { ok: false, error: "This request was already processed." };
+  }
+
+  await admin
+    .from("deletion_requests")
+    .update({
+      status: "rejected",
+      processed_at: new Date().toISOString(),
+      note: input.note,
+    })
+    .eq("id", input.requestId);
+
+  const userId = request.user_id as string;
+  const { data: authUser } = await admin.auth.admin.getUserById(userId);
+  const email = authUser?.user?.email;
+
+  await createNotification({
+    userId,
+    kind: "deletion_rejected",
+    title: "Your deletion request was declined",
+    body:
+      input.note ||
+      "An administrator reviewed your request and declined it. Contact support for details.",
+    options: { ignorePreferences: true },
+  });
+
+  if (email) {
+    await sendEmail({
+      userId,
+      to: email,
+      kind: "deletion_rejected",
+      subject: "About your deletion request — Dusker Experts",
+      html: `<p>Your account deletion request was reviewed and declined.</p>${
+        input.note ? `<p><em>Note:</em> ${input.note}</p>` : ""
+      }<p style="color:#64645f">Dusker Experts</p>`,
+    });
+  }
+
+  await recordAdminAction({
+    adminId: input.adminId,
+    action: "deletion_request_rejected",
+    targetType: "deletion_request",
+    targetId: input.requestId,
+    details: { note: input.note },
+  });
+
+  return { ok: true };
+}

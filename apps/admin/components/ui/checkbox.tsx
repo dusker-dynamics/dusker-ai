@@ -1,0 +1,39 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+
+type CheckboxProps = React.InputHTMLAttributes<HTMLInputElement> & {
+  label: React.ReactNode;
+  hint?: string;
+  error?: string;
+};
+
+export function Checkbox({ label, hint, error, className, id, ...props }: CheckboxProps) {
+  const inputId = id ?? props.name;
+  return (
+    <div className="flex flex-col gap-1">
+      <label
+        htmlFor={inputId}
+        className={cn(
+          "flex min-h-11 items-start gap-3 text-sm text-foreground cursor-pointer",
+          className,
+        )}
+      >
+        <input
+          id={inputId}
+          type="checkbox"
+          className="mt-0.5 size-4 shrink-0 rounded-[4px] border border-border-strong accent-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          {...props}
+        />
+        <span className="leading-snug">{label}</span>
+      </label>
+      {error ? (
+        <p role="alert" className="text-[13px] text-destructive">
+          {error}
+        </p>
+      ) : hint ? (
+        <p className="pl-7 text-[13px] text-subtle-foreground">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
