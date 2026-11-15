@@ -1,0 +1,75 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import {
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  signInSchema,
+  signUpSchema,
+} from "@repo/experts-shared/schemas";
+import {
+  requestPasswordReset,
+  signIn,
+  signOut,
+  startGoogleOAuth,
+  signUp,
+  updatePassword,
+} from "@/services/auth.service";
+
+function safeNext(next: string | undefined): string {
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/home";
+}
+
+export async function signUpAction(input: unknown) {
+  const parsed = signUpSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Check the form" };
+  }
+  const result = await signUp(parsed.data);
+  return result.ok
+    ? { ok: true as const, needsEmailConfirmation: result.needsEmailConfirmation }
+    : { ok: false as const, error: result.error };
+}
+
+export async function signInAction(input: unknown, next?: string) {
+  const parsed = signInSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Check the form" };
+  }
+  const result = await signIn(parsed.data);
+  if (!result.ok) return { ok: false as const, error: result.error };
+  redirect(safeNext(next));
+}
+
+export async function googleAction(next?: string) {
+  const result = await startGoogleOAuth(safeNext(next));
+  return result.ok
+    ? { ok: true as const, url: result.url }
+    : { ok: false as const, error: result.error };
+}
+
+export async function signOutAction() {
+  await signOut();
+  revalidatePath("/", "layout");
+  redirect("/login");
+}
+
+export async function forgotPasswordAction(input: unknown) {
+  const parsed = forgotPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false as const, error: "Enter a valid email address" };
+  }
+  const result = await requestPasswordReset(parsed.data.email);
+  return result.ok ? { ok: true as const } : { ok: false as const, error: result.error };
+}
+
+export async function resetPasswordAction(input: unknown) {
+  const parsed = resetPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Check the form" };
+  }
+  const result = await updatePassword(parsed.data.password);
+  if (!result.ok) return { ok: false as const, error: result.error };
+  redirect("/home");
+}

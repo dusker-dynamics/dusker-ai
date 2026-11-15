@@ -1,0 +1,159 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { otpInputSchema, phoneInputSchema } from "@repo/experts-shared/schemas";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/inputs";
+import { toastError, toastSuccess } from "@/lib/toast";
+import { useServerAction } from "@/lib/hooks/use-server-action";
+
+type PhoneValues = z.input<typeof phoneInputSchema>;
+type OtpValues = z.input<typeof otpInputSchema>;
+
+export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
+  const router = useRouter();
+  const { pending, run } = useServerAction();
+  const [step, setStep] = useState<"phone" | "code">(initialPhone ? "phone" : "phone");
+  const [phone, setPhone] = useState(initialPhone);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setInterval(() => setCooldown((c) => c - 1), 1000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
+
+  const phoneForm = useForm<PhoneValues>({
+    resolver: zodResolver(phoneInputSchema),
+    defaultValues: { phone: initialPhone },
+    mode: "onBlur",
+  });
+
+  const codeForm = useForm<OtpValues>({
+    resolver: zodResolver(otpInputSchema),
+    defaultValues: { code: "" },
+    mode: "onBlur",
+  });
+
+  const onPhone = phoneForm.handleSubmit(async (values) => {
+    setPhone(values.phone);
+    const result = await run(async () => {
+      const response = await fetch("/api/phone/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: values.phone }),
+      });
+      const data = await response.json();
+      return data.ok
+        ? { ok: true as const }
+        : { ok: false as const, error: String(data.error ?? "Could not send the code.") };
+    }, { errorTitle: "Could not send code" });
+    if (result?.ok) {
+      setStep("code");
+      setCooldown(60);
+    }
+  });
+
+  const onCode = codeForm.handleSubmit(async (values) => {
+    const result = await run(async () => {
+      const response = await fetch("/api/phone/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, code: values.code }),
+      });
+      const data = await response.json();
+      return data.ok
+        ? { ok: true as const }
+        : { ok: false as const, error: String(data.error ?? "Verification failed.") };
+    }, { errorTitle: "Verification failed" });
+    if (result?.ok) {
+      toastSuccess("Phone verified", "You're all set to apply to opportunities.");
+      router.push("/home");
+      router.refresh();
+    }
+  });
+
+  const resend = async () => {
+    if (cooldown > 0) return;
+    const result = await run(async () => {
+      const response = await fetch("/api/phone/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+      const data = await response.json();
+      return data.ok
+        ? { ok: true as const }
+        : { ok: false as const, error: String(data.error ?? "Could not resend.") };
+    }, { errorTitle: "Could not resend" });
+    if (result?.ok) setCooldown(60);
+    else toastError("Could not resend", "Please wait a minute before trying again.");
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div aria-hidden="true" className="flex items-center gap-2">
+        <span className={`h-1.5 flex-1 rounded-full ${step === "phone" || step === "code" ? "bg-primary" : "bg-muted"}`} />
+        <span className={`h-1.5 flex-1 rounded-full ${step === "code" ? "bg-primary" : "bg-muted"}`} />
+      </div>
+
+      {step === "phone" ? (
+        <form onSubmit={onPhone} className="flex flex-col gap-4" noValidate>
+          <Field
+            label="Phone number"
+            required
+            hint="India only (+91). We send a 6-digit code by SMS."
+            error={phoneForm.formState.errors.phone?.message}
+            htmlFor="phone"
+          >
+            <Input
+              id="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+919876543210"
+              {...phoneForm.register("phone")}
+            />
+          </Field>
+          <Button type="submit" size="lg" disabled={pending}>
+            {pending ? "Sending…" : "Send code"}
+          </Button>
+        </form>
+      ) : (
+        <form onSubmit={onCode} className="flex flex-col gap-4" noValidate>
+          <p className="text-sm text-muted-foreground">
+            Sent to <span className="font-medium text-foreground">{phone}</span>
+            {" · "}
+            <button
+              type="button"
+              onClick={() => setStep("phone")}
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              change
+            </button>
+          </p>
+          <Field label="Verification code" required error={codeForm.formState.errors.code?.message} htmlFor="code">
+            <Input
+              id="code"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="6-digit code"
+              className="text-center text-lg tracking-[0.4em]"
+              {...codeForm.register("code")}
+            />
+          </Field>
+          <Button type="submit" size="lg" disabled={pending}>
+            {pending ? "Verifying…" : "Verify phone"}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={resend} disabled={cooldown > 0 || pending}>
+            {cooldown > 0 ? `Resend available in ${cooldown}s` : "Resend code"}
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+}

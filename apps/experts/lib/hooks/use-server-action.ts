@@ -1,0 +1,43 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { toastError } from "@/lib/toast";
+
+/**
+ * Shared client hook for running server actions from forms:
+ * pending state + automatic error toast, returns the action result.
+ */
+export function useServerAction() {
+  const [pending, setPending] = useState(false);
+
+  const run = useCallback(
+    async <T extends { ok: boolean }>(
+      operation: () => Promise<T>,
+      options?: { errorTitle?: string },
+    ): Promise<T | null> => {
+      setPending(true);
+      try {
+        const result = await operation();
+        if (!result.ok) {
+          toastError(
+            options?.errorTitle ?? "Something went wrong",
+            "error" in result ? String(result.error) : undefined,
+          );
+          return result;
+        }
+        return result;
+      } catch (error) {
+        toastError(
+          options?.errorTitle ?? "Something went wrong",
+          error instanceof Error ? error.message : undefined,
+        );
+        return null;
+      } finally {
+        setPending(false);
+      }
+    },
+    [],
+  );
+
+  return { pending, run };
+}

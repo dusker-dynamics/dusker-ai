@@ -1,0 +1,22 @@
+{
+  "name": "@repo/experts-shared",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "*",
+    "@repo/typescript-config": "*",
+    "@types/node": "26.6.6",
+    "eslint": "10.14.0",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

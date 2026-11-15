@@ -1,0 +1,148 @@
+import "server-only";
+import twilio from "twilio";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { getTwilioEnv } from "@/lib/supabase/env";
+import { OTP_ALLOWED_COUNTRY_CODES } from "@repo/experts-shared/constants";
+
+export type PhoneResult =
+  | { ok: true }
+  | { ok: false; error: string; retryAfterSeconds?: number };
+
+const START_COOLDOWN_SECONDS = 60;
+const START_HOURLY_LIMIT = 5;
+const CHECK_HOURLY_LIMIT = 8;
+
+function twilioClient() {
+  const env = getTwilioEnv();
+  if (!env) return null;
+  return twilio(env.accountSid, env.authToken, { logLevel: "error" });
+}
+
+/** India-only SMS geo (decision #9): the number must start with +91. */
+function isAllowedCountry(phone: string): boolean {
+  return OTP_ALLOWED_COUNTRY_CODES.some((code) => phone.startsWith(code));
+}
+
+async function recordAndThrottle(
+  userId: string,
+  action: "start" | "check",
+): Promise<{ blocked: boolean; retryAfterSeconds?: number }> {
+  const admin = createAdminClient();
+  if (!admin) return { blocked: false };
+
+  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const { count } = await admin
+    .from("otp_rate_limits")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("action", action)
+    .gte("created_at", since);
+
+  const limit =
+    action === "start" ? START_HOURLY_LIMIT : CHECK_HOURLY_LIMIT;
+  if (count != null && count >= limit) {
+    return { blocked: true, retryAfterSeconds: 3600 };
+  }
+
+  await admin.from("otp_rate_limits").insert({ user_id: userId, action });
+
+  if (action === "start") {
+    const { count: recent } = await admin
+      .from("otp_rate_limits")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("action", "start")
+      .gte(
+        "created_at",
+        new Date(Date.now() - START_COOLDOWN_SECONDS * 1000).toISOString(),
+      );
+    if (recent != null && recent > 1) {
+      return { blocked: true, retryAfterSeconds: START_COOLDOWN_SECONDS };
+    }
+  }
+
+  return { blocked: false };
+}
+
+/** Send a Twilio Verify code to the signed-in user's phone. */
+export async function startVerification(phone: string): Promise<PhoneResult> {
+  if (!isAllowedCountry(phone)) {
+    return { ok: false, error: "SMS verification is currently available for +91 numbers only." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
+  if (!supabase || !user) return { ok: false, error: "Please sign in first." };
+
+  const throttle = await recordAndThrottle(user.id, "start");
+  if (throttle.blocked) {
+    return {
+      ok: false,
+      error: `Too many attempts. Try again in ${Math.ceil((throttle.retryAfterSeconds ?? 60) / 60)} minute(s).`,
+      retryAfterSeconds: throttle.retryAfterSeconds,
+    };
+  }
+
+  const client = twilioClient();
+  if (!client) return { ok: false, error: "SMS verification is not configured yet." };
+
+  try {
+    const env = getTwilioEnv();
+    const verification = await client.verify.v2
+      .services(env!.verifyServiceSid)
+      .verifications.create({ to: phone, channel: "sms" });
+
+    if (verification.status !== "pending" && verification.status !== "approved") {
+      return { ok: false, error: "Could not send the code. Check the number and retry." };
+    }
+    return { ok: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "SMS delivery failed.";
+    return { ok: false, error: message };
+  }
+}
+
+/** Check the 6-digit code; on success stamp profiles.phone_verified_at. */
+export async function checkVerification(
+  phone: string,
+  code: string,
+): Promise<PhoneResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
+  if (!supabase || !user) return { ok: false, error: "Please sign in first." };
+
+  const throttle = await recordAndThrottle(user.id, "check");
+  if (throttle.blocked) {
+    return { ok: false, error: "Too many attempts. Please wait an hour." };
+  }
+
+  const client = twilioClient();
+  if (!client) return { ok: false, error: "SMS verification is not configured yet." };
+
+  try {
+    const env = getTwilioEnv();
+    const check = await client.verify.v2
+      .services(env!.verifyServiceSid)
+      .verificationChecks.create({ to: phone, code });
+
+    if (check.status !== "approved") {
+      return { ok: false, error: "That code is not correct. Please try again." };
+    }
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({ phone, phone_verified_at: new Date().toISOString() })
+      .eq("id", user.id);
+
+    if (error) return { ok: false, error: "Could not save the verification." };
+    return { ok: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Verification failed.";
+    return { ok: false, error: message };
+  }
+}
