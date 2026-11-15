@@ -109,7 +109,10 @@ export const workExperienceSchema = z.object({
   company: z.string().trim().min(1, "Enter the company").max(160),
   role: z.string().trim().min(2, "Enter your role").max(160),
   startYear: z.coerce.number().int().min(1950).max(2100),
-  endYear: z.coerce.number().int().min(1950).max(2100),
+  endYear: z
+    .union([z.coerce.number().int().min(1950).max(2100), z.literal("")])
+    .optional()
+    .transform((v) => (v === "" || v == null ? null : (v as number))),
   city: z.string().trim().max(120).optional().default(""),
   country: z.string().trim().max(80).optional().default(""),
   description: z.string().trim().max(3000).optional().default(""),
@@ -118,7 +121,10 @@ export const workExperienceSchema = z.object({
 export const projectSchema = z.object({
   name: z.string().trim().min(2, "Enter the project name").max(160),
   startYear: z.coerce.number().int().min(1950).max(2100),
-  endYear: z.coerce.number().int().min(1950).max(2100),
+  endYear: z
+    .union([z.coerce.number().int().min(1950).max(2100), z.literal("")])
+    .optional()
+    .transform((v) => (v === "" || v == null ? null : (v as number))),
   description: z.string().trim().max(3000).optional().default(""),
 });
 

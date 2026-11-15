@@ -145,7 +145,7 @@ async function maybePromoteAdmin(userId: string, email: string): Promise<void> {
   });
 }
 
-/** Current session's profile row (null when signed out). */
+/** Current session's profile row + auth email (null when signed out). */
 export async function getCurrentProfile() {
   const supabase = await createClient();
   if (!supabase) return null;
@@ -161,5 +161,6 @@ export async function getCurrentProfile() {
     .eq("id", user.id)
     .single();
 
-  return profile ?? null;
+  if (!profile) return null;
+  return { ...profile, email: user.email ?? "" };
 }

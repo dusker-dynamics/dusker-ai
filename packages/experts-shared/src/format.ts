@@ -82,7 +82,9 @@ export function formatRelativeTime(value: string | Date | null | undefined): str
 /** "12:30" → "12:30pm" */
 export function formatTime(value: string | null | undefined): string {
   if (!value) return "";
-  const [h, m] = value.split(":").map(Number);
+  const parts = value.split(":");
+  const h = Number(parts[0]);
+  const m = Number(parts[1] ?? 0);
   if (Number.isNaN(h) || Number.isNaN(m)) return value;
   const suffix = h >= 12 ? "pm" : "am";
   const hour = h % 12 === 0 ? 12 : h % 12;

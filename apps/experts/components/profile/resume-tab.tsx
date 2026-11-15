@@ -1,0 +1,640 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import {
+  awardSchema,
+  certificationSchema,
+  codingProfilesSchema,
+  educationSchema,
+  personalInfoSchema,
+  profileLinkSchema,
+  projectSchema,
+  publicationSchema,
+  summarySchema,
+  workExperienceSchema,
+} from "@repo/experts-shared/schemas";
+import { formResolver } from "@/lib/forms";
+import { formatShortDate } from "@repo/experts-shared/format";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FormSection } from "@/components/ui/field";
+import { Input, Select, Textarea } from "@/components/ui/inputs";
+import { Spinner } from "@/components/ui/primitives";
+import {
+  EntitySection,
+  END_YEAR_OPTIONS,
+  YEAR_OPTIONS,
+  type EntityRow,
+} from "./entity-section";
+import {
+  addHobbyAction,
+  addLanguageAction,
+  addSkillAction,
+  removeHobbyAction,
+  removeLanguageAction,
+  removeResumeAction,
+  removeSkillAction,
+  saveCodingProfilesAction,
+  savePersonalInfoAction,
+  saveSummaryAction,
+  uploadResumeAction,
+} from "@/app/(user)/profile/actions";
+import { ChipInput } from "@/components/ui/chip-input";
+import { HOBBY_PRESETS } from "@repo/experts-shared/constants";
+import { toastError, toastSuccess } from "@/lib/toast";
+import { useServerAction } from "@/lib/hooks/use-server-action";
+import type { z } from "zod";
+import type { ProfileRow, ResumeRow } from "@/types/profile";
+
+type PersonalValues = z.input<typeof personalInfoSchema>;
+type SummaryValues = z.input<typeof summarySchema>;
+type CodingValues = z.input<typeof codingProfilesSchema>;
+
+export const RESUME_SECTIONS = [
+  { id: "section-personal", label: "Personal info" },
+  { id: "section-resume", label: "Resume" },
+  { id: "section-summary", label: "Summary" },
+  { id: "section-education", label: "Education" },
+  { id: "section-work_experience", label: "Work experience" },
+  { id: "section-projects", label: "Projects" },
+  { id: "section-publications", label: "Publications" },
+  { id: "section-certifications", label: "Certifications" },
+  { id: "section-awards", label: "Awards" },
+  { id: "section-coding_profiles", label: "Coding profiles" },
+  { id: "section-profile_links", label: "Links" },
+  { id: "section-skills", label: "Skills" },
+  { id: "section-languages", label: "Languages" },
+  { id: "section-hobbies", label: "Hobbies" },
+] as const;
+
+export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
+  return (
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[180px_minmax(0,1fr)]">
+      <ScrollSpy items={RESUME_SECTIONS} />
+      <div className="flex min-w-0 flex-col gap-10">
+        <PersonalInfoForm profile={bundle.profile} />
+        <ResumeSection resumes={bundle.resumes} />
+        <SummaryForm initial={bundle.profile.summary ?? ""} />
+
+        <EntitySection
+          title="Education"
+          addLabel="Add education"
+          table="education"
+          schema={educationSchema}
+          items={bundle.education}
+          titleOf={(item) => String(item.school ?? "")}
+          subtitleOf={(item) =>
+            `${String(item.degree ?? "")} · ${String(item.start_year ?? "")}–${String(item.end_year ?? "")}`
+          }
+          fields={[
+            { name: "school", label: "School", type: "text", required: true, placeholder: "IIT Delhi" },
+            { name: "degree", label: "Degree", type: "text", required: true, placeholder: "B.Tech, Computer Science" },
+            { name: "startYear", label: "Start year", type: "year", required: true },
+            { name: "endYear", label: "End year", type: "year", required: true },
+            { name: "major", label: "Major", type: "text", placeholder: "Computer Science" },
+            { name: "gpa", label: "GPA", type: "number", placeholder: "8.7" },
+          ]}
+        />
+
+        <EntitySection
+          title="Work experience"
+          addLabel="Add work experience"
+          table="work_experience"
+          schema={workExperienceSchema}
+          items={bundle.work_experience}
+          titleOf={(item) => `${String(item.role ?? "")} at ${String(item.company ?? "")}`}
+          subtitleOf={(item) =>
+            `${String(item.start_year ?? "")}–${item.end_year ? String(item.end_year) : "Present"}${item.city ? ` · ${String(item.city)}` : ""}`
+          }
+          fields={[
+            { name: "company", label: "Company", type: "text", required: true, placeholder: "Company name" },
+            { name: "role", label: "Role", type: "text", required: true, placeholder: "Software Engineer" },
+            { name: "startYear", label: "Start year", type: "year", required: true },
+            { name: "endYear", label: "End year", type: "endYear" },
+            { name: "city", label: "City", type: "text", placeholder: "Ajmer" },
+            { name: "country", label: "Country", type: "text", placeholder: "India" },
+            { name: "description", label: "Description", type: "textarea", wide: true, placeholder: "What did you work on?" },
+          ]}
+        />
+
+        <EntitySection
+          title="Projects"
+          addLabel="Add project"
+          table="projects"
+          schema={projectSchema}
+          items={bundle.projects}
+          titleOf={(item) => String(item.name ?? "")}
+          subtitleOf={(item) =>
+            `${String(item.start_year ?? "")}–${item.end_year ? String(item.end_year) : "Present"}`
+          }
+          fields={[
+            { name: "name", label: "Project name", type: "text", required: true, placeholder: "Project name" },
+            { name: "startYear", label: "Start year", type: "year", required: true },
+            { name: "endYear", label: "End year", type: "endYear" },
+            { name: "description", label: "Description", type: "textarea", wide: true, placeholder: "What is it and what did you build?" },
+          ]}
+        />
+
+        <EntitySection
+          title="Publications"
+          addLabel="Add publication"
+          table="publications"
+          schema={publicationSchema}
+          items={bundle.publications}
+          titleOf={(item) => String(item.title ?? "")}
+          subtitleOf={(item) =>
+            [item.venue ? String(item.venue) : "", String(item.year ?? "")].filter(Boolean).join(" · ")
+          }
+          fields={[
+            { name: "title", label: "Title", type: "text", required: true, placeholder: "Publication title" },
+            { name: "venue", label: "Venue / publisher", type: "text", placeholder: "Journal or conference" },
+            { name: "year", label: "Year", type: "year", required: true },
+            { name: "link", label: "Link", type: "url", placeholder: "https://" },
+            { name: "description", label: "Description", type: "textarea", wide: true },
+          ]}
+        />
+
+        <EntitySection
+          title="Certifications"
+          addLabel="Add certification"
+          table="certifications"
+          schema={certificationSchema}
+          items={bundle.certifications}
+          titleOf={(item) => String(item.name ?? "")}
+          subtitleOf={(item) =>
+            [item.issuer ? String(item.issuer) : "", String(item.year ?? "")].filter(Boolean).join(" · ")
+          }
+          fields={[
+            { name: "name", label: "Name", type: "text", required: true, placeholder: "AWS Solutions Architect" },
+            { name: "issuer", label: "Issuer", type: "text", placeholder: "Amazon" },
+            { name: "year", label: "Year", type: "year", required: true },
+            { name: "link", label: "Link", type: "url", placeholder: "https://" },
+          ]}
+        />
+
+        <EntitySection
+          title="Awards"
+          addLabel="Add award"
+          table="awards"
+          schema={awardSchema}
+          items={bundle.awards}
+          titleOf={(item) => String(item.title ?? "")}
+          subtitleOf={(item) =>
+            [item.issuer ? String(item.issuer) : "", String(item.year ?? "")].filter(Boolean).join(" · ")
+          }
+          fields={[
+            { name: "title", label: "Title", type: "text", required: true, placeholder: "Award title" },
+            { name: "issuer", label: "Issuer", type: "text", placeholder: "Awarded by" },
+            { name: "year", label: "Year", type: "year", required: true },
+            { name: "description", label: "Description", type: "textarea", wide: true },
+          ]}
+        />
+
+        <CodingProfilesForm initial={bundle.coding_profiles[0] ?? null} />
+
+        <EntitySection
+          title="Links"
+          addLabel="Add more links"
+          table="profile_links"
+          schema={profileLinkSchema}
+          items={bundle.profile_links}
+          titleOf={(item) =>
+            item.label ? String(item.label) : item.kind === "portfolio" ? "Portfolio" : "Other link"
+          }
+          subtitleOf={(item) => String(item.url ?? "")}
+          fields={[
+            {
+              name: "kind",
+              label: "Type",
+              type: "select",
+              required: true,
+              options: [
+                { value: "portfolio", label: "Portfolio" },
+                { value: "other", label: "Other" },
+              ],
+            },
+            { name: "label", label: "Label (optional)", type: "text", placeholder: "e.g. Dribbble" },
+            { name: "url", label: "URL", type: "url", required: true, placeholder: "https://" },
+          ]}
+        />
+
+        <NamedChipsSection
+          title="Skills"
+          hint="Type a skill and press Enter."
+          items={bundle.skills.map((row) => ({ id: String(row.id), name: String(row.name) }))}
+          onAdd={addSkillAction}
+          onRemove={removeSkillAction}
+        />
+
+        <LanguagesSection items={bundle.languages} />
+
+        <NamedChipsSection
+          title="Hobbies"
+          hint="What do you enjoy outside of work?"
+          suggestions={HOBBY_PRESETS}
+          items={bundle.hobbies.map((row) => ({ id: String(row.id), name: String(row.name) }))}
+          onAdd={addHobbyAction}
+          onRemove={removeHobbyAction}
+        />
+      </div>
+    </div>
+  );
+}
+
+export type ProfileBundleInput = {
+  profile: ProfileRow;
+  resumes: ResumeRow[];
+  education: EntityRow[];
+  work_experience: EntityRow[];
+  projects: EntityRow[];
+  publications: EntityRow[];
+  certifications: EntityRow[];
+  awards: EntityRow[];
+  coding_profiles: EntityRow[];
+  profile_links: EntityRow[];
+  skills: EntityRow[];
+  languages: EntityRow[];
+  hobbies: EntityRow[];
+};
+
+/* ------------------------------------------------------------------ */
+
+function ScrollSpy({ items }: { items: ReadonlyArray<{ id: string; label: string }> }) {
+  const [active, setActive] = useState(items[0]?.id ?? "");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-20% 0px -70% 0px" },
+    );
+    for (const item of items) {
+      const element = document.getElementById(item.id);
+      if (element) observer.observe(element);
+    }
+    return () => observer.disconnect();
+  }, [items]);
+
+  return (
+    <nav aria-label="Profile sections" className="hidden lg:block">
+      <ul className="sticky top-20 flex flex-col gap-1">
+        {items.map((item) => (
+          <li key={item.id}>
+            <a
+              href={`#${item.id}`}
+              className={`block rounded-control px-3 py-1.5 text-[13px] transition-colors ${
+                active === item.id
+                  ? "bg-surface-hover font-medium text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function PersonalInfoForm({ profile }: { profile: ProfileRow }) {
+  const { pending, run } = useServerAction();
+
+  const form = useForm<PersonalValues>({
+    resolver: formResolver<PersonalValues>(personalInfoSchema),
+    defaultValues: {
+      fullName: profile.full_name ?? "",
+      phone: profile.phone ?? "",
+      linkedinUrl: profile.linkedin_url ?? "",
+      linkedinNoAccount: profile.linkedin_no_account ?? false,
+    },
+    mode: "onBlur",
+  });
+
+  const noLinkedin = form.watch("linkedinNoAccount");
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    const result = await run(() => savePersonalInfoAction(values), { errorTitle: "Save failed" });
+    if (result?.ok) toastSuccess("Personal info saved");
+  });
+
+  return (
+    <FormSection
+      title="Personal info"
+      description="This is how you appear to Dusker's recruiting team."
+    >
+      <form id="section-personal" onSubmit={onSubmit} noValidate className="flex scroll-mt-20 flex-col gap-4">
+        <Field label="Full legal name" required error={form.formState.errors.fullName?.message} htmlFor="fullName">
+          <Input id="fullName" autoComplete="name" {...form.register("fullName")} />
+        </Field>
+        <Field label="Email" hint="Contact support to change your email." htmlFor="email">
+          <Input id="email" value={profile.email} disabled />
+        </Field>
+        <Field
+          label="Phone number"
+          required
+          hint={profile.phone_verified_at ? `Verified ${formatShortDate(profile.phone_verified_at)}` : "Full international format, e.g. +919876543210. Verify it from the Home tasks."}
+          error={form.formState.errors.phone?.message}
+          htmlFor="phone"
+        >
+          <Input id="phone" type="tel" {...form.register("phone")} />
+        </Field>
+        {!noLinkedin ? (
+          <Field label="LinkedIn URL" required error={form.formState.errors.linkedinUrl?.message} htmlFor="linkedinUrl">
+            <Input id="linkedinUrl" type="url" placeholder="https://linkedin.com/in/you" {...form.register("linkedinUrl")} />
+          </Field>
+        ) : null}
+        <Checkbox
+          label="I don't have a LinkedIn"
+          {...form.register("linkedinNoAccount")}
+        />
+        <div>
+          <Button type="submit" size="sm" disabled={pending}>
+            {pending ? "Saving…" : "Save personal info"}
+          </Button>
+        </div>
+      </form>
+    </FormSection>
+  );
+}
+
+function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
+  const active = resumes.find((resume) => resume.is_active);
+  const { pending, run } = useServerAction();
+  const inputId = "resume-file-input";
+
+  const onFile = async (fileList: FileList | null) => {
+    const file = fileList?.[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.set("file", file);
+    const result = await run(() => uploadResumeAction(formData), { errorTitle: "Upload failed" });
+    if (result?.ok) toastSuccess("Resume uploaded");
+  };
+
+  return (
+    <FormSection
+      title="Resume"
+      description="PDF, up to 5MB. One active resume is used for every application."
+    >
+      <div id="section-resume" className="flex scroll-mt-20 flex-col gap-3">
+        {active ? (
+          <div className="flex items-center justify-between rounded-control border border-border px-3.5 py-3">
+            <div>
+              <p className="text-sm font-medium">{active.original_name}</p>
+              <p className="text-[13px] text-muted-foreground">
+                Uploaded on {formatShortDate(active.uploaded_at)} ·{" "}
+                {(active.size_bytes / (1024 * 1024)).toFixed(2)}MB
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor={inputId}
+                className="inline-flex h-9 cursor-pointer items-center rounded-control border border-border-strong px-3 text-[13px] font-medium hover:bg-surface-hover"
+              >
+                Update
+              </label>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive"
+                disabled={pending}
+                onClick={async () => {
+                  const result = await run(() => removeResumeAction(active.id), { errorTitle: "Remove failed" });
+                  if (result?.ok) toastSuccess("Resume removed");
+                }}
+              >
+                Remove
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <label
+            htmlFor={inputId}
+            className="flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-dashed border-border-strong px-4 py-3 text-sm text-muted-foreground hover:bg-surface"
+          >
+            {pending ? <Spinner /> : "Upload resume (PDF)"}
+          </label>
+        )}
+        <input
+          id={inputId}
+          type="file"
+          accept="application/pdf"
+          className="hidden"
+          onChange={(event) => {
+            void onFile(event.target.files);
+            event.target.value = "";
+          }}
+        />
+      </div>
+    </FormSection>
+  );
+}
+
+function SummaryForm({ initial }: { initial: string }) {
+  const { pending, run } = useServerAction();
+
+  const form = useForm<SummaryValues>({
+    resolver: formResolver<SummaryValues>(summarySchema),
+    defaultValues: { summary: initial },
+    mode: "onBlur",
+  });
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    const result = await run(() => saveSummaryAction(values), { errorTitle: "Save failed" });
+    if (result?.ok) toastSuccess("Summary saved");
+  });
+
+  return (
+    <FormSection title="Summary" description="A short professional summary recruiters will read first.">
+      <form id="section-summary" onSubmit={onSubmit} noValidate className="flex scroll-mt-20 flex-col gap-3">
+        <Field label="Profile summary" error={form.formState.errors.summary?.message} htmlFor="summary">
+          <Textarea id="summary" rows={5} maxLength={2000} {...form.register("summary")} />
+        </Field>
+        <div>
+          <Button type="submit" size="sm" disabled={pending}>
+            {pending ? "Saving…" : "Save summary"}
+          </Button>
+        </div>
+      </form>
+    </FormSection>
+  );
+}
+
+function CodingProfilesForm({ initial }: { initial: EntityRow | null }) {
+  const { pending, run } = useServerAction();
+
+  const form = useForm<CodingValues>({
+    resolver: formResolver<CodingValues>(codingProfilesSchema),
+    defaultValues: {
+      hackerrank: String(initial?.hackerrank ?? ""),
+      github: String(initial?.github ?? ""),
+      codechef: String(initial?.codechef ?? ""),
+      codeforces: String(initial?.codeforces ?? ""),
+    },
+    mode: "onBlur",
+  });
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    const result = await run(() => saveCodingProfilesAction(values), { errorTitle: "Save failed" });
+    if (result?.ok) toastSuccess("Coding profiles saved");
+  });
+
+  return (
+    <FormSection title="Coding profiles" description="Usernames only — no URLs.">
+      <form id="section-coding_profiles" onSubmit={onSubmit} noValidate className="grid scroll-mt-20 grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="HackerRank username" htmlFor="hackerrank">
+          <Input id="hackerrank" {...form.register("hackerrank")} />
+        </Field>
+        <Field label="GitHub username" htmlFor="github">
+          <Input id="github" placeholder="username" {...form.register("github")} />
+        </Field>
+        <Field label="CodeChef username" htmlFor="codechef">
+          <Input id="codechef" {...form.register("codechef")} />
+        </Field>
+        <Field label="Codeforces username" htmlFor="codeforces">
+          <Input id="codeforces" {...form.register("codeforces")} />
+        </Field>
+        <div className="sm:col-span-2">
+          <Button type="submit" size="sm" disabled={pending}>
+            {pending ? "Saving…" : "Save coding profiles"}
+          </Button>
+        </div>
+      </form>
+    </FormSection>
+  );
+}
+
+function NamedChipsSection({
+  title,
+  hint,
+  suggestions,
+  items,
+  onAdd,
+  onRemove,
+}: {
+  title: string;
+  hint: string;
+  suggestions?: readonly string[];
+  items: Array<{ id: string; name: string }>;
+  onAdd: (name: string) => Promise<{ ok: boolean; error?: string }>;
+  onRemove: (id: string) => Promise<{ ok: boolean; error?: string }>;
+}) {
+  const [values, setValues] = useState(items.map((item) => item.name));
+  const sectionId = `section-${title.toLowerCase()}`;
+
+  const add = async (name: string) => {
+    if (values.includes(name)) return;
+    const result = await onAdd(name);
+    if (result.ok) setValues((prev) => [...prev, name]);
+    else toastError("Could not add", result.error);
+  };
+
+  const remove = async (name: string) => {
+    const row = items.find((item) => item.name === name);
+    if (!row) return;
+    const result = await onRemove(row.id);
+    if (result.ok) setValues((prev) => prev.filter((v) => v !== name));
+    else toastError("Could not remove", result.error);
+  };
+
+  return (
+    <FormSection title={title} description={hint}>
+      <div id={sectionId} className="scroll-mt-20">
+        <ChipInput value={values} onChange={(next) => void syncValues(next)} suggestions={suggestions} />
+      </div>
+    </FormSection>
+  );
+
+  function syncValues(next: string[]) {
+    const added = next.find((v) => !values.includes(v));
+    const removed = values.find((v) => !next.includes(v));
+    if (added) void add(added);
+    if (removed) void remove(removed);
+  }
+}
+
+function LanguagesSection({ items }: { items: EntityRow[] }) {
+  const [rows, setRows] = useState(
+    items.map((row) => ({ id: String(row.id), name: String(row.name), proficiency: String(row.proficiency ?? "fluent") })),
+  );
+  const [draft, setDraft] = useState("");
+  const [proficiency, setProficiency] = useState("fluent");
+  const { pending, run } = useServerAction();
+
+  const onAdd = async () => {
+    const name = draft.trim();
+    if (!name) return;
+    const result = await run(() => addLanguageAction(name, proficiency), { errorTitle: "Could not add" });
+    if (result?.ok) {
+      setRows((prev) => [...prev, { id: `tmp-${Date.now()}`, name, proficiency }]);
+      setDraft("");
+    }
+  };
+
+  const onRemove = async (id: string, name: string) => {
+    const result = await run(() => removeLanguageAction(id), { errorTitle: "Could not remove" });
+    if (result?.ok) setRows((prev) => prev.filter((row) => row.name !== name || row.id !== id));
+  };
+
+  return (
+    <FormSection title="Languages" description="What languages can you natively speak, read, and write?">
+      <div id="section-languages" className="flex scroll-mt-20 flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder="Language name"
+            className="max-w-52"
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void onAdd();
+              }
+            }}
+          />
+          <Select
+            value={proficiency}
+            onChange={(event) => setProficiency(event.target.value)}
+            className="max-w-44"
+            aria-label="Proficiency"
+          >
+            <option value="native">Native</option>
+            <option value="fluent">Fluent</option>
+            <option value="conversational">Conversational</option>
+            <option value="basic">Basic</option>
+          </Select>
+          <Button size="sm" variant="secondary" onClick={() => void onAdd()} disabled={pending}>
+            Add
+          </Button>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {rows.length === 0 ? (
+            <p className="text-[13px] text-subtle-foreground">No languages added yet.</p>
+          ) : null}
+          {rows.map((row) => (
+            <span
+              key={`${row.id}-${row.name}`}
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-muted px-2 py-1 text-[13px]"
+            >
+              <span className="font-medium">{row.name}</span>
+              <span className="text-subtle-foreground">· {row.proficiency}</span>
+              <button
+                type="button"
+                aria-label={`Remove ${row.name}`}
+                onClick={() => void onRemove(row.id, row.name)}
+                className="rounded p-0.5 text-muted-foreground hover:text-foreground"
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      </div>
+    </FormSection>
+  );
+}

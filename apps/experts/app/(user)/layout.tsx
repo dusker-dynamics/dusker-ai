@@ -1,0 +1,28 @@
+import { AppShell } from "@/components/layout/app-shell";
+import { listNotifications, countUnread } from "@/services/notifications.service";
+import { getCurrentProfile } from "@/services/auth.service";
+
+export const dynamic = "force-dynamic";
+
+export default async function UserLayout({ children }: { children: React.ReactNode }) {
+  const [profile, notifications, unreadCount] = await Promise.all([
+    getCurrentProfile(),
+    listNotifications(10),
+    countUnread(),
+  ]);
+
+  return (
+    <AppShell
+      profile={{
+        full_name: profile?.full_name ?? "",
+        email: profile?.email ?? "",
+        avatar_path: profile?.avatar_path ?? null,
+        role: profile?.role ?? "user",
+      }}
+      notifications={notifications}
+      unreadCount={unreadCount}
+    >
+      {children}
+    </AppShell>
+  );
+}
