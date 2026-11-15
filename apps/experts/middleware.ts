@@ -4,6 +4,7 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
 
 /** Routes reachable without an account. */
 const PUBLIC_PATHS = [
+  "/",
   "/login",
   "/signup",
   "/forgot-password",
