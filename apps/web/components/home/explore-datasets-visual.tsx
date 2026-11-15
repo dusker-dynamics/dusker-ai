@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 const RECORDS = [
   [60, 80, 110, 65, 90],

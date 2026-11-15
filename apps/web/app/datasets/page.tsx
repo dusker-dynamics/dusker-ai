@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ContactPanel } from "@/components/contact/contact-panel";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/datasets",
   title: "Datasets",
   description:
     "Off-the-shelf, expert-verified datasets ready to license for eval, SFT, and RL: coding, STEM, agents, physical AI, and healthcare.",
-};
+});
 
 type Spec = { label: string; value: string };
 
@@ -255,7 +256,7 @@ export default function DatasetsPage() {
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link
                 href="/talk-to-us"
-                className="inline-flex min-h-11 items-center rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="action-button inline-flex min-h-11 items-center rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 Request samples
               </Link>

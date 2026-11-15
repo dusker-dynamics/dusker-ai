@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight01Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -6,11 +6,12 @@ import { ServiceScroller } from "@/components/solutions/service-scroller";
 import { EngagementSteps } from "@/components/solutions/engagement-steps";
 import { ContactPanel } from "@/components/contact/contact-panel";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/solutions",
   title: "Solutions",
   description:
     "Benchmarking, evaluation, fine-tuning, and monitoring for AI agents, delivered as one continuous engagement.",
-};
+});
 
 const containerClass = "mx-auto w-full max-w-[1480px] px-5 sm:px-8 lg:px-10";
 const labelClass =
@@ -18,7 +19,7 @@ const labelClass =
 const headingClass =
   "text-balance text-[1.875rem] font-normal leading-[1.15] tracking-[-0.035em] sm:text-4xl";
 const actionClass =
-  "inline-flex min-h-12 items-center justify-center gap-4 rounded-control bg-primary px-6 font-mono text-xs uppercase tracking-[0.06em] text-primary-foreground transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none";
+  "action-button inline-flex min-h-12 items-center justify-center gap-4 rounded-control bg-primary px-6 font-mono text-xs uppercase tracking-[0.06em] text-primary-foreground transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none";
 const textLinkClass =
   "inline-flex min-h-11 items-center gap-3 font-mono text-xs uppercase tracking-[0.06em] text-foreground underline-offset-4 transition-colors hover:text-primary-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 

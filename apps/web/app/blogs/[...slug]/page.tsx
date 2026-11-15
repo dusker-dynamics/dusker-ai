@@ -6,6 +6,11 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArticleTOC, MobileArticleTOC } from "@/components/blog/article-toc";
 import {
+  BlogStructuredData,
+  BreadcrumbStructuredData,
+} from "@/components/seo/structured-data";
+import { createPageMetadata } from "@/lib/seo";
+import {
   blog,
   formatPostDate,
   getPublishedPosts,
@@ -27,29 +32,28 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = blog.getPage(slug);
 
-  if (!post) return {};
+  if (!post || post.data.draft) notFound();
 
-  return {
+  return createPageMetadata({
+    path: post.url,
     title: post.data.title,
     description: post.data.description,
-    authors: [{ name: post.data.author }],
-    openGraph: {
-      type: "article",
-      title: post.data.title,
-      description: post.data.description,
-      publishedTime: post.data.publishedAt,
-      modifiedTime: post.data.updatedAt,
+    image: post.data.image,
+    article: {
+      author: post.data.author,
+      publishedAt: post.data.publishedAt,
+      updatedAt: post.data.updatedAt,
+      category: post.data.category,
       tags: post.data.tags,
-      images: post.data.image ? [post.data.image] : undefined,
     },
-  };
+  });
 }
 
 export default async function BlogPostPage({ params }: BlogPageProps) {
   const { slug } = await params;
   const post = blog.getPage(slug);
 
-  if (!post || (process.env.NODE_ENV === "production" && post.data.draft)) {
+  if (!post || post.data.draft) {
     notFound();
   }
 
@@ -62,6 +66,14 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
 
   return (
     <article className="bg-background text-foreground">
+      <BlogStructuredData post={post} />
+      <BreadcrumbStructuredData
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blogs" },
+          { name: post.data.title, path: post.url },
+        ]}
+      />
       <header className="mx-auto grid w-full max-w-[1480px] gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-14 lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-10">
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">

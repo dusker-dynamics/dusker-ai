@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 import { BenchmarkVisual } from "./visuals/benchmark-visual";
 import { EvalReportVisual } from "./visuals/eval-report-visual";
 import { AgentRunVisual } from "./visuals/agent-run-visual";

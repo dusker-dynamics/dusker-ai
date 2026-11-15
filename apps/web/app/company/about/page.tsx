@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -18,11 +18,12 @@ import { EnterpriseCapabilities } from "@/components/company/enterprise-capabili
 import { PartnerBrands } from "@/components/company/partner-brands";
 import { ContactPanel } from "@/components/contact/contact-panel";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/company/about",
   title: "About",
   description:
     "Dusker AI provides expertly curated data for safe, responsible, and trustworthy AI development.",
-};
+});
 
 const containerClass = "mx-auto w-full max-w-[1480px] px-5 sm:px-8 lg:px-10";
 const labelClass =
@@ -78,7 +79,7 @@ export default function AboutPage() {
               <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
                 <Link
                   href="/talk-to-us"
-                  className="inline-flex min-h-12 items-center justify-center gap-4 rounded-control bg-primary px-6 font-mono text-xs uppercase tracking-[0.06em] text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                  className="action-button inline-flex min-h-12 items-center justify-center gap-4 rounded-control bg-primary px-6 font-mono text-xs uppercase tracking-[0.06em] text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 >
                   Work with us
                   <HugeiconsIcon icon={ArrowUpRight01Icon} size={17} aria-hidden="true" />

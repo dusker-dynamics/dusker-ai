@@ -15,7 +15,7 @@ import {
   navigation,
   primaryNavigationAction,
   type NavigationGroup,
-} from "@/public/temp/navigation";
+} from "@/config/navigation";
 
 const isCurrentPath = (pathname: string, href: string) => {
   const path = href.split("#")[0] || "/";
@@ -162,7 +162,7 @@ export function SiteHeader() {
 
         <Link
           href={primaryNavigationAction.href}
-          className="hidden min-h-11 shrink-0 items-center justify-center rounded-[4px] bg-primary px-5 font-mono text-xs uppercase tracking-[0.04em] text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:inline-flex"
+          className="action-button hidden min-h-11 shrink-0 items-center justify-center rounded-[4px] bg-primary px-5 font-mono text-xs uppercase tracking-[0.04em] text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:inline-flex"
         >
           {primaryNavigationAction.label}
         </Link>
@@ -240,7 +240,7 @@ export function SiteHeader() {
             <div className="mt-auto flex pt-10">
               <Link
                 href={primaryNavigationAction.href}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-[4px] bg-primary px-6 font-mono text-xs uppercase tracking-[0.04em] text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="action-button inline-flex min-h-12 w-full items-center justify-center rounded-[4px] bg-primary px-6 font-mono text-xs uppercase tracking-[0.04em] text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 onClick={closeMobileMenu}
               >
                 {primaryNavigationAction.label}

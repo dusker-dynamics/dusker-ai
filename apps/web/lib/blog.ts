@@ -29,7 +29,7 @@ export type BlogPost = ReturnType<typeof blog.getPages>[number];
 export function getPublishedPosts() {
   return blog
     .getPages()
-    .filter((post) => process.env.NODE_ENV !== "production" || !post.data.draft)
+    .filter((post) => !post.data.draft)
     .sort(
       (a, b) =>
         new Date(b.data.publishedAt).getTime() -

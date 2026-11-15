@@ -48,7 +48,7 @@ export function ApplyDialog({
       <button
         type="button"
         onClick={openDialog}
-        className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary-ink px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white hover:bg-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="action-button inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary-ink px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white hover:bg-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         Apply for this role
         <HugeiconsIcon
@@ -143,7 +143,7 @@ export function ApplyDialog({
 
           <a
             href={mailtoHref}
-            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary-ink px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white hover:bg-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised"
+            className="action-button mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary-ink px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white hover:bg-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised"
           >
             Open email app
             <HugeiconsIcon

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -8,11 +8,12 @@ import {
   getPositionsByCategory,
 } from "@/lib/careers";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/company/careers",
   title: "Careers",
   description:
     "Explore engineering, product, sales, and people opportunities at Dusker AI.",
-};
+});
 
 export default function CareersPage() {
   return (

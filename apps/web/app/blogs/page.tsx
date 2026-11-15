@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
@@ -6,11 +6,12 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { PostCard } from "@/components/blog/post-card";
 import { getPublishedPosts, getReadingTime } from "@/lib/blog";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/blogs",
   title: "AI Research & Engineering Blog",
   description:
     "Research notes, benchmarks, and practical guides for building dependable AI systems.",
-};
+});
 
 const categories = [
   "View all",

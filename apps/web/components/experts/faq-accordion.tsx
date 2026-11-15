@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { PlusIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 export type FaqItem = {
   question: string;

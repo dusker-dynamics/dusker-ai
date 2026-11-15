@@ -11,6 +11,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ApplyDialog } from "@/components/careers/apply-dialog";
+import { BreadcrumbStructuredData } from "@/components/seo/structured-data";
+import { createPageMetadata } from "@/lib/seo";
 import {
   careerPositions,
   getCareerCategory,
@@ -34,12 +36,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const position = getCareerPosition(slug);
 
-  if (!position) return {};
+  if (!position) notFound();
 
-  return {
+  return createPageMetadata({
+    path: `/company/careers/${position.slug}`,
     title: `${position.title} — Careers`,
     description: `Apply for the ${position.title} role at Dusker AI in ${position.location}.`,
-  };
+  });
 }
 
 export default async function CareerPositionPage({ params }: CareerPageProps) {
@@ -61,6 +64,16 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
 
   return (
     <article className="bg-background text-foreground">
+      <BreadcrumbStructuredData
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Careers", path: "/company/careers" },
+          {
+            name: position.title,
+            path: `/company/careers/${position.slug}`,
+          },
+        ]}
+      />
       <header className="mx-auto w-full max-w-[1200px] px-5 pb-10 pt-12 sm:px-8 sm:pb-14 sm:pt-16 lg:px-10">
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
           <Link href="/company/careers" className="inline-flex min-h-11 items-center rounded-sm hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink">

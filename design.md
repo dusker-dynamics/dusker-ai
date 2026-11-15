@@ -69,13 +69,15 @@ values in interface components.
 | `--primary` | `#242422` | Primary action |
 | `--primary-hover` | `#41413B` | Primary hover |
 | `--primary-foreground` | `#FFFFFF` | Text on primary actions |
-| `--primary-soft` | `#EAF0F3` | Quiet blue surface |
-| `--primary-ink` | `#34566C` | Evidence highlights and link hover |
-| `--ring` | `#34566C` | Keyboard focus |
+| `--primary-soft` | `var(--surface)` | Quiet light-gray accent surface |
+| `--primary-ink` | `var(--foreground)` | Charcoal evidence highlights and link hover |
+| `--ring` | `var(--foreground)` | Charcoal keyboard focus |
 
-- The shell is overwhelmingly neutral. Blue has a specific data or interaction role.
+- Shared accents use the existing charcoal and light-gray palette, including links,
+  badges, focus rings, and sidebar states.
 - No purple AI gradients, glowing orbs, glass panels, or decorative color patches.
-- Chart labels, frames, and emphasis use the same neutral/blue token family.
+- Chart labels, frames, and emphasis use neutral tokens; secondary lines use
+  `--muted-foreground` to remain distinct from charcoal primary lines.
 - Keep semantic destructive/status colors for actual functional states.
 - Preserve legacy illustration-specific palette tokens where inner pages still use them.
 
@@ -106,8 +108,12 @@ values in interface components.
 - Secondary: neutral border, transparent/light fill, matching type and height.
 - Quiet links: a clear label and directional icon; minimum 44px height.
 - Focus: visible 2px ring/outline, usually offset by 4px.
-- No inset button ornaments, glossy fills, heavy shadows, or pills for ordinary actions.
+- No glossy fills, heavy shadows, or pills for ordinary actions.
 - Use existing Hugeicons consistently for interface actions.
+- Solid primary actions share `.action-button`: a fine signal line and terminal
+  square appear on hover or keyboard focus, with a 2px icon nudge and 1px press.
+  Fine-pointer hover only; disabled actions stay still. Reduced motion removes
+  transitions and positional movement while keeping the focus indicator.
 
 ## Landing narrative
 
@@ -137,7 +143,7 @@ not introduce unsupported performance claims. Research uses only AutomationBench
 - Mobile reveals only the selected service's visual inline, rather than stacking
   seven large graphics.
 - Visuals share a neutral canvas, white evidence panels, charcoal text, muted
-  supporting labels, and quiet-blue emphasis. Target 480px height with readable
+  supporting labels, and charcoal emphasis. Target 480px height with readable
   12–16px labels and one clear graphic, not a miniature article.
 - Workflow states are examples. Published benchmark scores are the only
   performance claims; do not invent competitor rankings.
@@ -150,7 +156,7 @@ not introduce unsupported performance claims. Research uses only AutomationBench
 - Show the existing collaboration image once with neutral, factual alternative
   text. Do not repeat stock imagery as separate team events or identify pictured
   people as Dusker employees without evidence.
-- Pair imagery with a quiet-blue overview panel. Retain the existing 3+ years
+- Pair imagery with a light-gray overview panel. Retain the existing 3+ years
   experience and global-network statements without oversized statistics.
 - Keep partner logos static and unboxed on the light canvas.
 - Show three concise working principles and five expertise areas with readable
@@ -173,7 +179,7 @@ not introduce unsupported performance claims. Research uses only AutomationBench
 ## Blogs and Datasets
 
 - Blogs use a white featured story matching the other white bordered article cards,
-  with neutral image backgrounds, boxed filters, and quiet-blue category badges.
+  with neutral image backgrounds, boxed filters, and light-gray category badges.
 - Keep excerpts to two lines and preserve full-card links, category URLs, reading
   times, dates, and published content.
 - Featured artwork fills its image panel, like the smaller article cards; avoid
@@ -182,8 +188,8 @@ not introduce unsupported performance claims. Research uses only AutomationBench
 - Datasets retain the four facts, eight main datasets, four extras, and three
   coming-soon entries. Keep mappings and technical specs readable; do not replace
   them with marketing copy or add nonfunctional filters.
-- Reuse neutral surfaces and the existing blue accent rather than introducing
-  unrelated colors for each card.
+- Reuse neutral surfaces and charcoal accents rather than introducing unrelated
+  colors for each card.
 
 ## Careers and Contact
 

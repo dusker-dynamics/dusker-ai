@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import DitherWaveBackground from "@/components/pixel-perfect/dither-wave-background";
 import LiquidPauseAnimation from "@/components/pixel-perfect/liquid-pause-animation";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/research",
   title: "Research & Benchmarks",
   description:
     "Dusker AI research notes and benchmark studies on evaluating, training, and shipping dependable AI systems.",
-};
+});
 
 function ResearchNotice() {
   return (
@@ -125,7 +126,7 @@ export default function ResearchPage() {
             </h2>
             <Link
               href="/blogs"
-              className="mt-10 inline-flex min-h-12 items-center rounded-md bg-[#242124] px-7 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="action-button mt-10 inline-flex min-h-12 items-center rounded-md bg-[#242124] px-7 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Browse the blog
             </Link>

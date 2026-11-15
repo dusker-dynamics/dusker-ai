@@ -28,7 +28,7 @@ export function ContactPanel({
       </p>
       <Link
         href="/talk-to-us"
-        className="mt-8 inline-flex min-h-12 items-center justify-center gap-5 rounded-control bg-background px-6 font-mono text-xs uppercase tracking-[0.06em] text-foreground transition-colors hover:bg-border focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background"
+        className="action-button mt-8 inline-flex min-h-12 items-center justify-center gap-5 rounded-control bg-background px-6 font-mono text-xs uppercase tracking-[0.06em] text-foreground transition-colors hover:bg-border focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background"
       >
         {actionLabel}
         <HugeiconsIcon icon={ArrowUpRight01Icon} size={17} aria-hidden="true" />

@@ -54,18 +54,3 @@ export const navigation: readonly NavigationEntry[] = [
   },
 ] as const;
 
-export const directNavigation = navigation.flatMap((entry) =>
-  entry.type === "link" ? [entry.item] : [],
-);
-
-export const navigationGroups = navigation.filter(
-  (entry): entry is NavigationGroup => entry.type === "group",
-);
-
-export const allNavigationLinks: readonly NavigationItem[] = [
-  { label: "Home", href: "/" },
-  ...navigation.flatMap((entry) =>
-    entry.type === "link" ? [entry.item] : [...entry.items],
-  ),
-  primaryNavigationAction,
-] as const;

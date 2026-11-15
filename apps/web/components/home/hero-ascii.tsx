@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 import { Ascii } from "ascii.rest/react";
 import * as cloudSea from "@/components/cloud-sea";
 

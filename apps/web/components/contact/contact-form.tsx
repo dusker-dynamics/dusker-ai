@@ -34,7 +34,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-md bg-primary-ink px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-primary-ink/90 disabled:cursor-wait disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="action-button inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-md bg-primary-ink px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-primary-ink/90 disabled:cursor-wait disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       {pending ? (
         <HugeiconsIcon

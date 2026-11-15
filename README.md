@@ -1,159 +1,102 @@
-# Turborepo starter
+# Dusker AI
 
-This Turborepo starter is maintained by the Turborepo core team.
+Marketing website for Dusker AI's enterprise agent evaluation, engineering, and
+expert-verified data services.
 
-## Using this example
+## Workspace
 
-Run the following command:
+- `apps/web`: production website, blog, datasets, careers, and contact pages.
+- `apps/docs`: separate starter documentation app; retained as an independent app.
+- `packages/ui`: components consumed by the documentation app.
+- `packages/eslint-config` and `packages/typescript-config`: shared tooling.
 
-```sh
-npx create-turbo@latest
-```
-
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Use Node.js 24+ and npm 11.20.0. Install from the repository root:
 
 ```sh
-cd my-turborepo
-turbo build
+npm install
+npm run dev --workspace=web
 ```
 
-Without global `turbo`, use your package manager:
+The website runs at `http://localhost:3000`. Root scripts use Turborepo to run tasks
+across workspaces; use workspace commands when working only on the website:
 
 ```sh
-cd my-turborepo
-npx turbo build
-npm exec turbo build
-npm exec turbo build
+npm run lint --workspace=web
+npm run check-types --workspace=web
+npm run build --workspace=web
+npm run start --workspace=web
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## Website configuration
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+`apps/web/config/site.ts` holds the company name, production URL, description,
+contact details, and social profiles. The configured production origin is
+`https://dusker.ai`. Set `NEXT_PUBLIC_SITE_URL` in the deployment environment or
+`apps/web/.env.local` to override the origin before building:
+
+```dotenv
+NEXT_PUBLIC_SITE_URL=https://dusker.ai
+```
+
+This origin drives canonical URLs, social URLs, structured data, `robots.txt`, and
+`sitemap.xml`. Do not set it to a temporary preview URL for a production build.
+Next.js public environment variables participate in Turborepo's inferred build
+environment and cache keys.
+
+## Content and SEO
+
+- Blog content: `apps/web/content/*.mdx`; frontmatter is validated in `lib/blog.ts`.
+  Draft posts are excluded from listings, static params, sitemap, and public routes.
+- Careers: `apps/web/data/careers.json` and `career-descriptions/*.mdx`.
+- Navigation: `apps/web/config/navigation.ts`.
+- Metadata: `apps/web/lib/seo.ts` provides titles, descriptions, canonical URLs,
+  Open Graph, and Twitter cards. Pages supply their own path and copy.
+- Structured data: Organization, WebSite, article, and breadcrumb JSON-LD use
+  actual site/content fields and escape embedded JSON.
+- Blog filter URLs canonicalize to `/blogs`. Redirect-only `/talk-to-us` is not
+  included in the sitemap.
+- Social cards use `public/og-image.png` as the raster fallback; SVG article
+  illustrations remain on-page artwork.
+
+No search-engine verification IDs are configured. Add only tokens issued for the
+actual domain when connecting a search-engine webmaster account.
+
+## Brand assets
+
+- `apps/web/branding/og.html`: editable HTML/CSS source for the 1200×630 social card,
+  using the bundled fonts and existing Dusker logo.
+- `apps/web/public/og-image.png`: generated social image, served without a browser
+  or rendering dependency at runtime.
+- `apps/web/app/icon.svg`: vector favicon traced from the existing company mark.
+- `apps/web/app/favicon.ico`: 16, 32, 48, and 64px variants of the vector icon.
+- `apps/web/app/apple-icon.png`: 180px home-screen icon.
+
+To regenerate the social card, serve the web directory from the repository root:
 
 ```sh
-turbo build --filter=docs
+python3 -m http.server 4318 --bind 127.0.0.1 --directory apps/web
 ```
 
-Without global `turbo`:
+Then, in a second terminal with Chromium installed:
 
 ```sh
-npx turbo build --filter=docs
-npm exec turbo build --filter=docs
-npm exec turbo build --filter=docs
+profile=$(mktemp -d)
+chromium --headless --disable-gpu --user-data-dir="$profile" \
+  --hide-scrollbars --run-all-compositor-stages-before-draw \
+  --virtual-time-budget=1500 --window-size=1200,630 \
+  --screenshot="$PWD/apps/web/public/og-image.png" \
+  http://127.0.0.1:4318/branding/og.html
+rm -rf "$profile"
 ```
 
-### Develop
+The generated image and icons are committed assets; deployment does not require
+Chromium or Python.
 
-To develop all apps and packages, run the following command:
+## Design and maintenance
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+`design.md` documents the shared neutral palette, typography, responsive layout,
+and accessibility conventions. Use semantic tokens in `apps/web/app/globals.css`.
 
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-npm exec turbo dev
-npm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-npm exec turbo dev --filter=web
-npm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-npm exec turbo login
-npm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-npm exec turbo link
-npm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+The web workspace no longer carries the unused chart library, orphan demo
+components, starter SVGs, or duplicate animation dependency. Live animations use
+`motion/react`; the shared UI package remains available to the documentation app.

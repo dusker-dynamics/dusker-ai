@@ -23,20 +23,6 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-chart-grid: var(--chart-grid);
-  --color-chart-label: var(--chart-label);
-  --color-chart-foreground: var(--chart-foreground);
-  --color-chart-foreground-muted: var(--chart-foreground-muted);
-  --color-chart-background: var(--chart-background);
-  --color-chart-line-primary: var(--chart-line-primary);
-  --color-chart-line-secondary: var(--chart-line-secondary);
-  --color-chart-tooltip-foreground: var(--chart-marker-foreground);
-  --color-chart-tooltip-muted: var(--chart-marker-badge-foreground);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -91,45 +77,20 @@
   --primary: #242422;
   --primary-hover: #41413b;
   --primary-foreground: #ffffff;
-  --primary-soft: #eaf0f3;
-  --primary-ink: #34566c;
+  --primary-soft: var(--surface);
+  --primary-ink: var(--foreground);
   --secondary: #f0f0ec;
   --secondary-foreground: #242422;
   --muted: #eeeee9;
   --muted-foreground: #64645f;
   --subtle-foreground: #70706a;
-  --accent: #eaf0f3;
-  --accent-foreground: #34566c;
+  --accent: var(--surface);
+  --accent-foreground: var(--foreground);
   --destructive: #dc2626;
   --border: #ddddd6;
   --border-strong: #c7c7be;
   --input: #c7c7be;
-  --ring: #34566c;
-  --chart-1: oklch(0.67 0.16 50);
-  --chart-2: oklch(0.59 0.12 185);
-  --chart-3: oklch(0.4 0.07 230);
-  --chart-4: oklch(0.83 0.16 85);
-  --chart-5: oklch(0.77 0.16 70);
-  /* Bklit chart semantic tokens (matches the Dusker palette) */
-  --chart-background: #ffffff;
-  --chart-foreground: #242422;
-  --chart-foreground-muted: #64645f;
-  --chart-grid: #ddddd6;
-  --chart-label: #70706a;
-  --chart-crosshair: #cbdce5;
-  --chart-indicator-color: #34566c;
-  --chart-indicator-secondary-color: #64645f;
-  --chart-line-primary: #242422;
-  --chart-line-secondary: #34566c;
-  --chart-tooltip-background: #ffffff;
-  --chart-marker-background: #ffffff;
-  --chart-marker-foreground: #242422;
-  --chart-marker-border: #ddddd6;
-  --chart-marker-badge-background: #fafaf8;
-  --chart-marker-badge-foreground: #64645f;
-  --chart-segment-background: #cbdce5;
-  --chart-segment-line: #34566c;
-  --chart-brush-border: #ddddd6;
+  --ring: var(--foreground);
   --radius: 0.375rem;
   --shape-control: 0.25rem;
   --shape-menu: 0.375rem;
@@ -171,10 +132,10 @@
   --sidebar-foreground: #242422;
   --sidebar-primary: #242422;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eaf0f3;
-  --sidebar-accent-foreground: #34566c;
+  --sidebar-accent: var(--surface-hover);
+  --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: #ddddd6;
-  --sidebar-ring: #34566c;
+  --sidebar-ring: var(--ring);
 }
 
 @layer base {
@@ -198,6 +159,60 @@
 
   ::selection {
     background: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+}
+
+@layer components {
+  .action-button {
+    --action-progress: 0;
+    position: relative;
+  }
+
+  .action-button::before,
+  .action-button::after {
+    content: "";
+    position: absolute;
+    right: 1rem;
+    pointer-events: none;
+    background: currentColor;
+  }
+
+  .action-button::before {
+    bottom: 0.375rem;
+    left: 1rem;
+    height: 1px;
+    opacity: 0.4;
+    transform: scaleX(var(--action-progress));
+    transform-origin: left;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .action-button::after {
+    bottom: calc(0.375rem - 1px);
+    width: 3px;
+    height: 3px;
+    opacity: var(--action-progress);
+    transition: opacity 100ms ease-out;
+    transition-delay: calc(var(--action-progress) * 160ms);
+  }
+
+  .action-button > svg:not(.animate-spin) {
+    translate: calc(var(--action-progress) * 2px) 0;
+    transition: translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .action-button:not(:disabled, [aria-disabled="true"]):focus-visible {
+    --action-progress: 1;
+  }
+
+  .action-button:not(:disabled, [aria-disabled="true"]):active {
+    translate: 0 1px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .action-button:not(:disabled, [aria-disabled="true"]):hover {
+      --action-progress: 1;
+    }
   }
 }
 
@@ -240,5 +255,16 @@
 
   .mobile-nav-enter {
     animation: none;
+  }
+
+  .action-button::before,
+  .action-button::after,
+  .action-button > svg:not(.animate-spin) {
+    transition: none;
+  }
+
+  .action-button > svg:not(.animate-spin),
+  .action-button:not(:disabled, [aria-disabled="true"]):active {
+    translate: none;
   }
 }

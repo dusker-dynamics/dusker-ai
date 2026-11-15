@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Location01Icon, Mail01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ContactForm } from "@/components/contact/contact-form";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/company/contact",
   title: "Contact",
   description:
     "Tell Dusker AI about your evaluation, data, research, or agent engineering project.",
-};
+});
 
 export default function ContactPage() {
   return (

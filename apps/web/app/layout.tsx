@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SiteStructuredData } from "@/components/seo/structured-data";
+import { createPageMetadata } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
 import "@fontsource-variable/space-grotesk";
 import "./globals.css";
@@ -17,13 +19,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
+  ...createPageMetadata(),
   metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: "Dusker AI",
-    template: "%s · Dusker AI",
-  },
-  description:
-    "Notes on building thoughtful AI products, interfaces, and systems.",
 };
 
 export default function RootLayout({
@@ -34,6 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
+        <SiteStructuredData />
         <RootProvider search={{ enabled: false }} theme={{ enabled: false }}>
           <div className="flex min-h-svh flex-col">
             <SiteHeader />

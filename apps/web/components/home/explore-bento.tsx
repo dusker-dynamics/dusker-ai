@@ -7,7 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 import { ResearchVisual } from "@/components/home/explore-research-visual";
 import { NetworkVisual } from "@/components/home/explore-network-visual";
 import { DatasetsVisual } from "@/components/home/explore-datasets-visual";

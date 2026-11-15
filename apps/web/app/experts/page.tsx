@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import {
     ArrowDown01Icon,
     ArrowUpRight01Icon,
@@ -9,11 +9,12 @@ import { HowItWorks } from "@/components/experts/how-it-works";
 import { OpportunitiesBoard } from "@/components/experts/opportunities-board";
 import { ContactPanel } from "@/components/contact/contact-panel";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/experts",
   title: "Experts",
   description:
     "Join paid AI data, evaluation, safety, language, and engineering opportunities with Dusker AI.",
-};
+});
 
 const faqs: FaqItem[] = [
   {
@@ -65,7 +66,7 @@ export default function ExpertsPage() {
             <div className="mt-6 flex flex-wrap gap-3">
               <a
                 href="#opportunities"
-                className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="action-button inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 View opportunities
                 <HugeiconsIcon

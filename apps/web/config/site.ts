@@ -1,6 +1,9 @@
 export const siteConfig = {
   name: "Dusker AI",
   url: "https://dusker.ai",
+  title: "Enterprise AI Agent Evaluation & Data",
+  description:
+    "Dusker AI benchmarks, evaluates, tunes, and monitors enterprise AI agents, and builds the verified datasets behind them.",
   contact: {
     email: "info@dusker.ai",
     emailHref: "mailto:info@dusker.ai",
