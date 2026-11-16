@@ -57,6 +57,16 @@ export async function listOpportunities(
   filters: Partial<ExploreFilters> = {},
 ): Promise<{ items: OpportunityCard[]; total: number; page: number }> {
   const merged = { ...DEFAULT_FILTERS, ...filters };
+  merged.page = Number.isFinite(merged.page)
+    ? Math.min(Math.max(Math.trunc(merged.page), 1), 10_000)
+    : 1;
+  // `.or()` accepts raw PostgREST filter syntax. Keep search text out of that
+  // grammar so commas/parentheses/wildcards cannot alter the filter.
+  merged.query = merged.query
+    .trim()
+    .slice(0, 100)
+    .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
+    .replace(/\s+/g, " ");
   const supabase = await createClient();
   if (!supabase) return { items: [], total: 0, page: merged.page };
 
@@ -68,10 +78,7 @@ export async function listOpportunities(
     .from("opportunities")
     .select("*", { count: "exact" })
     .eq("status", "published")
-    .range(
-      (merged.page - 1) * PAGE_SIZE,
-      merged.page * PAGE_SIZE - 1,
-    );
+    .range((merged.page - 1) * PAGE_SIZE, merged.page * PAGE_SIZE - 1);
 
   if (merged.tab !== "all") query = query.eq("type", merged.tab);
   if (merged.query) {
@@ -130,7 +137,8 @@ export async function listOpportunities(
     stepsByOpportunity.set(row.opportunity_id, list);
   }
 
-  const userCountry = (profile.data as { country?: string } | null)?.country ?? "";
+  const userCountry =
+    (profile.data as { country?: string } | null)?.country ?? "";
 
   let items: OpportunityCard[] = rows.map((row) => {
     const stepIds = stepsByOpportunity.get(row.id) ?? [];
@@ -151,7 +159,8 @@ export async function listOpportunities(
       created_at: row.created_at,
       description_md: row.description_md,
       steps_total: stepIds.length,
-      steps_completed: stepIds.filter((stepId) => completedSet.has(stepId)).length,
+      steps_completed: stepIds.filter((stepId) => completedSet.has(stepId))
+        .length,
       is_saved: savedSet.has(row.id),
     };
   });

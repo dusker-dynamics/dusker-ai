@@ -17,6 +17,7 @@ const PUBLIC_PATHS = [
   "/banned",
   "/not-configured",
   "/api/auth/callback",
+  "/api/avatar",
   "/api/phone",
   "/api/email",
 ];
@@ -94,7 +95,10 @@ export async function proxy(request: NextRequest) {
       });
       return response;
     } else {
-      logger.warn("Proxy auth check returned an error", { pathname, name: error.name });
+      logger.warn("Proxy auth check returned an error", {
+        pathname,
+        name: error.name,
+      });
     }
   } catch (error) {
     logger.warn("Proxy auth check threw — failing open", { pathname, error });

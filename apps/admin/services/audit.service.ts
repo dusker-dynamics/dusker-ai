@@ -3,6 +3,7 @@ import "server-only";
 import { createLogger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PAGE_SIZE } from "@repo/experts-shared/constants";
+import { hasActiveAdminSession } from "./auth.service";
 
 const logger = createLogger("admin-audit");
 
@@ -41,7 +42,10 @@ export async function recordAdminAction(input: {
   }
 }
 
-export async function listAuditEntries(page = 1): Promise<{ items: AuditEntry[]; total: number }> {
+export async function listAuditEntries(
+  page = 1,
+): Promise<{ items: AuditEntry[]; total: number }> {
+  if (!(await hasActiveAdminSession())) return { items: [], total: 0 };
   const admin = createAdminClient();
   if (!admin) return { items: [], total: 0 };
 
@@ -55,7 +59,10 @@ export async function listAuditEntries(page = 1): Promise<{ items: AuditEntry[];
   ]);
 
   const names = new Map(
-    (admins.data ?? []).map((row) => [row.id as string, row.full_name as string]),
+    (admins.data ?? []).map((row) => [
+      row.id as string,
+      row.full_name as string,
+    ]),
   );
 
   return {
@@ -67,7 +74,9 @@ export async function listAuditEntries(page = 1): Promise<{ items: AuditEntry[];
       target_id: (row.target_id as string | null) ?? null,
       details: (row.details as Record<string, unknown>) ?? {},
       created_at: row.created_at as string,
-      adminName: row.admin_id ? (names.get(row.admin_id as string) ?? "Unknown") : "System",
+      adminName: row.admin_id
+        ? (names.get(row.admin_id as string) ?? "Unknown")
+        : "System",
     })) as AuditEntry[],
     total: count ?? 0,
   };

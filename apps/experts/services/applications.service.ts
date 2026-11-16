@@ -94,7 +94,8 @@ export async function listUserApplications(): Promise<ApplicationListItem[]> {
       review_note: application.review_note,
       opportunity,
       steps_total: stepIds.length,
-      steps_completed: stepIds.filter((stepId) => completedSet.has(stepId)).length,
+      steps_completed: stepIds.filter((stepId) => completedSet.has(stepId))
+        .length,
     };
   });
 }
@@ -118,14 +119,16 @@ export async function getOpportunitySteps(opportunityId: string) {
       )
       .eq("opportunity_id", opportunityId)
       .order("sort", { ascending: true }),
-    supabase.from("user_step_completions").select("step_id, payload, completed_at"),
+    supabase
+      .from("user_step_completions")
+      .select("step_id, payload, completed_at"),
   ]);
 
   const steps = (stepsResult.data ?? []).map((row) => ({
     id: row.id,
     sort: row.sort,
     step: single<Record<string, unknown>>(row.step),
-    questions: ((single<Record<string, unknown>[]>(row.questions)) ?? []).sort(
+    questions: (single<Record<string, unknown>[]>(row.questions) ?? []).sort(
       (a, b) => Number(a.sort) - Number(b.sort),
     ),
   }));
@@ -209,6 +212,20 @@ export async function submitApplication(
     if (!stepId || !completedSet.has(stepId)) {
       return { ok: false, error: "Complete every step before submitting." };
     }
+    const completion = completions.find((row) => row.step_id === stepId);
+    const answers = (
+      completion?.payload as { answers?: Record<string, unknown> } | null
+    )?.answers;
+    for (const question of step.questions) {
+      if (!question.required) continue;
+      const value = answers?.[String(question.id)];
+      if (typeof value !== "string" || value.trim() === "") {
+        return {
+          ok: false,
+          error: "Answer every required screening question.",
+        };
+      }
+    }
   }
 
   const { data: opportunity } = await supabase
@@ -224,8 +241,9 @@ export async function submitApplication(
     const stepId = (step.step as { id: string; kind?: string } | null)?.id;
     if (!stepId) continue;
     const completion = completions.find((row) => row.step_id === stepId);
-    const payloadAnswers = (completion?.payload as { answers?: Record<string, string> } | null)
-      ?.answers;
+    const payloadAnswers = (
+      completion?.payload as { answers?: Record<string, string> } | null
+    )?.answers;
     if (!payloadAnswers) continue;
     for (const question of step.questions) {
       const value = payloadAnswers[String(question.id)];
@@ -236,12 +254,16 @@ export async function submitApplication(
   }
 
   if (answers.length > 0) {
-    const { error } = await supabase.from("application_answers").insert(
+    // Ignore rows captured by an earlier submission attempt. If the status
+    // update failed after snapshot insertion, retrying must still be able to
+    // finish instead of getting stuck on the unique constraint.
+    const { error } = await supabase.from("application_answers").upsert(
       answers.map((answer) => ({
         application_id: application.id,
         question_id: answer.questionId,
         answer: answer.answer,
       })),
+      { onConflict: "application_id,question_id", ignoreDuplicates: true },
     );
     if (error) return { ok: false, error: "Could not save your answers." };
   }
@@ -251,7 +273,8 @@ export async function submitApplication(
     .update({ status: "submitted" })
     .eq("id", application.id);
 
-  if (submitError) return { ok: false, error: "Could not submit the application." };
+  if (submitError)
+    return { ok: false, error: "Could not submit the application." };
 
   await createNotification({
     userId: user.id,
@@ -280,13 +303,115 @@ export async function completeStep(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Please sign in again." };
 
+  if (JSON.stringify(payload).length > 64_000) {
+    return { ok: false, error: "This step response is too large." };
+  }
+
   const { data: attached } = await supabase
     .from("opportunity_steps")
-    .select("id")
+    .select("id, step:step_templates ( id, kind )")
     .eq("opportunity_id", opportunityId)
     .eq("step_id", stepTemplateId)
     .maybeSingle();
-  if (!attached) return { ok: false, error: "That step is not part of this application." };
+  if (!attached)
+    return { ok: false, error: "That step is not part of this application." };
+
+  const template = single<{ id: string; kind: string }>(attached.step);
+  if (!template)
+    return { ok: false, error: "That application step no longer exists." };
+
+  if (template.kind === "screener_quiz") {
+    const answers = payload.answers;
+    if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
+      return { ok: false, error: "Submit valid screening answers." };
+    }
+    const { data: questions } = await supabase
+      .from("quiz_questions")
+      .select("id, type, options, max_length, required")
+      .eq("step_id", stepTemplateId);
+    const answerMap = answers as Record<string, unknown>;
+    const questionIds = new Set(
+      (questions ?? []).map((question) => question.id),
+    );
+    if (Object.keys(answerMap).some((id) => !questionIds.has(id))) {
+      return {
+        ok: false,
+        error: "Submit answers only for this screening step.",
+      };
+    }
+    for (const question of questions ?? []) {
+      const value = answerMap[question.id];
+      if (
+        question.required &&
+        (typeof value !== "string" || value.trim() === "")
+      ) {
+        return {
+          ok: false,
+          error: "Answer every required screening question.",
+        };
+      }
+      if (value == null || value === "") continue;
+      if (typeof value !== "string") {
+        return { ok: false, error: "Submit valid screening answers." };
+      }
+      const limit = question.max_length ?? 5000;
+      if (value.trim().length > limit) {
+        return {
+          ok: false,
+          error: `Answers must be ${limit} characters or fewer.`,
+        };
+      }
+      if (["single_choice", "dropdown"].includes(question.type)) {
+        const options = Array.isArray(question.options) ? question.options : [];
+        if (!options.includes(value)) {
+          return { ok: false, error: "Choose one of the available answers." };
+        }
+      }
+      if (question.type === "multi_choice") {
+        const options = Array.isArray(question.options) ? question.options : [];
+        if (value.split("\u0000").some((choice) => !options.includes(choice))) {
+          return { ok: false, error: "Choose only available answers." };
+        }
+      }
+      if (question.type === "number" && !Number.isFinite(Number(value))) {
+        return { ok: false, error: "Enter a valid number." };
+      }
+      if (question.type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return { ok: false, error: "Enter a valid date." };
+      }
+    }
+  } else if (["assessment", "custom"].includes(template.kind)) {
+    if (payload.confirmed !== true) {
+      return { ok: false, error: "Confirm this step before continuing." };
+    }
+  } else if (template.kind === "resume") {
+    const resumeId =
+      typeof payload.resumeId === "string" ? payload.resumeId : "";
+    const { data: resume } = await supabase
+      .from("resumes")
+      .select("id")
+      .eq("id", resumeId)
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (!resume) return { ok: false, error: "Select your active resume." };
+  } else if (template.kind === "work_authorization") {
+    const { data: location } = await supabase
+      .from("location_details")
+      .select("attested_authorized, attested_location, work_auth_verified_at")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (
+      !location?.attested_authorized ||
+      !location.attested_location ||
+      !location.work_auth_verified_at
+    ) {
+      return {
+        ok: false,
+        error: "Complete work authorization in your profile first.",
+      };
+    }
+  }
 
   const { error } = await supabase.from("user_step_completions").upsert(
     {
@@ -311,14 +436,18 @@ export async function withdrawApplication(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Please sign in again." };
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("applications")
     .update({ status: "withdrawn" })
     .eq("id", applicationId)
     .eq("user_id", user.id)
-    .in("status", ["in_progress", "submitted"]);
+    .in("status", ["in_progress", "submitted"])
+    .select("id")
+    .maybeSingle();
 
   if (error) return { ok: false, error: "Could not withdraw the application." };
+  if (!data)
+    return { ok: false, error: "This application can no longer be withdrawn." };
   return { ok: true };
 }
 
@@ -346,9 +475,7 @@ export async function getApplicationDetail(applicationId: string) {
 
   const { data: answers } = await supabase
     .from("application_answers")
-    .select(
-      `answer, question:quiz_questions ( prompt, type )`,
-    )
+    .select(`answer, question:quiz_questions ( prompt, type )`)
     .eq("application_id", applicationId);
 
   return {

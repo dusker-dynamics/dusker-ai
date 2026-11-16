@@ -100,7 +100,19 @@ export async function getProfileBundle() {
 
 export async function updateProfileFields(fields: Record<string, unknown>) {
   const { supabase, userId } = await client();
-  const { error } = await supabase
+  const protectedColumns = new Set([
+    "phone",
+    "phone_verified_at",
+    "onboarding_step",
+    "onboarding_completed_at",
+  ]);
+  const requiresTrustedWrite = Object.keys(fields).some((key) =>
+    protectedColumns.has(key),
+  );
+  const writer = requiresTrustedWrite ? createAdminClient() : supabase;
+  if (!writer) throw new Error("Platform is not configured yet.");
+
+  const { error } = await writer
     .from("profiles")
     .update(fields)
     .eq("id", userId);
@@ -114,37 +126,38 @@ export async function updateProfileFields(fields: Record<string, unknown>) {
 export async function getOnboardingStartData() {
   const { supabase, userId, userEmail } = await client();
 
-  const [profileResult, resumeResult, educationResult, workResult, locationResult] =
-    await Promise.all([
-      supabase
-        .from("profiles")
-        .select(
-          "id, full_name, linkedin_url, linkedin_no_account, has_no_resume, onboarding_step, onboarding_completed_at, phone, phone_verified_at, email_verified_at",
-        )
-        .eq("id", userId)
-        .single(),
-      supabase
-        .from("resumes")
-        .select("id, original_name, size_bytes, is_active, uploaded_at, path")
-        .eq("user_id", userId)
-        .eq("is_active", true)
-        .maybeSingle(),
-      supabase
-        .from("education")
-        .select("*")
-        .eq("user_id", userId)
-        .order("sort"),
-      supabase
-        .from("work_experience")
-        .select("*")
-        .eq("user_id", userId)
-        .order("sort"),
-      supabase
-        .from("location_details")
-        .select("*")
-        .eq("user_id", userId)
-        .maybeSingle(),
-    ]);
+  const [
+    profileResult,
+    resumeResult,
+    educationResult,
+    workResult,
+    locationResult,
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select(
+        "id, full_name, linkedin_url, linkedin_no_account, has_no_resume, onboarding_step, onboarding_completed_at, phone, phone_verified_at, email_verified_at",
+      )
+      .eq("id", userId)
+      .single(),
+    supabase
+      .from("resumes")
+      .select("id, original_name, size_bytes, is_active, uploaded_at, path")
+      .eq("user_id", userId)
+      .eq("is_active", true)
+      .maybeSingle(),
+    supabase.from("education").select("*").eq("user_id", userId).order("sort"),
+    supabase
+      .from("work_experience")
+      .select("*")
+      .eq("user_id", userId)
+      .order("sort"),
+    supabase
+      .from("location_details")
+      .select("*")
+      .eq("user_id", userId)
+      .maybeSingle(),
+  ]);
 
   if (profileResult.error) throw new Error("Could not load your profile.");
 
@@ -177,20 +190,24 @@ export async function upsertSingle(
   if (error) throw new Error(error.message);
 }
 
-/** Replace the user's weekly availability rows wholesale. */
+/** Upsert all seven weekly rows without a destructive delete-first window. */
 export async function replaceAvailabilityHours(
-  rows: Array<{ day: number; unavailable: boolean; ranges: Array<{ start: string; end: string }> }>,
+  rows: Array<{
+    day: number;
+    unavailable: boolean;
+    ranges: Array<{ start: string; end: string }>;
+  }>,
 ) {
   const { supabase, userId } = await client();
-  const { error: deleteError } = await supabase
-    .from("availability_hours")
-    .delete()
-    .eq("user_id", userId);
-  if (deleteError) throw new Error(deleteError.message);
   if (rows.length === 0) return;
   const { error: insertError } = await supabase
     .from("availability_hours")
-    .insert(rows.map((row) => ({ ...row, user_id: userId })));
+    .upsert(
+      rows.map((row) => ({ ...row, user_id: userId })),
+      {
+        onConflict: "user_id,day",
+      },
+    );
   if (insertError) throw new Error(insertError.message);
 }
 
@@ -284,19 +301,57 @@ export async function addResume(row: {
   size_bytes: number;
 }) {
   const { supabase, userId } = await client();
+  const { data: previous } = await supabase
+    .from("resumes")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("is_active", true);
+
+  // Insert inactive first. If any later operation fails, the existing active
+  // resume remains recoverable rather than leaving the user with none.
+  const { data, error: insertError } = await supabase
+    .from("resumes")
+    .insert({ user_id: userId, ...row, is_active: false })
+    .select()
+    .single();
+  if (insertError) throw new Error(insertError.message);
+
   const { error } = await supabase
     .from("resumes")
     .update({ is_active: false })
     .eq("user_id", userId)
-    .eq("is_active", true);
-  if (error) throw new Error(error.message);
+    .eq("is_active", true)
+    .neq("id", data.id);
+  if (error) {
+    await supabase
+      .from("resumes")
+      .delete()
+      .eq("id", data.id)
+      .eq("user_id", userId);
+    throw new Error(error.message);
+  }
 
-  const { data, error: insertError } = await supabase
+  const { error: activateError } = await supabase
     .from("resumes")
-    .insert({ user_id: userId, ...row, is_active: true })
-    .select()
-    .single();
-  if (insertError) throw new Error(insertError.message);
+    .update({ is_active: true })
+    .eq("id", data.id)
+    .eq("user_id", userId);
+  if (activateError) {
+    const previousIds = (previous ?? []).map((item) => item.id);
+    if (previousIds.length > 0) {
+      await supabase
+        .from("resumes")
+        .update({ is_active: true })
+        .eq("user_id", userId)
+        .in("id", previousIds);
+    }
+    await supabase
+      .from("resumes")
+      .delete()
+      .eq("id", data.id)
+      .eq("user_id", userId);
+    throw new Error(activateError.message);
+  }
   return data;
 }
 
@@ -308,15 +363,15 @@ export async function removeResume(resumeId: string) {
     .eq("id", resumeId)
     .eq("user_id", userId)
     .single();
-  if (data?.path) {
-    await supabase.storage.from("resumes").remove([data.path]);
-  }
   const { error } = await supabase
     .from("resumes")
     .delete()
     .eq("id", resumeId)
     .eq("user_id", userId);
   if (error) throw new Error(error.message);
+  if (data?.path) {
+    await supabase.storage.from("resumes").remove([data.path]);
+  }
 }
 
 /** Request account deletion (admin processes it). */

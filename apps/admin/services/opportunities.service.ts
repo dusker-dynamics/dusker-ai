@@ -5,6 +5,7 @@ import { single } from "@/lib/supabase/embed";
 import { PAGE_SIZE, BADGES } from "@repo/experts-shared/constants";
 import { slugify } from "@repo/experts-shared/format";
 import { recordAdminAction } from "./audit.service";
+import { hasActiveAdminSession } from "./auth.service";
 
 export type AdminOpportunityRow = {
   id: string;
@@ -32,6 +33,7 @@ export async function listOpportunities(options: {
   status?: string;
   page?: number;
 }): Promise<{ items: AdminOpportunityRow[]; total: number }> {
+  if (!(await hasActiveAdminSession())) return { items: [], total: 0 };
   const admin = createAdminClient();
   if (!admin) return { items: [], total: 0 };
 
@@ -76,7 +78,9 @@ export async function listOpportunities(options: {
       pay_min: Number(row.pay_min),
       pay_max: Number(row.pay_max),
       country_gating: (row.country_gating as string[]) ?? [],
-      applications_count: ((row.applications as Array<{ count: number }> | null)?.[0]?.count as number) ?? 0,
+      applications_count:
+        ((row.applications as Array<{ count: number }> | null)?.[0]
+          ?.count as number) ?? 0,
       steps_count: stepsCount.get(row.id as string) ?? 0,
     })) as AdminOpportunityRow[],
     total: count ?? 0,
@@ -84,6 +88,7 @@ export async function listOpportunities(options: {
 }
 
 export async function getOpportunity(id: string) {
+  if (!(await hasActiveAdminSession())) return null;
   const admin = createAdminClient();
   if (!admin) return null;
 
@@ -125,7 +130,7 @@ export async function getOpportunity(id: string) {
         instructions_md: string;
         link_url: string;
       }>(row.template),
-      questions: ((single<Array<Record<string, unknown>>>(row.questions)) ?? [])
+      questions: (single<Array<Record<string, unknown>>>(row.questions) ?? [])
         .sort((a, b) => Number(a.sort) - Number(b.sort))
         .map((question) => ({
           id: String(question.id),
@@ -283,7 +288,11 @@ export async function setOpportunityStatus(
 
   // Manual close only — publish fans out to opted-in users (decision #29).
   if (status === "published") {
-    await notifyMatchingUsers(id, String(current.title), String(current.slug ?? ""));
+    await notifyMatchingUsers(
+      id,
+      String(current.title),
+      String(current.slug ?? ""),
+    );
   }
 
   return { ok: true };
@@ -400,7 +409,9 @@ export async function reorderSteps(
       .eq("id", stepRowId)
       .eq("opportunity_id", opportunityId),
   );
-  await Promise.all(updates);
+  const results = await Promise.all(updates);
+  const failed = results.find((result) => result.error);
+  if (failed?.error) return { ok: false, error: failed.error.message };
 
   await recordAdminAction({
     adminId,

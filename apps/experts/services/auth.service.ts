@@ -40,6 +40,11 @@ function isNetworkAuthError(error: unknown): boolean {
 const NETWORK_AUTH_MESSAGE =
   "Can't reach the sign-in service right now. Check your internet connection and try again.";
 
+function siteOrigin(): string | null {
+  const value = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  return value && /^https?:\/\//.test(value) ? value : null;
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -51,13 +56,16 @@ export async function signUp(input: {
 }): Promise<AuthResult> {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Platform is not configured yet." };
+  const origin = siteOrigin();
+  if (!origin)
+    return { ok: false, error: "The public site URL is not configured." };
 
   const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
     options: {
       data: { full_name: input.fullName },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/api/auth/callback`,
+      emailRedirectTo: `${origin}/api/auth/callback`,
     },
   });
 
@@ -65,7 +73,9 @@ export async function signUp(input: {
     logger.warn("Sign-up failed", { email: input.email, error });
     return {
       ok: false,
-      error: isNetworkAuthError(error) ? NETWORK_AUTH_MESSAGE : friendlyAuthError(error.message),
+      error: isNetworkAuthError(error)
+        ? NETWORK_AUTH_MESSAGE
+        : friendlyAuthError(error.message),
     };
   }
 
@@ -103,7 +113,10 @@ export async function signIn(input: {
       if (profile?.status === "banned") {
         logger.warn("Banned user attempted sign-in", { userId: data.user.id });
         await supabase.auth.signOut();
-        return { ok: false, error: "This account has been banned. Contact support." };
+        return {
+          ok: false,
+          error: "This account has been banned. Contact support.",
+        };
       }
 
       await maybePromoteAdmin(data.user.id, input.email);
@@ -120,9 +133,10 @@ export async function signIn(input: {
   logger.warn("Sign-in failed", { email: input.email, error: lastError });
   return {
     ok: false,
-    error: lastError && isNetworkAuthError(lastError)
-      ? NETWORK_AUTH_MESSAGE
-      : friendlyAuthError(lastError?.message ?? "Sign-in failed."),
+    error:
+      lastError && isNetworkAuthError(lastError)
+        ? NETWORK_AUTH_MESSAGE
+        : friendlyAuthError(lastError?.message ?? "Sign-in failed."),
   };
 }
 
@@ -131,13 +145,15 @@ export async function signOut(): Promise<void> {
   if (supabase) await supabase.auth.signOut();
 }
 
-export async function startGoogleOAuth(next: string): Promise<
-  { ok: true; url: string } | { ok: false; error: string }
-> {
+export async function startGoogleOAuth(
+  next: string,
+): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Platform is not configured yet." };
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const origin = siteOrigin();
+  if (!origin)
+    return { ok: false, error: "The public site URL is not configured." };
   const callbackUrl = `${origin}/api/auth/callback?next=${encodeURIComponent(next)}`;
 
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -156,7 +172,9 @@ export async function requestPasswordReset(email: string): Promise<AuthResult> {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Platform is not configured yet." };
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const origin = siteOrigin();
+  if (!origin)
+    return { ok: false, error: "The public site URL is not configured." };
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/reset-password`,
   });
@@ -165,7 +183,9 @@ export async function requestPasswordReset(email: string): Promise<AuthResult> {
     logger.warn("Password reset request failed", { email, error });
     return {
       ok: false,
-      error: isNetworkAuthError(error) ? NETWORK_AUTH_MESSAGE : friendlyAuthError(error.message),
+      error: isNetworkAuthError(error)
+        ? NETWORK_AUTH_MESSAGE
+        : friendlyAuthError(error.message),
     };
   }
   return { ok: true };
@@ -180,7 +200,9 @@ export async function updatePassword(password: string): Promise<AuthResult> {
     logger.error("Password update failed", { error });
     return {
       ok: false,
-      error: isNetworkAuthError(error) ? NETWORK_AUTH_MESSAGE : friendlyAuthError(error.message),
+      error: isNetworkAuthError(error)
+        ? NETWORK_AUTH_MESSAGE
+        : friendlyAuthError(error.message),
     };
   }
   return { ok: true };
@@ -226,7 +248,9 @@ export const getCurrentProfile = cache(async function getCurrentProfile() {
     error: userError,
   } = await supabase.auth.getUser();
   if (userError && userError.name !== "AuthSessionMissingError") {
-    logger.warn("Auth user fetch failed in getCurrentProfile", { error: userError });
+    logger.warn("Auth user fetch failed in getCurrentProfile", {
+      error: userError,
+    });
   }
   if (!user) return null;
 

@@ -5,6 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { single } from "@/lib/supabase/embed";
 import { PAGE_SIZE } from "@repo/experts-shared/constants";
 import { recordAdminAction } from "./audit.service";
+import { deleteUserAndFiles } from "./user-deletion.service";
+import { hasActiveAdminSession } from "./auth.service";
 
 const logger = createLogger("admin-users");
 
@@ -25,28 +27,46 @@ export async function listUsers(options: {
   status?: string;
   page?: number;
 }): Promise<{ items: AdminUserRow[]; total: number }> {
+  if (!(await hasActiveAdminSession())) return { items: [], total: 0 };
   const admin = createAdminClient();
   if (!admin) return { items: [], total: 0 };
 
-  const page = options.page ?? 1;
-  const searching = Boolean(options.search);
-  const term = (options.search ?? "").toLowerCase();
+  const page = Math.max(1, Math.trunc(options.page ?? 1));
+  const term = (options.search ?? "")
+    .trim()
+    .toLowerCase()
+    .slice(0, 100)
+    .replace(/[^\p{L}\p{N}@._+\-\s]/gu, " ");
+  const searching = term.length > 0;
 
   let query = admin
     .from("profiles")
-    .select("id, full_name, status, role, phone, phone_verified_at, created_at")
+    .select(
+      "id, full_name, status, role, phone, phone_verified_at, created_at",
+      {
+        count: "exact",
+      },
+    )
     .order("created_at", { ascending: false });
 
   if (options.status && options.status !== "all") {
     query = query.eq("status", options.status);
   }
 
-  const { data: profiles } = await query.limit(searching ? 500 : 10000);
-  let rows = profiles ?? [];
+  if (searching) {
+    query = query.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%`);
+  }
+
+  const profileResult = searching
+    ? await query.limit(500)
+    : await query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  let rows = profileResult.data ?? [];
 
   if (searching) {
     // Emails live in auth, not profiles: merge an email search into name/phone hits.
-    const { data: authUsers } = await admin.auth.admin.listUsers({ perPage: 500 });
+    const { data: authUsers } = await admin.auth.admin.listUsers({
+      perPage: 1000,
+    });
     const emailMatchIds = (authUsers?.users ?? [])
       .filter((user) => (user.email ?? "").toLowerCase().includes(term))
       .map((user) => user.id);
@@ -54,31 +74,45 @@ export async function listUsers(options: {
       (id) => !rows.some((row) => row.id === id),
     );
     if (missing.length > 0) {
-      const { data: extra } = await admin
+      let extraQuery = admin
         .from("profiles")
-        .select("id, full_name, status, role, phone, phone_verified_at, created_at")
+        .select(
+          "id, full_name, status, role, phone, phone_verified_at, created_at",
+        )
         .in("id", missing);
+      if (options.status && options.status !== "all") {
+        extraQuery = extraQuery.eq("status", options.status);
+      }
+      const { data: extra } = await extraQuery;
       rows = [...rows, ...(extra ?? [])];
     }
   }
 
-  const total = rows.length;
-  const paged = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const total = searching ? rows.length : (profileResult.count ?? 0);
+  const paged = searching
+    ? rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+    : rows;
   const ids = paged.map((row) => row.id);
 
-  const [{ data: authUsers }, { data: counts }] = await Promise.all([
-    admin.auth.admin.listUsers({ perPage: 500 }),
+  const [authUsers, { data: counts }] = await Promise.all([
+    Promise.all(ids.map((id) => admin.auth.admin.getUserById(id as string))),
     ids.length > 0
       ? admin.from("applications").select("user_id").in("user_id", ids)
       : Promise.resolve({ data: [] as Array<{ user_id: string }> }),
   ]);
 
   const emailById = new Map(
-    (authUsers?.users ?? []).map((user) => [user.id, user.email ?? ""]),
+    authUsers.flatMap((result) => {
+      const user = result.data.user;
+      return user ? [[user.id, user.email ?? ""] as const] : [];
+    }),
   );
   const countByUser = new Map<string, number>();
   for (const row of counts ?? []) {
-    countByUser.set(row.user_id as string, (countByUser.get(row.user_id as string) ?? 0) + 1);
+    countByUser.set(
+      row.user_id as string,
+      (countByUser.get(row.user_id as string) ?? 0) + 1,
+    );
   }
 
   return {
@@ -98,42 +132,50 @@ export async function listUsers(options: {
 }
 
 export async function getUserDetail(userId: string) {
+  if (!(await hasActiveAdminSession())) return null;
   const admin = createAdminClient();
   if (!admin) return null;
 
-  const [profile, bans, applications, deletionRequests, earnings, referrals, resumes] =
-    await Promise.all([
-      admin.from("profiles").select("*").eq("id", userId).single(),
-      admin
-        .from("bans")
-        .select("*")
-        .eq("user_id", userId)
-        .order("banned_at", { ascending: false }),
-      admin
-        .from("applications")
-        .select(
-          `id, status, submitted_at, started_at, updated_at, review_note,
+  const [
+    profile,
+    bans,
+    applications,
+    deletionRequests,
+    earnings,
+    referrals,
+    resumes,
+  ] = await Promise.all([
+    admin.from("profiles").select("*").eq("id", userId).single(),
+    admin
+      .from("bans")
+      .select("*")
+      .eq("user_id", userId)
+      .order("banned_at", { ascending: false }),
+    admin
+      .from("applications")
+      .select(
+        `id, status, submitted_at, started_at, updated_at, review_note,
            opportunity:opportunities ( id, slug, title, status )`,
-        )
-        .eq("user_id", userId)
-        .order("updated_at", { ascending: false }),
-      admin
-        .from("deletion_requests")
-        .select("*")
-        .eq("user_id", userId)
-        .order("requested_at", { ascending: false }),
-      admin
-        .from("earnings_records")
-        .select("*")
-        .eq("user_id", userId)
-        .order("effective_date", { ascending: false }),
-      admin
-        .from("referral_records")
-        .select("*")
-        .eq("referrer_id", userId)
-        .order("created_at", { ascending: false }),
-      admin.from("resumes").select("*").eq("user_id", userId),
-    ]);
+      )
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false }),
+    admin
+      .from("deletion_requests")
+      .select("*")
+      .eq("user_id", userId)
+      .order("requested_at", { ascending: false }),
+    admin
+      .from("earnings_records")
+      .select("*")
+      .eq("user_id", userId)
+      .order("effective_date", { ascending: false }),
+    admin
+      .from("referral_records")
+      .select("*")
+      .eq("referrer_id", userId)
+      .order("created_at", { ascending: false }),
+    admin.from("resumes").select("*").eq("user_id", userId),
+  ]);
 
   const { data: authUser } = await admin.auth.admin.getUserById(userId);
 
@@ -161,9 +203,12 @@ export async function getUserDetail(userId: string) {
     bans: bans.data ?? [],
     applications: (applications.data ?? []).map((row) => ({
       ...row,
-      opportunity: single<{ id: string; slug: string; title: string; status: string }>(
-        row.opportunity,
-      ),
+      opportunity: single<{
+        id: string;
+        slug: string;
+        title: string;
+        status: string;
+      }>(row.opportunity),
     })),
     deletion_requests: deletionRequests.data ?? [],
     earnings: earnings.data ?? [],
@@ -179,6 +224,16 @@ export async function banUser(input: {
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Console is not configured." };
+
+  const { data: target } = await admin
+    .from("profiles")
+    .select("role")
+    .eq("id", input.userId)
+    .maybeSingle();
+  if (!target) return { ok: false, error: "User not found." };
+  if (target.role === "admin") {
+    return { ok: false, error: "Admin accounts cannot be banned here." };
+  }
 
   const { error: profileError } = await admin
     .from("profiles")
@@ -197,7 +252,10 @@ export async function banUser(input: {
   try {
     await admin.auth.admin.signOut(input.userId);
   } catch (error) {
-    logger.warn("Could not force sign-out for banned user", { userId: input.userId, error });
+    logger.warn("Could not force sign-out for banned user", {
+      userId: input.userId,
+      error,
+    });
   }
 
   await recordAdminAction({
@@ -236,7 +294,10 @@ export async function unbanUser(input: {
   if (openBan) {
     await admin
       .from("bans")
-      .update({ lifted_at: new Date().toISOString(), lift_note: input.liftNote ?? "" })
+      .update({
+        lifted_at: new Date().toISOString(),
+        lift_note: input.liftNote ?? "",
+      })
       .eq("id", openBan.id);
   }
 
@@ -259,9 +320,18 @@ export async function deleteUserCompletely(input: {
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Console is not configured." };
 
-  // Cascades wipe profiles and sub-tables; storage objects stay but are orphaned.
-  const { error } = await admin.auth.admin.deleteUser(input.userId);
-  if (error) return { ok: false, error: error.message };
+  const { data: target } = await admin
+    .from("profiles")
+    .select("role")
+    .eq("id", input.userId)
+    .maybeSingle();
+  if (!target) return { ok: false, error: "User not found." };
+  if (target.role === "admin") {
+    return { ok: false, error: "Admin accounts cannot be deleted here." };
+  }
+
+  const deletion = await deleteUserAndFiles(admin, input.userId);
+  if (!deletion.ok) return deletion;
 
   await recordAdminAction({
     adminId: input.adminId,

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { hasActiveAdminSession } from "./auth.service";
 
 export type OverviewStats = {
   usersTotal: number;
@@ -19,23 +20,12 @@ export type OverviewStats = {
 };
 
 export async function getOverviewStats(): Promise<OverviewStats> {
+  if (!(await hasActiveAdminSession())) {
+    return emptyStats();
+  }
   const admin = createAdminClient();
   if (!admin) {
-    return {
-      usersTotal: 0,
-      usersBanned: 0,
-      opportunitiesPublished: 0,
-      opportunitiesDraft: 0,
-      opportunitiesClosed: 0,
-      applicationsInProgress: 0,
-      applicationsSubmitted: 0,
-      applicationsInReview: 0,
-      applicationsAccepted: 0,
-      applicationsRejected: 0,
-      deletionRequestsPending: 0,
-      earningsRecorded: 0,
-      earningsPaid: 0,
-    };
+    return emptyStats();
   }
 
   const [
@@ -125,6 +115,7 @@ export async function getOverviewStats(): Promise<OverviewStats> {
 }
 
 export async function listRecentAudit(limit = 5) {
+  if (!(await hasActiveAdminSession())) return [];
   const admin = createAdminClient();
   if (!admin) return [];
   const { data } = await admin
@@ -133,4 +124,22 @@ export async function listRecentAudit(limit = 5) {
     .order("created_at", { ascending: false })
     .limit(limit);
   return data ?? [];
+}
+
+function emptyStats(): OverviewStats {
+  return {
+    usersTotal: 0,
+    usersBanned: 0,
+    opportunitiesPublished: 0,
+    opportunitiesDraft: 0,
+    opportunitiesClosed: 0,
+    applicationsInProgress: 0,
+    applicationsSubmitted: 0,
+    applicationsInReview: 0,
+    applicationsAccepted: 0,
+    applicationsRejected: 0,
+    deletionRequestsPending: 0,
+    earningsRecorded: 0,
+    earningsPaid: 0,
+  };
 }

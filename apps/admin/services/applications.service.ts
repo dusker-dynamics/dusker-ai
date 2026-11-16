@@ -6,6 +6,8 @@ import { PAGE_SIZE } from "@repo/experts-shared/constants";
 import { recordAdminAction } from "./audit.service";
 import { sendEmail } from "./email.service";
 import { createNotification } from "@/services/notifications.service";
+import { escapeHtml } from "@/lib/html";
+import { hasActiveAdminSession } from "./auth.service";
 
 export type AdminApplicationRow = {
   id: string;
@@ -15,7 +17,12 @@ export type AdminApplicationRow = {
   updated_at: string;
   review_note: string;
   user: { id: string; full_name: string; email: string } | null;
-  opportunity: { id: string; slug: string; title: string; status: string } | null;
+  opportunity: {
+    id: string;
+    slug: string;
+    title: string;
+    status: string;
+  } | null;
 };
 
 const STATUS_TITLES: Record<string, string> = {
@@ -27,8 +34,10 @@ const STATUS_TITLES: Record<string, string> = {
 
 const STATUS_BODIES: Record<string, string> = {
   in_review: "The recruiting team is reviewing your application now.",
-  accepted: "Congratulations — the team wants to move forward. Watch your email for next steps.",
-  rejected: "After careful review, the team has decided not to move forward this time. Keep applying — new projects open regularly.",
+  accepted:
+    "Congratulations — the team wants to move forward. Watch your email for next steps.",
+  rejected:
+    "After careful review, the team has decided not to move forward this time. Keep applying — new projects open regularly.",
 };
 
 export async function listApplications(options: {
@@ -37,6 +46,7 @@ export async function listApplications(options: {
   status?: string;
   page?: number;
 }): Promise<{ items: AdminApplicationRow[]; total: number }> {
+  if (!(await hasActiveAdminSession())) return { items: [], total: 0 };
   const admin = createAdminClient();
   if (!admin) return { items: [], total: 0 };
 
@@ -52,9 +62,11 @@ export async function listApplications(options: {
     .order("updated_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
-  if (options.opportunityId) query = query.eq("opportunity_id", options.opportunityId);
+  if (options.opportunityId)
+    query = query.eq("opportunity_id", options.opportunityId);
   if (options.userId) query = query.eq("user_id", options.userId);
-  if (options.status && options.status !== "all") query = query.eq("status", options.status);
+  if (options.status && options.status !== "all")
+    query = query.eq("status", options.status);
 
   const { data, count } = await query;
   const userIds = (data ?? [])
@@ -74,11 +86,18 @@ export async function listApplications(options: {
         updated_at: row.updated_at as string,
         review_note: (row.review_note as string) ?? "",
         user: user
-          ? { id: user.id, full_name: user.full_name, email: emails.get(user.id) ?? "" }
+          ? {
+              id: user.id,
+              full_name: user.full_name,
+              email: emails.get(user.id) ?? "",
+            }
           : null,
-        opportunity: single<{ id: string; slug: string; title: string; status: string }>(
-          row.opportunity,
-        ),
+        opportunity: single<{
+          id: string;
+          slug: string;
+          title: string;
+          status: string;
+        }>(row.opportunity),
       };
     }),
     total: count ?? 0,
@@ -86,6 +105,7 @@ export async function listApplications(options: {
 }
 
 export async function getApplicationDetail(applicationId: string) {
+  if (!(await hasActiveAdminSession())) return null;
   const admin = createAdminClient();
   if (!admin) return null;
 
@@ -132,11 +152,20 @@ export async function getApplicationDetail(applicationId: string) {
     review_note: (application.review_note as string) ?? "",
     user: {
       id: String(application.user_id),
-      full_name: String(single<{ full_name: string }>(application.user)?.full_name ?? ""),
+      full_name: String(
+        single<{ full_name: string }>(application.user)?.full_name ?? "",
+      ),
       email,
-      phone: String(single<{ phone: string | null }>(application.user)?.phone ?? ""),
-      linkedin_url: String(single<{ linkedin_url: string | null }>(application.user)?.linkedin_url ?? ""),
-      summary: String(single<{ summary: string | null }>(application.user)?.summary ?? ""),
+      phone: String(
+        single<{ phone: string | null }>(application.user)?.phone ?? "",
+      ),
+      linkedin_url: String(
+        single<{ linkedin_url: string | null }>(application.user)
+          ?.linkedin_url ?? "",
+      ),
+      summary: String(
+        single<{ summary: string | null }>(application.user)?.summary ?? "",
+      ),
     },
     opportunity: single<{
       id: string;
@@ -150,7 +179,9 @@ export async function getApplicationDetail(applicationId: string) {
     }>(application.opportunity),
     answers: (answers.data ?? []).map((row) => ({
       answer: row.answer as string,
-      question: single<{ prompt: string; type: string; helper_text: string }>(row.question),
+      question: single<{ prompt: string; type: string; helper_text: string }>(
+        row.question,
+      ),
     })),
     resume: resume.data
       ? {
@@ -229,19 +260,28 @@ export async function setApplicationStatus(input: {
   return { ok: true };
 }
 
-function buildStatusEmailHtml(title: string, status: string, note: string): string {
+function buildStatusEmailHtml(
+  title: string,
+  status: string,
+  note: string,
+): string {
   const heading = STATUS_TITLES[status] ?? "Update on your application";
   const body = STATUS_BODIES[status] ?? "";
+  const safeTitle = escapeHtml(title);
+  const safeNote = escapeHtml(note);
   return [
     `<h2>${heading}</h2>`,
-    `<p>Regarding your application to <strong>${title}</strong>:</p>`,
+    `<p>Regarding your application to <strong>${safeTitle}</strong>:</p>`,
     `<p>${body}</p>`,
-    note ? `<p><em>Recruiter note:</em> ${note}</p>` : "",
+    note ? `<p><em>Recruiter note:</em> ${safeNote}</p>` : "",
     `<p style="color:#64645f">Dusker Experts</p>`,
   ].join("\n");
 }
 
-async function userEmail(admin: NonNullable<ReturnType<typeof createAdminClient>>, userId: string) {
+async function userEmail(
+  admin: NonNullable<ReturnType<typeof createAdminClient>>,
+  userId: string,
+) {
   const { data } = await admin.auth.admin.getUserById(userId);
   return data?.user?.email ?? null;
 }

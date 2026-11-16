@@ -18,6 +18,11 @@ const logger = createLogger("email-verification");
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
 
+function siteOrigin(): string | null {
+  const value = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  return value && /^https?:\/\//.test(value) ? value : null;
+}
+
 function secret(): string {
   return (
     process.env.EMAIL_VERIFICATION_SECRET ??
@@ -34,12 +39,20 @@ function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
-export function createEmailVerificationToken(userId: string): string {
-  const payload = `${userId}.${Date.now() + TOKEN_TTL_MS}`;
+export function createEmailVerificationToken(
+  userId: string,
+  email: string,
+): string {
+  const encodedEmail = Buffer.from(email.trim().toLowerCase()).toString(
+    "base64url",
+  );
+  const payload = `v1.${userId}.${Date.now() + TOKEN_TTL_MS}.${encodedEmail}`;
   return `${Buffer.from(payload).toString("base64url")}.${sign(payload)}`;
 }
 
-function parseEmailVerificationToken(token: string): string | null {
+function parseEmailVerificationToken(
+  token: string,
+): { userId: string; email: string } | null {
   const dot = token.lastIndexOf(".");
   if (dot < 0) return null;
   let payload: string;
@@ -48,21 +61,29 @@ function parseEmailVerificationToken(token: string): string | null {
   } catch {
     return null;
   }
-  const separator = payload.lastIndexOf(".");
-  if (separator < 0) return null;
-  const userId = payload.slice(0, separator);
-  const expiresAt = Number(payload.slice(separator + 1));
+  const parts = payload.split(".");
+  if (parts.length !== 4 || parts[0] !== "v1") return null;
+  const userId = parts[1];
+  const expiresRaw = parts[2];
+  const encodedEmail = parts[3];
+  if (!userId || !expiresRaw || !encodedEmail) return null;
+  const expiresAt = Number(expiresRaw);
   const expected = sign(payload);
   const provided = token.slice(dot + 1);
   const a = Buffer.from(provided);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) return null;
-  return userId || null;
+  try {
+    const email = Buffer.from(encodedEmail, "base64url").toString("utf8");
+    return userId && email ? { userId, email } : null;
+  } catch {
+    return null;
+  }
 }
 
 export function verificationLink(token: string): string {
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const origin = siteOrigin() ?? "";
   return `${origin}/api/email/verify?token=${encodeURIComponent(token)}`;
 }
 
@@ -85,13 +106,20 @@ export async function sendEmailVerification(
   userId: string,
   toEmail: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  const origin = siteOrigin();
+  if (!origin) {
+    logger.error("Verification email skipped — site URL is not configured");
+    return { ok: false, error: "Email verification is not configured yet." };
+  }
   if (await recentlySent(toEmail)) {
     logger.warn("Verification email resend throttled", { toEmail });
-    return { ok: false, error: "A verification email was just sent. Wait a minute." };
+    return {
+      ok: false,
+      error: "A verification email was just sent. Wait a minute.",
+    };
   }
 
-  const link = verificationLink(createEmailVerificationToken(userId));
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const link = verificationLink(createEmailVerificationToken(userId, toEmail));
   const result = await sendEmail({
     to: toEmail,
     subject: "Confirm your email for Dusker",
@@ -120,7 +148,10 @@ export async function sendEmailVerification(
 
   if (!result.sent) {
     logger.error("Verification email not sent", { toEmail });
-    return { ok: false, error: "Email sending is not configured yet. Try again later." };
+    return {
+      ok: false,
+      error: "Email sending is not configured yet. Try again later.",
+    };
   }
   logger.info("Verification email sent", { toEmail, userId });
   return { ok: true };
@@ -130,8 +161,8 @@ export async function sendEmailVerification(
 export async function verifyEmailToken(
   token: string,
 ): Promise<{ ok: true; userId: string } | { ok: false }> {
-  const userId = parseEmailVerificationToken(token);
-  if (!userId) {
+  const parsed = parseEmailVerificationToken(token);
+  if (!parsed) {
     logger.warn("Invalid email verification token presented");
     return { ok: false };
   }
@@ -139,14 +170,32 @@ export async function verifyEmailToken(
   const admin = createAdminClient();
   if (!admin) return { ok: false };
 
+  // The token proves control of the address it was sent to. If the user
+  // changed their auth email after issuance, the old link must not verify the
+  // new address.
+  const { data: authUser, error: authError } =
+    await admin.auth.admin.getUserById(parsed.userId);
+  if (
+    authError ||
+    authUser.user?.email?.trim().toLowerCase() !== parsed.email
+  ) {
+    logger.warn("Email verification token no longer matches the user's email", {
+      userId: parsed.userId,
+    });
+    return { ok: false };
+  }
+
   const { error } = await admin
     .from("profiles")
     .update({ email_verified_at: new Date().toISOString() })
-    .eq("id", userId);
+    .eq("id", parsed.userId);
   if (error) {
-    logger.error("Email verification stamp failed", { userId, error });
+    logger.error("Email verification stamp failed", {
+      userId: parsed.userId,
+      error,
+    });
     return { ok: false };
   }
-  logger.info("Email verified via link", { userId });
-  return { ok: true, userId };
+  logger.info("Email verified via link", { userId: parsed.userId });
+  return { ok: true, userId: parsed.userId };
 }

@@ -3,6 +3,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PAGE_SIZE } from "@repo/experts-shared/constants";
 import { recordAdminAction } from "./audit.service";
+import { hasActiveAdminSession } from "./auth.service";
 
 export type ReferralRow = {
   id: string;
@@ -21,6 +22,7 @@ export async function listReferrals(options: {
   status?: string;
   page?: number;
 }): Promise<{ items: ReferralRow[]; total: number }> {
+  if (!(await hasActiveAdminSession())) return { items: [], total: 0 };
   const admin = createAdminClient();
   if (!admin) return { items: [], total: 0 };
 
@@ -35,7 +37,8 @@ export async function listReferrals(options: {
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
-  if (options.status && options.status !== "all") query = query.eq("status", options.status);
+  if (options.status && options.status !== "all")
+    query = query.eq("status", options.status);
 
   const { data, count } = await query;
 
@@ -86,7 +89,10 @@ export async function addReferralRecord(
     action: "referral_record_added",
     targetType: "referral_record",
     targetId: null,
-    details: { referrerId: input.referrerId, referredEmail: input.referredEmail },
+    details: {
+      referrerId: input.referrerId,
+      referredEmail: input.referredEmail,
+    },
   });
 
   return { ok: true };

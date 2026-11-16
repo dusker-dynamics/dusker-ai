@@ -4,6 +4,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { recordAdminAction } from "./audit.service";
 import { sendEmail } from "./email.service";
 import { createNotification } from "@/services/notifications.service";
+import { escapeHtml } from "@/lib/html";
+import { deleteUserAndFiles } from "./user-deletion.service";
+import { hasActiveAdminSession } from "./auth.service";
 
 export type DeletionRequestRow = {
   id: string;
@@ -17,7 +20,10 @@ export type DeletionRequestRow = {
   note: string | null;
 };
 
-export async function listDeletionRequests(): Promise<{ items: DeletionRequestRow[] }> {
+export async function listDeletionRequests(): Promise<{
+  items: DeletionRequestRow[];
+}> {
+  if (!(await hasActiveAdminSession())) return { items: [] };
   const admin = createAdminClient();
   if (!admin) return { items: [] };
 
@@ -76,10 +82,17 @@ export async function processDeletionRequest(input: {
     return { ok: false, error: "This request was already processed." };
   }
 
-  const { error: deleteError } = await admin.auth.admin.deleteUser(
-    request.user_id as string,
-  );
-  if (deleteError) return { ok: false, error: deleteError.message };
+  const { data: target } = await admin
+    .from("profiles")
+    .select("role")
+    .eq("id", request.user_id as string)
+    .maybeSingle();
+  if (target?.role === "admin") {
+    return { ok: false, error: "Admin accounts cannot be deleted here." };
+  }
+
+  const deletion = await deleteUserAndFiles(admin, request.user_id as string);
+  if (!deletion.ok) return deletion;
 
   await admin
     .from("deletion_requests")
@@ -146,7 +159,7 @@ export async function rejectDeletionRequest(input: {
       kind: "deletion_rejected",
       subject: "About your deletion request — Dusker Experts",
       html: `<p>Your account deletion request was reviewed and declined.</p>${
-        input.note ? `<p><em>Note:</em> ${input.note}</p>` : ""
+        input.note ? `<p><em>Note:</em> ${escapeHtml(input.note)}</p>` : ""
       }<p style="color:#64645f">Dusker Experts</p>`,
     });
   }

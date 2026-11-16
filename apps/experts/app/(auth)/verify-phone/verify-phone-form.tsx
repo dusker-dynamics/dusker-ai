@@ -30,7 +30,9 @@ export function VerifyPhoneForm({
 }) {
   const router = useRouter();
   const { pending, run } = useServerAction();
-  const [step, setStep] = useState<"phone" | "code">(initialPhone ? "phone" : "phone");
+  const [step, setStep] = useState<"phone" | "code">(
+    initialPhone ? "phone" : "phone",
+  );
   const [phone, setPhone] = useState(initialPhone);
   const [cooldown, setCooldown] = useState(0);
   const [devCode, setDevCode] = useState<string | null>(null);
@@ -55,17 +57,26 @@ export function VerifyPhoneForm({
 
   const onPhone = phoneForm.handleSubmit(async (values) => {
     setPhone(values.phone);
-    const result = await run(async () => {
-      const response = await fetch("/api/phone/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: values.phone }),
-      });
-      const data = await response.json();
-      return data.ok
-        ? { ok: true as const, devCode: (data.devCode as string | undefined) ?? null }
-        : { ok: false as const, error: String(data.error ?? "Could not send the code.") };
-    }, { errorTitle: "Could not send code" });
+    const result = await run(
+      async () => {
+        const response = await fetch("/api/phone/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone: values.phone }),
+        });
+        const data = await response.json();
+        return data.ok
+          ? {
+              ok: true as const,
+              devCode: (data.devCode as string | undefined) ?? null,
+            }
+          : {
+              ok: false as const,
+              error: String(data.error ?? "Could not send the code."),
+            };
+      },
+      { errorTitle: "Could not send code" },
+    );
     if (result?.ok) {
       setStep("code");
       setCooldown(60);
@@ -74,20 +85,30 @@ export function VerifyPhoneForm({
   });
 
   const onCode = codeForm.handleSubmit(async (values) => {
-    const result = await run(async () => {
-      const response = await fetch("/api/phone/check", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, code: values.code }),
-      });
-      const data = await response.json();
-      return data.ok
-        ? { ok: true as const }
-        : { ok: false as const, error: String(data.error ?? "Verification failed.") };
-    }, { errorTitle: "Verification failed" });
+    const result = await run(
+      async () => {
+        const response = await fetch("/api/phone/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, code: values.code }),
+        });
+        const data = await response.json();
+        return data.ok
+          ? { ok: true as const }
+          : {
+              ok: false as const,
+              error: String(data.error ?? "Verification failed."),
+            };
+      },
+      { errorTitle: "Verification failed" },
+    );
     if (result?.ok) {
-      if (advanceStepTo) await run(() => advanceOnboardingStepAction(advanceStepTo));
-      toastSuccess("Phone verified", "You're all set to apply to opportunities.");
+      if (advanceStepTo)
+        await run(() => advanceOnboardingStepAction(advanceStepTo));
+      toastSuccess(
+        "Phone verified",
+        "You're all set to apply to opportunities.",
+      );
       router.push(nextPath);
       router.refresh();
     }
@@ -95,22 +116,34 @@ export function VerifyPhoneForm({
 
   const resend = async () => {
     if (cooldown > 0) return;
-    const result = await run(async () => {
-      const response = await fetch("/api/phone/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
-      });
-      const data = await response.json();
-      return data.ok
-        ? { ok: true as const, devCode: (data.devCode as string | undefined) ?? null }
-        : { ok: false as const, error: String(data.error ?? "Could not resend.") };
-    }, { errorTitle: "Could not resend" });
+    const result = await run(
+      async () => {
+        const response = await fetch("/api/phone/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone }),
+        });
+        const data = await response.json();
+        return data.ok
+          ? {
+              ok: true as const,
+              devCode: (data.devCode as string | undefined) ?? null,
+            }
+          : {
+              ok: false as const,
+              error: String(data.error ?? "Could not resend."),
+            };
+      },
+      { errorTitle: "Could not resend" },
+    );
     if (result?.ok) {
       setCooldown(60);
       setDevCode(result.devCode ?? null);
     } else {
-      toastError("Could not resend", "Please wait a minute before trying again.");
+      toastError(
+        "Could not resend",
+        "Please wait a minute before trying again.",
+      );
     }
   };
 
@@ -118,10 +151,12 @@ export function VerifyPhoneForm({
     <div className="flex flex-col gap-4">
       {step === "code" && devCode ? (
         <p className="rounded-control border border-warning/50 bg-warning/5 px-3.5 py-2.5 text-[13px] text-muted-foreground">
-          <span className="font-medium text-foreground">Dev mode</span> — no Twilio configured, so
-          your code is{" "}
-          <span className="font-mono text-base tracking-[0.3em] text-foreground">{devCode}</span>
-          {" "}(
+          <span className="font-medium text-foreground">Dev mode</span> — no
+          Twilio configured, so your code is{" "}
+          <span className="font-mono text-base tracking-[0.3em] text-foreground">
+            {devCode}
+          </span>{" "}
+          (
           <button
             type="button"
             onClick={() => {
@@ -145,19 +180,21 @@ export function VerifyPhoneForm({
             error={phoneForm.formState.errors.phone?.message}
             htmlFor="phone"
           >
-          <Controller
-            control={phoneForm.control}
-            name="phone"
-            render={({ field }) => (
-              <PhoneInput
-                id="phone"
-                value={field.value ?? ""}
-                onBlur={field.onBlur}
-                onValueChange={field.onChange}
-                invalid={Boolean(phoneForm.formState.errors.phone)}
-              />
-            )}
-          />
+            <Controller
+              control={phoneForm.control}
+              name="phone"
+              render={({ field }) => (
+                <PhoneInput
+                  id="phone"
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value ?? ""}
+                  onBlur={field.onBlur}
+                  onValueChange={field.onChange}
+                  invalid={Boolean(phoneForm.formState.errors.phone)}
+                />
+              )}
+            />
           </Field>
           <Button type="submit" size="lg" disabled={pending}>
             {pending ? "Sending…" : "Send code"}
@@ -176,7 +213,12 @@ export function VerifyPhoneForm({
               change
             </button>
           </p>
-          <Field label="Verification code" required error={codeForm.formState.errors.code?.message} htmlFor="code">
+          <Field
+            label="Verification code"
+            required
+            error={codeForm.formState.errors.code?.message}
+            htmlFor="code"
+          >
             <Input
               id="code"
               inputMode="numeric"
@@ -189,7 +231,12 @@ export function VerifyPhoneForm({
           <Button type="submit" size="lg" disabled={pending}>
             {pending ? "Verifying…" : "Verify phone"}
           </Button>
-          <Button variant="ghost" size="sm" onClick={resend} disabled={cooldown > 0 || pending}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={resend}
+            disabled={cooldown > 0 || pending}
+          >
             {cooldown > 0 ? `Resend available in ${cooldown}s` : "Resend code"}
           </Button>
         </form>

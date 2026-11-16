@@ -60,8 +60,7 @@ async function recordAndThrottle(
     .eq("action", action)
     .gte("created_at", since);
 
-  const limit =
-    action === "start" ? START_HOURLY_LIMIT : CHECK_HOURLY_LIMIT;
+  const limit = action === "start" ? START_HOURLY_LIMIT : CHECK_HOURLY_LIMIT;
   if (count != null && count >= limit) {
     logger.warn("OTP rate limit hit", { userId, action, limit });
     return { blocked: true, retryAfterSeconds: 3600 };
@@ -90,7 +89,10 @@ async function recordAndThrottle(
 /** Send a Twilio Verify code to the signed-in user's phone. */
 export async function startVerification(phone: string): Promise<PhoneResult> {
   if (!isAllowedCountry(phone)) {
-    return { ok: false, error: "SMS verification is currently available for +91 numbers only." };
+    return {
+      ok: false,
+      error: "SMS verification is currently available for +91 numbers only.",
+    };
   }
 
   const supabase = await createClient();
@@ -110,10 +112,19 @@ export async function startVerification(phone: string): Promise<PhoneResult> {
 
   // Persist the pending number so returning users land prefilled; it stays
   // editable until a verification actually succeeds (Q7).
-  try {
-    await supabase.from("profiles").update({ phone }).eq("id", user.id);
-  } catch (error) {
-    logger.warn("Could not persist pending phone number", { userId: user.id, error });
+  const admin = createAdminClient();
+  if (!admin)
+    return { ok: false, error: "SMS verification is not configured yet." };
+  const { error: persistError } = await admin
+    .from("profiles")
+    .update({ phone, phone_verified_at: null })
+    .eq("id", user.id);
+  if (persistError) {
+    logger.warn("Could not persist pending phone number", {
+      userId: user.id,
+      error: persistError,
+    });
+    return { ok: false, error: "Could not save this phone number." };
   }
 
   const client = twilioClient();
@@ -133,16 +144,27 @@ export async function startVerification(phone: string): Promise<PhoneResult> {
       .services(env!.verifyServiceSid)
       .verifications.create({ to: phone, channel: "sms" });
 
-    if (verification.status !== "pending" && verification.status !== "approved") {
-      logger.warn("Twilio verification not pending", { phone, status: verification.status });
-      return { ok: false, error: "Could not send the code. Check the number and retry." };
+    if (
+      verification.status !== "pending" &&
+      verification.status !== "approved"
+    ) {
+      logger.warn("Twilio verification not pending", {
+        phone,
+        status: verification.status,
+      });
+      return {
+        ok: false,
+        error: "Could not send the code. Check the number and retry.",
+      };
     }
     logger.info("Verification code sent", { phone });
     return { ok: true };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "SMS delivery failed.";
     logger.error("Twilio verification start failed", { phone, error });
-    return { ok: false, error: message };
+    return {
+      ok: false,
+      error: "Could not send the code. Check the number and retry.",
+    };
   }
 }
 
@@ -171,15 +193,22 @@ export async function checkVerification(
         return { ok: false, error: "That code has expired. Send a new one." };
       }
       if (entry.code !== code) {
-        return { ok: false, error: "That code is not correct. Please try again." };
+        return {
+          ok: false,
+          error: "That code is not correct. Please try again.",
+        };
       }
       devCodes.delete(phone);
 
-      const { error } = await supabase
+      const admin = createAdminClient();
+      if (!admin)
+        return { ok: false, error: "Could not save the verification." };
+      const { error } = await admin
         .from("profiles")
         .update({ phone, phone_verified_at: new Date().toISOString() })
         .eq("id", user.id);
-      if (error) return { ok: false, error: "Could not save the verification." };
+      if (error)
+        return { ok: false, error: "Could not save the verification." };
       return { ok: true };
     }
     return { ok: false, error: "SMS verification is not configured yet." };
@@ -192,23 +221,33 @@ export async function checkVerification(
       .verificationChecks.create({ to: phone, code });
 
     if (check.status !== "approved") {
-      return { ok: false, error: "That code is not correct. Please try again." };
+      return {
+        ok: false,
+        error: "That code is not correct. Please try again.",
+      };
     }
 
-    const { error } = await supabase
+    const admin = createAdminClient();
+    if (!admin) return { ok: false, error: "Could not save the verification." };
+    const { error } = await admin
       .from("profiles")
       .update({ phone, phone_verified_at: new Date().toISOString() })
       .eq("id", user.id);
 
     if (error) {
-      logger.error("Twilio check approved but profile update failed", { phone, error });
+      logger.error("Twilio check approved but profile update failed", {
+        phone,
+        error,
+      });
       return { ok: false, error: "Could not save the verification." };
     }
     logger.info("Phone verified", { phone, userId: user.id });
     return { ok: true };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Verification failed.";
     logger.error("Twilio verification check failed", { phone, error });
-    return { ok: false, error: message };
+    return {
+      ok: false,
+      error: "Verification failed. Check the code and try again.",
+    };
   }
 }

@@ -3,10 +3,16 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAdminAllowlist } from "@/lib/supabase/env";
+import { createLogger } from "@/lib/logger";
+import { cache } from "react";
 
-export type AdminAuthResult =
-  | { ok: true }
-  | { ok: false; error: string };
+const logger = createLogger("admin-auth");
+
+function isNetworkAuthError(error: Error & { status?: number }): boolean {
+  return error.name === "AuthRetryableFetchError" || error.status === 0;
+}
+
+export type AdminAuthResult = { ok: true } | { ok: false; error: string };
 
 export async function signIn(input: {
   email: string;
@@ -15,17 +21,34 @@ export async function signIn(input: {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Console is not configured yet." };
 
-  const { data, error } = await supabase.auth.signInWithPassword({
+  let result = await supabase.auth.signInWithPassword({
     email: input.email,
     password: input.password,
   });
+  if (result.error && isNetworkAuthError(result.error)) {
+    logger.warn("Admin sign-in hit a network error — retrying", {
+      error: result.error,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    result = await supabase.auth.signInWithPassword({
+      email: input.email,
+      password: input.password,
+    });
+  }
 
-  if (error) {
-    const message = error.message.includes("Invalid login credentials")
-      ? "Incorrect email or password."
-      : error.message;
+  if (result.error) {
+    logger.warn("Admin sign-in failed", {
+      email: input.email,
+      error: result.error,
+    });
+    const message = isNetworkAuthError(result.error)
+      ? "Can't reach the sign-in service right now. Check your connection and try again."
+      : result.error.message.includes("Invalid login credentials")
+        ? "Incorrect email or password."
+        : "Could not sign in. Please try again.";
     return { ok: false, error: message };
   }
+  const { data } = result;
 
   await maybePromoteAdmin(data.user.id, input.email);
 
@@ -79,7 +102,7 @@ async function maybePromoteAdmin(userId: string, email: string): Promise<void> {
   });
 }
 
-export async function getAdminProfile() {
+export const getAdminProfile = cache(async function getAdminProfile() {
   const supabase = await createClient();
   if (!supabase) return null;
   const {
@@ -95,4 +118,10 @@ export async function getAdminProfile() {
 
   if (!profile) return null;
   return { ...profile, email: user.email ?? "" };
+});
+
+/** Data-access-layer guard for service-role reads. */
+export async function hasActiveAdminSession(): Promise<boolean> {
+  const profile = await getAdminProfile();
+  return profile?.role === "admin" && profile.status === "active";
 }

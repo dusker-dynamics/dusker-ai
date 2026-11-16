@@ -60,12 +60,18 @@ const ENTITY_SCHEMAS = {
 
 type EntityTable = keyof typeof ENTITY_SCHEMAS;
 
-export async function addProfileEntityAction(table: string, input: unknown): Promise<ActionResult> {
+export async function addProfileEntityAction(
+  table: string,
+  input: unknown,
+): Promise<ActionResult> {
   const schema = ENTITY_SCHEMAS[table as EntityTable];
   if (!schema) return { ok: false, error: "Unknown section." };
   const parsed = schema.safeParse(input ?? {});
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Check the form",
+    };
   }
   try {
     await insertRows(table as EntityTable, [parsed.data]);
@@ -86,7 +92,10 @@ export async function updateProfileEntityAction(
   if (!schema) return { ok: false, error: "Unknown section." };
   const parsed = schema.safeParse(input ?? {});
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Check the form",
+    };
   }
   try {
     await updateRow(table as EntityTable, id, parsed.data);
@@ -97,8 +106,12 @@ export async function updateProfileEntityAction(
   }
 }
 
-export async function deleteProfileEntityAction(table: string, id: string): Promise<ActionResult> {
-  if (!(table in ENTITY_SCHEMAS)) return { ok: false, error: "Unknown section." };
+export async function deleteProfileEntityAction(
+  table: string,
+  id: string,
+): Promise<ActionResult> {
+  if (!(table in ENTITY_SCHEMAS))
+    return { ok: false, error: "Unknown section." };
   try {
     await deleteRow(table as EntityTable, id);
     revalidatePath("/profile");
@@ -108,16 +121,28 @@ export async function deleteProfileEntityAction(table: string, id: string): Prom
   }
 }
 
-export async function savePersonalInfoAction(input: unknown): Promise<ActionResult> {
+export async function savePersonalInfoAction(
+  input: unknown,
+): Promise<ActionResult> {
   const parsed = personalInfoSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Check the form",
+    };
   }
   try {
+    const { getCurrentProfile } = await import("@/services/auth.service");
+    const current = await getCurrentProfile();
     await updateProfileFields({
       full_name: parsed.data.fullName,
       phone: parsed.data.phone,
-      linkedin_url: parsed.data.linkedinNoAccount ? null : parsed.data.linkedinUrl,
+      ...(current?.phone_verified_at && current.phone !== parsed.data.phone
+        ? { phone_verified_at: null }
+        : {}),
+      linkedin_url: parsed.data.linkedinNoAccount
+        ? null
+        : parsed.data.linkedinUrl,
       linkedin_no_account: parsed.data.linkedinNoAccount,
     });
     revalidatePath("/profile");
@@ -142,7 +167,9 @@ export async function saveSummaryAction(input: unknown): Promise<ActionResult> {
   }
 }
 
-export async function saveCodingProfilesAction(input: unknown): Promise<ActionResult> {
+export async function saveCodingProfilesAction(
+  input: unknown,
+): Promise<ActionResult> {
   const parsed = codingProfilesSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Check the usernames" };
   try {
@@ -154,10 +181,15 @@ export async function saveCodingProfilesAction(input: unknown): Promise<ActionRe
   }
 }
 
-export async function saveLocationDetailsAction(input: unknown): Promise<ActionResult> {
+export async function saveLocationDetailsAction(
+  input: unknown,
+): Promise<ActionResult> {
   const parsed = locationDetailsSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Check the form",
+    };
   }
   try {
     const data = parsed.data as Record<string, unknown>;
@@ -170,7 +202,9 @@ export async function saveLocationDetailsAction(input: unknown): Promise<ActionR
       physical_country: data.physicalSame ? "" : (data.physicalCountry ?? ""),
       physical_state: data.physicalSame ? "" : (data.physicalState ?? ""),
       physical_city: data.physicalSame ? "" : (data.physicalCity ?? ""),
-      physical_postal_code: data.physicalSame ? "" : (data.physicalPostalCode ?? ""),
+      physical_postal_code: data.physicalSame
+        ? ""
+        : (data.physicalPostalCode ?? ""),
       date_of_birth: data.dateOfBirth,
       attested_authorized: true,
       attested_location: true,
@@ -186,10 +220,15 @@ export async function saveLocationDetailsAction(input: unknown): Promise<ActionR
   }
 }
 
-export async function saveAvailabilityAction(input: unknown): Promise<ActionResult> {
+export async function saveAvailabilityAction(
+  input: unknown,
+): Promise<ActionResult> {
   const parsed = availabilitySchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Check the form",
+    };
   }
   try {
     const data = parsed.data;
@@ -199,7 +238,8 @@ export async function saveAvailabilityAction(input: unknown): Promise<ActionResu
       timezone: data.timezone,
       updated_at: new Date().toISOString(),
     });
-    const { replaceAvailabilityHours } = await import("@/services/profile.service");
+    const { replaceAvailabilityHours } =
+      await import("@/services/profile.service");
     await replaceAvailabilityHours(
       data.weeklyHours.map((row) => ({
         day: row.day,
@@ -214,11 +254,17 @@ export async function saveAvailabilityAction(input: unknown): Promise<ActionResu
   }
 }
 
-export async function addAvailabilityExceptionAction(input: unknown): Promise<ActionResult> {
-  const { availabilityExceptionSchema } = await import("@repo/experts-shared/schemas");
+export async function addAvailabilityExceptionAction(
+  input: unknown,
+): Promise<ActionResult> {
+  const { availabilityExceptionSchema } =
+    await import("@repo/experts-shared/schemas");
   const parsed = availabilityExceptionSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the exception details" };
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Check the exception details",
+    };
   }
   try {
     const { upsertSingle } = await import("@/services/profile.service");
@@ -235,7 +281,9 @@ export async function addAvailabilityExceptionAction(input: unknown): Promise<Ac
   }
 }
 
-export async function removeAvailabilityExceptionAction(id: string): Promise<ActionResult> {
+export async function removeAvailabilityExceptionAction(
+  id: string,
+): Promise<ActionResult> {
   try {
     const { deleteRow } = await import("@/services/profile.service");
     await deleteRow("availability_exceptions", id);
@@ -246,10 +294,15 @@ export async function removeAvailabilityExceptionAction(id: string): Promise<Act
   }
 }
 
-export async function saveWorkPreferencesAction(input: unknown): Promise<ActionResult> {
+export async function saveWorkPreferencesAction(
+  input: unknown,
+): Promise<ActionResult> {
   const parsed = workPreferencesSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Check the form",
+    };
   }
   try {
     await upsertSingle("work_preferences", {
@@ -265,9 +318,12 @@ export async function saveWorkPreferencesAction(input: unknown): Promise<ActionR
   }
 }
 
-export async function saveCommunicationsAction(input: unknown): Promise<ActionResult> {
+export async function saveCommunicationsAction(
+  input: unknown,
+): Promise<ActionResult> {
   const parsed = communicationsSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Check your notification settings" };
+  if (!parsed.success)
+    return { ok: false, error: "Check your notification settings" };
   try {
     await upsertSingle("communication_prefs", parsed.data);
     revalidatePath("/profile");
@@ -299,11 +355,16 @@ export async function removeSkillAction(id: string): Promise<ActionResult> {
   }
 }
 
-export async function addLanguageAction(name: string, proficiency: string): Promise<ActionResult> {
+export async function addLanguageAction(
+  name: string,
+  proficiency: string,
+): Promise<ActionResult> {
   const parsed = languageSchema.safeParse({ name, proficiency });
   if (!parsed.success) return { ok: false, error: "Enter a language" };
   try {
-    await addNamed("languages", parsed.data.name, { proficiency: parsed.data.proficiency });
+    await addNamed("languages", parsed.data.name, {
+      proficiency: parsed.data.proficiency,
+    });
     revalidatePath("/profile");
     return { ok: true };
   } catch (error) {
@@ -344,15 +405,22 @@ export async function removeHobbyAction(id: string): Promise<ActionResult> {
 }
 
 /** Resume upload: accepts FormData with a single "file" field (PDF ≤5MB). */
-export async function uploadResumeAction(formData: FormData): Promise<ActionResult> {
+export async function uploadResumeAction(
+  formData: FormData,
+): Promise<ActionResult> {
   const file = formData.get("file");
-  if (!(file instanceof File)) return { ok: false, error: "Choose a PDF file." };
-  if (file.type !== "application/pdf") return { ok: false, error: "Only PDF resumes are supported." };
-  if (file.size > 5 * 1024 * 1024) return { ok: false, error: "Resume must be 5MB or smaller." };
+  if (!(file instanceof File))
+    return { ok: false, error: "Choose a PDF file." };
+  if (file.type !== "application/pdf")
+    return { ok: false, error: "Only PDF resumes are supported." };
+  if (file.size > 5 * 1024 * 1024)
+    return { ok: false, error: "Resume must be 5MB or smaller." };
 
+  let uploadedPath: string | null = null;
   try {
     const { uploadUserFile } = await import("@/services/storage.service");
     const path = await uploadUserFile("resumes", file);
+    uploadedPath = path;
     await addResume({
       path,
       original_name: file.name,
@@ -362,11 +430,17 @@ export async function uploadResumeAction(formData: FormData): Promise<ActionResu
     revalidatePath("/home");
     return { ok: true };
   } catch (error) {
+    if (uploadedPath) {
+      const { removeUserFile } = await import("@/services/storage.service");
+      await removeUserFile("resumes", uploadedPath);
+    }
     return failure(error);
   }
 }
 
-export async function removeResumeAction(resumeId: string): Promise<ActionResult> {
+export async function removeResumeAction(
+  resumeId: string,
+): Promise<ActionResult> {
   try {
     await removeResume(resumeId);
     revalidatePath("/profile");
@@ -377,20 +451,31 @@ export async function removeResumeAction(resumeId: string): Promise<ActionResult
   }
 }
 
-export async function uploadAvatarAction(formData: FormData): Promise<ActionResult> {
+export async function uploadAvatarAction(
+  formData: FormData,
+): Promise<ActionResult> {
   const file = formData.get("file");
   if (!(file instanceof File)) return { ok: false, error: "Choose an image." };
   const allowed = ["image/jpeg", "image/png", "image/gif"];
-  if (!allowed.includes(file.type)) return { ok: false, error: "JPG, PNG or GIF only." };
-  if (file.size > 2 * 1024 * 1024) return { ok: false, error: "Avatar must be 2MB or smaller." };
+  if (!allowed.includes(file.type))
+    return { ok: false, error: "JPG, PNG or GIF only." };
+  if (file.size > 2 * 1024 * 1024)
+    return { ok: false, error: "Avatar must be 2MB or smaller." };
 
   try {
-    const { uploadUserFile, getPublicUrl, removeUserFile } = await import("@/services/storage.service");
+    const { uploadUserFile, getPublicUrl, removeUserFile } =
+      await import("@/services/storage.service");
     const { getCurrentProfile } = await import("@/services/auth.service");
     const profile = await getCurrentProfile();
-    if (profile?.avatar_path) await removeUserFile("avatars", profile.avatar_path);
     const path = await uploadUserFile("avatars", file);
-    await updateProfileFields({ avatar_path: path });
+    try {
+      await updateProfileFields({ avatar_path: path });
+    } catch (error) {
+      await removeUserFile("avatars", path);
+      throw error;
+    }
+    if (profile?.avatar_path)
+      await removeUserFile("avatars", profile.avatar_path);
     void getPublicUrl;
     revalidatePath("/", "layout");
     return { ok: true };
@@ -399,15 +484,21 @@ export async function uploadAvatarAction(formData: FormData): Promise<ActionResu
   }
 }
 
-export async function changeEmailAction(newEmail: string): Promise<ActionResult> {
+export async function changeEmailAction(
+  newEmail: string,
+): Promise<ActionResult> {
   const { emailSchema } = await import("@repo/experts-shared/schemas");
   const parsed = emailSchema.safeParse(newEmail);
-  if (!parsed.success) return { ok: false, error: "Enter a valid email address." };
+  if (!parsed.success)
+    return { ok: false, error: "Enter a valid email address." };
   try {
     const { createClient } = await import("@/lib/supabase/server");
     const supabase = await createClient();
-    if (!supabase) return { ok: false, error: "Platform is not configured yet." };
-    const { data, error } = await supabase.auth.updateUser({ email: parsed.data });
+    if (!supabase)
+      return { ok: false, error: "Platform is not configured yet." };
+    const { data, error } = await supabase.auth.updateUser({
+      email: parsed.data,
+    });
     if (error) return { ok: false, error: error.message };
 
     // The new address is unverified until its link is clicked. Reset the
@@ -422,7 +513,8 @@ export async function changeEmailAction(newEmail: string): Promise<ActionResult>
           .update({ email_verified_at: null })
           .eq("id", data.user.id);
       }
-      const { sendEmailVerification } = await import("@/services/email-verification.service");
+      const { sendEmailVerification } =
+        await import("@/services/email-verification.service");
       await sendEmailVerification(data.user.id, parsed.data);
     }
     return { ok: true };
@@ -431,10 +523,16 @@ export async function changeEmailAction(newEmail: string): Promise<ActionResult>
   }
 }
 
-export async function requestDeletionAction(reason: string): Promise<ActionResult> {
+export async function requestDeletionAction(
+  reason: string,
+): Promise<ActionResult> {
   try {
     const existing = await getPendingDeletionRequest();
-    if (existing) return { ok: false, error: "You already have a pending deletion request." };
+    if (existing)
+      return {
+        ok: false,
+        error: "You already have a pending deletion request.",
+      };
     await requestAccountDeletion(reason);
     revalidatePath("/profile");
     return { ok: true };

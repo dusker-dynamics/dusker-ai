@@ -3,6 +3,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PAGE_SIZE } from "@repo/experts-shared/constants";
 import { recordAdminAction } from "./audit.service";
+import { hasActiveAdminSession } from "./auth.service";
 
 export type EarningsRow = {
   id: string;
@@ -23,6 +24,7 @@ export async function listEarnings(options: {
   userId?: string;
   page?: number;
 }): Promise<{ items: EarningsRow[]; total: number }> {
+  if (!(await hasActiveAdminSession())) return { items: [], total: 0 };
   const admin = createAdminClient();
   if (!admin) return { items: [], total: 0 };
 
@@ -37,7 +39,8 @@ export async function listEarnings(options: {
     .order("effective_date", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
-  if (options.status && options.status !== "all") query = query.eq("status", options.status);
+  if (options.status && options.status !== "all")
+    query = query.eq("status", options.status);
   if (options.userId) query = query.eq("user_id", options.userId);
 
   const { data, count } = await query;
@@ -61,7 +64,8 @@ export async function listEarnings(options: {
 }
 
 function singleName(user: unknown): string | null {
-  if (Array.isArray(user)) return (user[0] as { full_name?: string } | undefined)?.full_name ?? null;
+  if (Array.isArray(user))
+    return (user[0] as { full_name?: string } | undefined)?.full_name ?? null;
   return (user as { full_name?: string } | null)?.full_name ?? null;
 }
 
@@ -90,7 +94,11 @@ export async function addEarningsRecord(
     action: "earnings_record_added",
     targetType: "earnings_record",
     targetId: null,
-    details: { userId: input.userId, amount: input.amount, currency: input.currency },
+    details: {
+      userId: input.userId,
+      amount: input.amount,
+      currency: input.currency,
+    },
   });
 
   return { ok: true };
@@ -127,6 +135,9 @@ export async function earningsTotals(): Promise<{
   recordedInr: number;
   paidInr: number;
 }> {
+  if (!(await hasActiveAdminSession())) {
+    return { recordedUsd: 0, paidUsd: 0, recordedInr: 0, paidInr: 0 };
+  }
   const admin = createAdminClient();
   if (!admin) {
     return { recordedUsd: 0, paidUsd: 0, recordedInr: 0, paidInr: 0 };

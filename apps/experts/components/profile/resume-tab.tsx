@@ -91,8 +91,18 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
           fields={[
             { name: "school", label: "School", type: "text", required: true },
             { name: "degree", label: "Degree", type: "text", required: true },
-            { name: "startYear", label: "Start year", type: "year", required: true },
-            { name: "endYear", label: "End year", type: "year", required: true },
+            {
+              name: "startYear",
+              label: "Start year",
+              type: "year",
+              required: true,
+            },
+            {
+              name: "endYear",
+              label: "End year",
+              type: "year",
+              required: true,
+            },
             { name: "major", label: "Major", type: "text" },
             { name: "gpa", label: "GPA", type: "number" },
           ]}
@@ -104,18 +114,30 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
           table="work_experience"
           schema={workExperienceSchema}
           items={bundle.work_experience}
-          titleOf={(item) => `${String(item.role ?? "")} at ${String(item.company ?? "")}`}
+          titleOf={(item) =>
+            `${String(item.role ?? "")} at ${String(item.company ?? "")}`
+          }
           subtitleOf={(item) =>
             `${String(item.start_year ?? "")}–${item.end_year ? String(item.end_year) : "Present"}${item.city ? ` · ${String(item.city)}` : ""}`
           }
           fields={[
             { name: "company", label: "Company", type: "text", required: true },
             { name: "role", label: "Role", type: "text", required: true },
-            { name: "startYear", label: "Start year", type: "year", required: true },
+            {
+              name: "startYear",
+              label: "Start year",
+              type: "year",
+              required: true,
+            },
             { name: "endYear", label: "End year", type: "endYear" },
             { name: "city", label: "City", type: "text" },
             { name: "country", label: "Country", type: "text" },
-            { name: "description", label: "Description", type: "textarea", wide: true },
+            {
+              name: "description",
+              label: "Description",
+              type: "textarea",
+              wide: true,
+            },
           ]}
         />
 
@@ -130,10 +152,25 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
             `${String(item.start_year ?? "")}–${item.end_year ? String(item.end_year) : "Present"}`
           }
           fields={[
-            { name: "name", label: "Project name", type: "text", required: true },
-            { name: "startYear", label: "Start year", type: "year", required: true },
+            {
+              name: "name",
+              label: "Project name",
+              type: "text",
+              required: true,
+            },
+            {
+              name: "startYear",
+              label: "Start year",
+              type: "year",
+              required: true,
+            },
             { name: "endYear", label: "End year", type: "endYear" },
-            { name: "description", label: "Description", type: "textarea", wide: true },
+            {
+              name: "description",
+              label: "Description",
+              type: "textarea",
+              wide: true,
+            },
           ]}
         />
 
@@ -145,14 +182,26 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
           items={bundle.publications}
           titleOf={(item) => String(item.title ?? "")}
           subtitleOf={(item) =>
-            [item.venue ? String(item.venue) : "", String(item.year ?? "")].filter(Boolean).join(" · ")
+            [item.venue ? String(item.venue) : "", String(item.year ?? "")]
+              .filter(Boolean)
+              .join(" · ")
           }
           fields={[
             { name: "title", label: "Title", type: "text", required: true },
             { name: "venue", label: "Venue / publisher", type: "text" },
             { name: "year", label: "Year", type: "year", required: true },
-            { name: "link", label: "Link", type: "url", placeholder: "https://" },
-            { name: "description", label: "Description", type: "textarea", wide: true },
+            {
+              name: "link",
+              label: "Link",
+              type: "url",
+              placeholder: "https://",
+            },
+            {
+              name: "description",
+              label: "Description",
+              type: "textarea",
+              wide: true,
+            },
           ]}
         />
 
@@ -164,13 +213,20 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
           items={bundle.certifications}
           titleOf={(item) => String(item.name ?? "")}
           subtitleOf={(item) =>
-            [item.issuer ? String(item.issuer) : "", String(item.year ?? "")].filter(Boolean).join(" · ")
+            [item.issuer ? String(item.issuer) : "", String(item.year ?? "")]
+              .filter(Boolean)
+              .join(" · ")
           }
           fields={[
             { name: "name", label: "Name", type: "text", required: true },
             { name: "issuer", label: "Issuer", type: "text" },
             { name: "year", label: "Year", type: "year", required: true },
-            { name: "link", label: "Link", type: "url", placeholder: "https://" },
+            {
+              name: "link",
+              label: "Link",
+              type: "url",
+              placeholder: "https://",
+            },
           ]}
         />
 
@@ -182,13 +238,20 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
           items={bundle.awards}
           titleOf={(item) => String(item.title ?? "")}
           subtitleOf={(item) =>
-            [item.issuer ? String(item.issuer) : "", String(item.year ?? "")].filter(Boolean).join(" · ")
+            [item.issuer ? String(item.issuer) : "", String(item.year ?? "")]
+              .filter(Boolean)
+              .join(" · ")
           }
           fields={[
             { name: "title", label: "Title", type: "text", required: true },
             { name: "issuer", label: "Issuer", type: "text" },
             { name: "year", label: "Year", type: "year", required: true },
-            { name: "description", label: "Description", type: "textarea", wide: true },
+            {
+              name: "description",
+              label: "Description",
+              type: "textarea",
+              wide: true,
+            },
           ]}
         />
 
@@ -201,7 +264,11 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
           schema={profileLinkSchema}
           items={bundle.profile_links}
           titleOf={(item) =>
-            item.label ? String(item.label) : item.kind === "portfolio" ? "Portfolio" : "Other link"
+            item.label
+              ? String(item.label)
+              : item.kind === "portfolio"
+                ? "Portfolio"
+                : "Other link"
           }
           subtitleOf={(item) => String(item.url ?? "")}
           fields={[
@@ -216,14 +283,23 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
               ],
             },
             { name: "label", label: "Label (optional)", type: "text" },
-            { name: "url", label: "URL", type: "url", required: true, placeholder: "https://" },
+            {
+              name: "url",
+              label: "URL",
+              type: "url",
+              required: true,
+              placeholder: "https://",
+            },
           ]}
         />
 
         <NamedChipsSection
           title="Skills"
           hint="Type a skill and press Enter."
-          items={bundle.skills.map((row) => ({ id: String(row.id), name: String(row.name) }))}
+          items={bundle.skills.map((row) => ({
+            id: String(row.id),
+            name: String(row.name),
+          }))}
           onAdd={addSkillAction}
           onRemove={removeSkillAction}
         />
@@ -234,7 +310,10 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
           title="Hobbies"
           hint="What do you enjoy outside of work?"
           suggestions={HOBBY_PRESETS}
-          items={bundle.hobbies.map((row) => ({ id: String(row.id), name: String(row.name) }))}
+          items={bundle.hobbies.map((row) => ({
+            id: String(row.id),
+            name: String(row.name),
+          }))}
           onAdd={addHobbyAction}
           onRemove={removeHobbyAction}
         />
@@ -261,7 +340,11 @@ export type ProfileBundleInput = {
 
 /* ------------------------------------------------------------------ */
 
-function ScrollSpy({ items }: { items: ReadonlyArray<{ id: string; label: string }> }) {
+function ScrollSpy({
+  items,
+}: {
+  items: ReadonlyArray<{ id: string; label: string }>;
+}) {
   const [active, setActive] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
@@ -319,7 +402,9 @@ function PersonalInfoForm({ profile }: { profile: ProfileRow }) {
   const noLinkedin = form.watch("linkedinNoAccount");
 
   const onSubmit = form.handleSubmit(async (values) => {
-    const result = await run(() => savePersonalInfoAction(values), { errorTitle: "Save failed" });
+    const result = await run(() => savePersonalInfoAction(values), {
+      errorTitle: "Save failed",
+    });
     if (result?.ok) toastSuccess("Personal info saved");
   });
 
@@ -328,17 +413,39 @@ function PersonalInfoForm({ profile }: { profile: ProfileRow }) {
       title="Personal info"
       description="This is how you appear to Dusker's recruiting team."
     >
-      <form id="section-personal" onSubmit={onSubmit} noValidate className="flex scroll-mt-20 flex-col gap-4">
-        <Field label="Full legal name" required error={form.formState.errors.fullName?.message} htmlFor="fullName">
-          <Input id="fullName" autoComplete="name" {...form.register("fullName")} />
+      <form
+        id="section-personal"
+        onSubmit={onSubmit}
+        noValidate
+        className="flex scroll-mt-20 flex-col gap-4"
+      >
+        <Field
+          label="Full legal name"
+          required
+          error={form.formState.errors.fullName?.message}
+          htmlFor="fullName"
+        >
+          <Input
+            id="fullName"
+            autoComplete="name"
+            {...form.register("fullName")}
+          />
         </Field>
-        <Field label="Email" hint="Contact support to change your email." htmlFor="email">
+        <Field
+          label="Email"
+          hint="Contact support to change your email."
+          htmlFor="email"
+        >
           <Input id="email" value={profile.email} disabled />
         </Field>
         <Field
           label="Phone number"
           required
-          hint={profile.phone_verified_at ? `Verified ${formatShortDate(profile.phone_verified_at)}` : "Verify it from the Home tasks to start applying."}
+          hint={
+            profile.phone_verified_at
+              ? `Verified ${formatShortDate(profile.phone_verified_at)}`
+              : "Verify it from the Home tasks to start applying."
+          }
           error={form.formState.errors.phone?.message}
           htmlFor="phone"
         >
@@ -348,6 +455,8 @@ function PersonalInfoForm({ profile }: { profile: ProfileRow }) {
             render={({ field }) => (
               <PhoneInput
                 id="phone"
+                name={field.name}
+                ref={field.ref}
                 value={field.value ?? ""}
                 onBlur={field.onBlur}
                 onValueChange={field.onChange}
@@ -357,8 +466,18 @@ function PersonalInfoForm({ profile }: { profile: ProfileRow }) {
           />
         </Field>
         {!noLinkedin ? (
-          <Field label="LinkedIn URL" required error={form.formState.errors.linkedinUrl?.message} htmlFor="linkedinUrl">
-            <Input id="linkedinUrl" type="url" placeholder="https://linkedin.com/in/you" {...form.register("linkedinUrl")} />
+          <Field
+            label="LinkedIn URL"
+            required
+            error={form.formState.errors.linkedinUrl?.message}
+            htmlFor="linkedinUrl"
+          >
+            <Input
+              id="linkedinUrl"
+              type="url"
+              placeholder="https://linkedin.com/in/you"
+              {...form.register("linkedinUrl")}
+            />
           </Field>
         ) : null}
         <Checkbox
@@ -385,7 +504,9 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
     if (!file) return;
     const formData = new FormData();
     formData.set("file", file);
-    const result = await run(() => uploadResumeAction(formData), { errorTitle: "Upload failed" });
+    const result = await run(() => uploadResumeAction(formData), {
+      errorTitle: "Upload failed",
+    });
     if (result?.ok) toastSuccess("Resume uploaded");
   };
 
@@ -417,7 +538,10 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
                 className="text-destructive"
                 disabled={pending}
                 onClick={async () => {
-                  const result = await run(() => removeResumeAction(active.id), { errorTitle: "Remove failed" });
+                  const result = await run(
+                    () => removeResumeAction(active.id),
+                    { errorTitle: "Remove failed" },
+                  );
                   if (result?.ok) toastSuccess("Resume removed");
                 }}
               >
@@ -458,15 +582,34 @@ function SummaryForm({ initial }: { initial: string }) {
   });
 
   const onSubmit = form.handleSubmit(async (values) => {
-    const result = await run(() => saveSummaryAction(values), { errorTitle: "Save failed" });
+    const result = await run(() => saveSummaryAction(values), {
+      errorTitle: "Save failed",
+    });
     if (result?.ok) toastSuccess("Summary saved");
   });
 
   return (
-    <FormSection title="Summary" description="A short professional summary recruiters will read first.">
-      <form id="section-summary" onSubmit={onSubmit} noValidate className="flex scroll-mt-20 flex-col gap-3">
-        <Field label="Profile summary" error={form.formState.errors.summary?.message} htmlFor="summary">
-          <Textarea id="summary" rows={5} maxLength={2000} {...form.register("summary")} />
+    <FormSection
+      title="Summary"
+      description="A short professional summary recruiters will read first."
+    >
+      <form
+        id="section-summary"
+        onSubmit={onSubmit}
+        noValidate
+        className="flex scroll-mt-20 flex-col gap-3"
+      >
+        <Field
+          label="Profile summary"
+          error={form.formState.errors.summary?.message}
+          htmlFor="summary"
+        >
+          <Textarea
+            id="summary"
+            rows={5}
+            maxLength={2000}
+            {...form.register("summary")}
+          />
         </Field>
         <div>
           <Button type="submit" size="sm" disabled={pending}>
@@ -493,18 +636,32 @@ function CodingProfilesForm({ initial }: { initial: EntityRow | null }) {
   });
 
   const onSubmit = form.handleSubmit(async (values) => {
-    const result = await run(() => saveCodingProfilesAction(values), { errorTitle: "Save failed" });
+    const result = await run(() => saveCodingProfilesAction(values), {
+      errorTitle: "Save failed",
+    });
     if (result?.ok) toastSuccess("Coding profiles saved");
   });
 
   return (
-    <FormSection title="Coding profiles" description="Usernames only — no URLs.">
-      <form id="section-coding_profiles" onSubmit={onSubmit} noValidate className="grid scroll-mt-20 grid-cols-1 gap-4 sm:grid-cols-2">
+    <FormSection
+      title="Coding profiles"
+      description="Usernames only — no URLs."
+    >
+      <form
+        id="section-coding_profiles"
+        onSubmit={onSubmit}
+        noValidate
+        className="grid scroll-mt-20 grid-cols-1 gap-4 sm:grid-cols-2"
+      >
         <Field label="HackerRank username" htmlFor="hackerrank">
           <Input id="hackerrank" {...form.register("hackerrank")} />
         </Field>
         <Field label="GitHub username" htmlFor="github">
-          <Input id="github" placeholder="username" {...form.register("github")} />
+          <Input
+            id="github"
+            placeholder="username"
+            {...form.register("github")}
+          />
         </Field>
         <Field label="CodeChef username" htmlFor="codechef">
           <Input id="codechef" {...form.register("codechef")} />
@@ -558,7 +715,11 @@ function NamedChipsSection({
   return (
     <FormSection title={title} description={hint}>
       <div id={sectionId} className="scroll-mt-20">
-        <ChipInput value={values} onChange={(next) => void syncValues(next)} suggestions={suggestions} />
+        <ChipInput
+          value={values}
+          onChange={(next) => void syncValues(next)}
+          suggestions={suggestions}
+        />
       </div>
     </FormSection>
   );
@@ -573,7 +734,11 @@ function NamedChipsSection({
 
 function LanguagesSection({ items }: { items: EntityRow[] }) {
   const [rows, setRows] = useState(
-    items.map((row) => ({ id: String(row.id), name: String(row.name), proficiency: String(row.proficiency ?? "fluent") })),
+    items.map((row) => ({
+      id: String(row.id),
+      name: String(row.name),
+      proficiency: String(row.proficiency ?? "fluent"),
+    })),
   );
   const [draft, setDraft] = useState("");
   const [proficiency, setProficiency] = useState("fluent");
@@ -582,20 +747,33 @@ function LanguagesSection({ items }: { items: EntityRow[] }) {
   const onAdd = async () => {
     const name = draft.trim();
     if (!name) return;
-    const result = await run(() => addLanguageAction(name, proficiency), { errorTitle: "Could not add" });
+    const result = await run(() => addLanguageAction(name, proficiency), {
+      errorTitle: "Could not add",
+    });
     if (result?.ok) {
-      setRows((prev) => [...prev, { id: `tmp-${Date.now()}`, name, proficiency }]);
+      setRows((prev) => [
+        ...prev,
+        { id: `tmp-${Date.now()}`, name, proficiency },
+      ]);
       setDraft("");
     }
   };
 
   const onRemove = async (id: string, name: string) => {
-    const result = await run(() => removeLanguageAction(id), { errorTitle: "Could not remove" });
-    if (result?.ok) setRows((prev) => prev.filter((row) => row.name !== name || row.id !== id));
+    const result = await run(() => removeLanguageAction(id), {
+      errorTitle: "Could not remove",
+    });
+    if (result?.ok)
+      setRows((prev) =>
+        prev.filter((row) => row.name !== name || row.id !== id),
+      );
   };
 
   return (
-    <FormSection title="Languages" description="What languages can you natively speak, read, and write?">
+    <FormSection
+      title="Languages"
+      description="What languages can you natively speak, read, and write?"
+    >
       <div id="section-languages" className="flex scroll-mt-20 flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Input
@@ -621,13 +799,20 @@ function LanguagesSection({ items }: { items: EntityRow[] }) {
             <option value="conversational">Conversational</option>
             <option value="basic">Basic</option>
           </Select>
-          <Button size="sm" variant="secondary" onClick={() => void onAdd()} disabled={pending}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => void onAdd()}
+            disabled={pending}
+          >
             Add
           </Button>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {rows.length === 0 ? (
-            <p className="text-[13px] text-subtle-foreground">No languages added yet.</p>
+            <p className="text-[13px] text-subtle-foreground">
+              No languages added yet.
+            </p>
           ) : null}
           {rows.map((row) => (
             <span
@@ -635,7 +820,9 @@ function LanguagesSection({ items }: { items: EntityRow[] }) {
               className="inline-flex items-center gap-1.5 rounded-[4px] bg-muted px-2 py-1 text-[13px]"
             >
               <span className="font-medium">{row.name}</span>
-              <span className="text-subtle-foreground">· {row.proficiency}</span>
+              <span className="text-subtle-foreground">
+                · {row.proficiency}
+              </span>
               <button
                 type="button"
                 aria-label={`Remove ${row.name}`}
