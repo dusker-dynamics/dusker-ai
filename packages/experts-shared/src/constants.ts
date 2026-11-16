@@ -214,8 +214,8 @@ export const COUNTRIES: ReadonlyArray<{
   { name: "Nepal", code: "NP", dial: "+977" },
 ];
 
-/** SMS OTP is enabled for these country codes only (Twilio Verify geo). */
-export const OTP_ALLOWED_COUNTRY_CODES = ["IN"] as const;
+/** SMS OTP is enabled for these dial prefixes only (Twilio Verify geo). */
+export const OTP_ALLOWED_COUNTRY_CODES = ["+91"] as const;
 
 export const DEFAULT_COUNTRY_CODE = "IN";
 
