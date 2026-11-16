@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { onboardingProfileSchema, locationDetailsSchema } from "@repo/experts-shared/schemas";
+import { createLogger } from "@/lib/logger";
 import {
   getActiveResume,
   updateProfileFields,
@@ -9,9 +10,12 @@ import {
 } from "@/services/profile.service";
 import { getCurrentProfile } from "@/services/auth.service";
 
+const logger = createLogger("onboarding");
+
 type ActionResult = { ok: boolean; error?: string };
 
 function failure(error: unknown): ActionResult {
+  logger.error("Onboarding action failed", { error });
   return {
     ok: false,
     error: error instanceof Error ? error.message : "Something went wrong.",

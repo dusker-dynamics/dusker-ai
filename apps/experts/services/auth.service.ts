@@ -1,7 +1,11 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { createLogger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAdminAllowlist } from "@/lib/supabase/env";
+
+const logger = createLogger("auth");
 
 export type AuthResult =
   | { ok: true; hasSession?: boolean; userId?: string }
@@ -58,7 +62,10 @@ export async function signIn(input: {
     password: input.password,
   });
 
-  if (error) return { ok: false, error: friendlyAuthError(error.message) };
+  if (error) {
+    logger.warn("Sign-in failed", { email: input.email, message: error.message });
+    return { ok: false, error: friendlyAuthError(error.message) };
+  }
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -67,11 +74,13 @@ export async function signIn(input: {
     .single();
 
   if (profile?.status === "banned") {
+    logger.warn("Banned user attempted sign-in", { userId: data.user.id });
     await supabase.auth.signOut();
     return { ok: false, error: "This account has been banned. Contact support." };
   }
 
   await maybePromoteAdmin(data.user.id, input.email);
+  logger.info("Signed in", { userId: data.user.id });
   return { ok: true };
 }
 
@@ -95,6 +104,7 @@ export async function startGoogleOAuth(next: string): Promise<
   });
 
   if (error || !data.url) {
+    logger.warn("Google OAuth start failed", { message: error?.message });
     return { ok: false, error: "Google sign-in is not available right now." };
   }
   return { ok: true, url: data.url };
@@ -109,7 +119,10 @@ export async function requestPasswordReset(email: string): Promise<AuthResult> {
     redirectTo: `${origin}/reset-password`,
   });
 
-  if (error) return { ok: false, error: friendlyAuthError(error.message) };
+  if (error) {
+    logger.warn("Password reset request failed", { email, message: error.message });
+    return { ok: false, error: friendlyAuthError(error.message) };
+  }
   return { ok: true };
 }
 
@@ -118,7 +131,10 @@ export async function updatePassword(password: string): Promise<AuthResult> {
   if (!supabase) return { ok: false, error: "Platform is not configured yet." };
 
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { ok: false, error: friendlyAuthError(error.message) };
+  if (error) {
+    logger.error("Password update failed", { message: error.message });
+    return { ok: false, error: friendlyAuthError(error.message) };
+  }
   return { ok: true };
 }
 
@@ -139,6 +155,7 @@ async function maybePromoteAdmin(userId: string, email: string): Promise<void> {
   if (profile?.role === "admin") return;
 
   await admin.from("profiles").update({ role: "admin" }).eq("id", userId);
+  logger.info("Admin bootstrap promotion", { userId, email });
   await admin.from("admin_actions").insert({
     admin_id: userId,
     action: "bootstrap_admin_promotion",
@@ -149,7 +166,10 @@ async function maybePromoteAdmin(userId: string, email: string): Promise<void> {
 }
 
 /** Current session's profile row + auth email (null when signed out). */
-export async function getCurrentProfile() {
+// cache(): layouts and pages both ask for the profile in one request — one
+// auth round-trip serves them all (the onboarding pages were paying for
+// several sequential Supabase calls before).
+export const getCurrentProfile = cache(async function getCurrentProfile() {
   const supabase = await createClient();
   if (!supabase) return null;
 
@@ -158,12 +178,15 @@ export async function getCurrentProfile() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
     .single();
 
-  if (!profile) return null;
+  if (error || !profile) {
+    logger.error("Profile fetch failed", { userId: user.id, error });
+    return null;
+  }
   return { ...profile, email: user.email ?? "" };
-}
+});

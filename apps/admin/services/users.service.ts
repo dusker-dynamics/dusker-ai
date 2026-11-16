@@ -1,9 +1,12 @@
 import "server-only";
 
+import { createLogger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { single } from "@/lib/supabase/embed";
 import { PAGE_SIZE } from "@repo/experts-shared/constants";
 import { recordAdminAction } from "./audit.service";
+
+const logger = createLogger("admin-users");
 
 export type AdminUserRow = {
   id: string;
@@ -193,8 +196,8 @@ export async function banUser(input: {
   // Kill active sessions immediately (instant block, decision #7).
   try {
     await admin.auth.admin.signOut(input.userId);
-  } catch {
-    // Non-fatal: middleware still blocks by profile status.
+  } catch (error) {
+    logger.warn("Could not force sign-out for banned user", { userId: input.userId, error });
   }
 
   await recordAdminAction({

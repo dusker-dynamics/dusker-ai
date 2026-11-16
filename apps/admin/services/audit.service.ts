@@ -1,7 +1,10 @@
 import "server-only";
 
+import { createLogger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PAGE_SIZE } from "@repo/experts-shared/constants";
+
+const logger = createLogger("admin-audit");
 
 export type AuditEntry = {
   id: string;
@@ -31,8 +34,10 @@ export async function recordAdminAction(input: {
       target_id: input.targetId ?? null,
       details: input.details ?? {},
     });
-  } catch {
-    // Swallow: audit write failures must not break the operation itself.
+  } catch (error) {
+    // Audit write failures must not break the operation itself — but they
+    // must be visible.
+    logger.error("Audit trail write failed", { action: input.action, error });
   }
 }
 

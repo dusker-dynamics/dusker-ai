@@ -33,10 +33,14 @@ import {
   updateRow,
   upsertSingle,
 } from "@/services/profile.service";
+import { createLogger } from "@/lib/logger";
+
+const logger = createLogger("profile-actions");
 
 type ActionResult = { ok: boolean; error?: string };
 
 function failure(error: unknown): ActionResult {
+  logger.error("Profile action failed", { error });
   return {
     ok: false,
     error: error instanceof Error ? error.message : "Something went wrong.",

@@ -5,7 +5,7 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
 /** Only the login page and the OAuth callback are open in the console. */
 const OPEN_PATHS = ["/login", "/api/auth/callback"];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const env = getSupabaseEnv();
 

@@ -18,6 +18,9 @@ import {
   updatePassword,
 } from "@/services/auth.service";
 import { sendEmailVerification } from "@/services/email-verification.service";
+import { createLogger } from "@/lib/logger";
+
+const logger = createLogger("auth-actions");
 
 function safeNext(next: string | undefined): string {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/home";
@@ -36,10 +39,12 @@ export async function signUpAction(input: unknown) {
   if (result.userId) {
     try {
       emailSent = (await sendEmailVerification(result.userId, parsed.data.email)).ok;
-    } catch {
+    } catch (error) {
       emailSent = false;
+      logger.error("Post-signup verification email threw", { userId: result.userId, error });
     }
   }
+  logger.info("Signed up", { userId: result.userId, emailSent });
   return {
     ok: true as const,
     hasSession: result.hasSession ?? false,
@@ -76,6 +81,7 @@ export async function googleAction(next?: string) {
 }
 
 export async function signOutAction() {
+  logger.info("Sign-out requested");
   await signOut();
   revalidatePath("/", "layout");
   redirect("/login");

@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createLogger } from "@/lib/logger";
 import { createClient } from "@/lib/supabase/server";
+
+const logger = createLogger("auth-callback");
 
 /**
  * Supabase OAuth / email-confirmation code exchange. Whatever comes through
@@ -14,6 +17,7 @@ export async function GET(request: NextRequest) {
   const safeNext = next.startsWith("/") ? next : "/home";
 
   if (!code) {
+    logger.warn("Callback without a code");
     return NextResponse.redirect(`${origin}/login?error=missing_code`);
   }
 
@@ -24,6 +28,7 @@ export async function GET(request: NextRequest) {
 
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
+    logger.warn("Code exchange failed", { message: error.message });
     return NextResponse.redirect(`${origin}/login?error=auth_failed`);
   }
 

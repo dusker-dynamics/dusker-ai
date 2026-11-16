@@ -2,7 +2,10 @@ import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createLogger } from "@/lib/logger";
 import { sendEmail } from "@/services/storage.service";
+
+const logger = createLogger("email-verification");
 
 /**
  * Platform-owned email verification (decision Q1-A).
@@ -83,6 +86,7 @@ export async function sendEmailVerification(
   toEmail: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (await recentlySent(toEmail)) {
+    logger.warn("Verification email resend throttled", { toEmail });
     return { ok: false, error: "A verification email was just sent. Wait a minute." };
   }
 
@@ -115,8 +119,10 @@ export async function sendEmailVerification(
   });
 
   if (!result.sent) {
+    logger.error("Verification email not sent", { toEmail });
     return { ok: false, error: "Email sending is not configured yet. Try again later." };
   }
+  logger.info("Verification email sent", { toEmail, userId });
   return { ok: true };
 }
 
@@ -125,7 +131,10 @@ export async function verifyEmailToken(
   token: string,
 ): Promise<{ ok: true; userId: string } | { ok: false }> {
   const userId = parseEmailVerificationToken(token);
-  if (!userId) return { ok: false };
+  if (!userId) {
+    logger.warn("Invalid email verification token presented");
+    return { ok: false };
+  }
 
   const admin = createAdminClient();
   if (!admin) return { ok: false };
@@ -134,6 +143,10 @@ export async function verifyEmailToken(
     .from("profiles")
     .update({ email_verified_at: new Date().toISOString() })
     .eq("id", userId);
-  if (error) return { ok: false };
+  if (error) {
+    logger.error("Email verification stamp failed", { userId, error });
+    return { ok: false };
+  }
+  logger.info("Email verified via link", { userId });
   return { ok: true, userId };
 }

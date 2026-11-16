@@ -1,7 +1,10 @@
 import "server-only";
 
+import { createLogger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getResendApiKey } from "@/lib/supabase/env";
+
+const logger = createLogger("admin-email");
 
 /**
  * Transactional email (Resend). Mirrors the experts app service so both
@@ -47,6 +50,11 @@ export async function sendEmail(input: {
       error: error?.message ?? null,
     });
 
+    if (error) {
+      logger.error("Resend rejected an email", { kind: input.kind, message: error.message });
+    } else {
+      logger.info("Email sent", { kind: input.kind });
+    }
     return { sent: !error };
   } catch (error) {
     await admin.from("email_log").insert({
@@ -55,6 +63,7 @@ export async function sendEmail(input: {
       to_email: input.to,
       error: error instanceof Error ? error.message : "send_failed",
     });
+    logger.error("Email delivery threw", { kind: input.kind, error });
     return { sent: false };
   }
 }
