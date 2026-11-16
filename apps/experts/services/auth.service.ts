@@ -24,6 +24,26 @@ function friendlyAuthError(message: string): string {
   return message;
 }
 
+/**
+ * auth-js wraps fetch/network failures as AuthRetryableFetchError (status 0,
+ * message "fetch failed"). They are transient — retry or ask the user to
+ * retry, never treat them as bad credentials.
+ */
+function isNetworkAuthError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (error.name === "AuthRetryableFetchError" ||
+      (error as { status?: number }).status === 0)
+  );
+}
+
+const NETWORK_AUTH_MESSAGE =
+  "Can't reach the sign-in service right now. Check your internet connection and try again.";
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function signUp(input: {
   fullName: string;
   email: string;
@@ -41,7 +61,13 @@ export async function signUp(input: {
     },
   });
 
-  if (error) return { ok: false, error: friendlyAuthError(error.message) };
+  if (error) {
+    logger.warn("Sign-up failed", { email: input.email, error });
+    return {
+      ok: false,
+      error: isNetworkAuthError(error) ? NETWORK_AUTH_MESSAGE : friendlyAuthError(error.message),
+    };
+  }
 
   // With Supabase "Confirm email" off, a session comes back right away and
   // the flow continues (email verification is non-blocking). If
@@ -57,31 +83,47 @@ export async function signIn(input: {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Platform is not configured yet." };
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: input.email,
-    password: input.password,
-  });
+  // One retry: auth-js does not retry network-class failures itself, and a
+  // single connect-timeout on a flaky network should not log the user out of
+  // the flow. Password grant is idempotent, so the retry is safe.
+  let lastError: Error | undefined;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: input.email,
+      password: input.password,
+    });
 
-  if (error) {
-    logger.warn("Sign-in failed", { email: input.email, message: error.message });
-    return { ok: false, error: friendlyAuthError(error.message) };
+    if (!error) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("status")
+        .eq("id", data.user.id)
+        .single();
+
+      if (profile?.status === "banned") {
+        logger.warn("Banned user attempted sign-in", { userId: data.user.id });
+        await supabase.auth.signOut();
+        return { ok: false, error: "This account has been banned. Contact support." };
+      }
+
+      await maybePromoteAdmin(data.user.id, input.email);
+      logger.info("Signed in", { userId: data.user.id, attempt });
+      return { ok: true };
+    }
+
+    lastError = error;
+    if (!isNetworkAuthError(error) || attempt === 2) break;
+    logger.warn("Sign-in hit a network error — retrying", { attempt, error });
+    await sleep(400);
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("status")
-    .eq("id", data.user.id)
-    .single();
-
-  if (profile?.status === "banned") {
-    logger.warn("Banned user attempted sign-in", { userId: data.user.id });
-    await supabase.auth.signOut();
-    return { ok: false, error: "This account has been banned. Contact support." };
-  }
-
-  await maybePromoteAdmin(data.user.id, input.email);
-  logger.info("Signed in", { userId: data.user.id });
-  return { ok: true };
+  logger.warn("Sign-in failed", { email: input.email, error: lastError });
+  return {
+    ok: false,
+    error: lastError && isNetworkAuthError(lastError)
+      ? NETWORK_AUTH_MESSAGE
+      : friendlyAuthError(lastError?.message ?? "Sign-in failed."),
+  };
 }
 
 export async function signOut(): Promise<void> {
@@ -120,8 +162,11 @@ export async function requestPasswordReset(email: string): Promise<AuthResult> {
   });
 
   if (error) {
-    logger.warn("Password reset request failed", { email, message: error.message });
-    return { ok: false, error: friendlyAuthError(error.message) };
+    logger.warn("Password reset request failed", { email, error });
+    return {
+      ok: false,
+      error: isNetworkAuthError(error) ? NETWORK_AUTH_MESSAGE : friendlyAuthError(error.message),
+    };
   }
   return { ok: true };
 }
@@ -132,8 +177,11 @@ export async function updatePassword(password: string): Promise<AuthResult> {
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
-    logger.error("Password update failed", { message: error.message });
-    return { ok: false, error: friendlyAuthError(error.message) };
+    logger.error("Password update failed", { error });
+    return {
+      ok: false,
+      error: isNetworkAuthError(error) ? NETWORK_AUTH_MESSAGE : friendlyAuthError(error.message),
+    };
   }
   return { ok: true };
 }
@@ -175,7 +223,11 @@ export const getCurrentProfile = cache(async function getCurrentProfile() {
 
   const {
     data: { user },
+    error: userError,
   } = await supabase.auth.getUser();
+  if (userError) {
+    logger.warn("Auth user fetch failed in getCurrentProfile", { error: userError });
+  }
   if (!user) return null;
 
   const { data: profile, error } = await supabase

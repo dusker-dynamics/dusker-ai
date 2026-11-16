@@ -1,6 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { createLogger } from "@/lib/logger";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+
+const logger = createLogger("admin-proxy");
 
 /** Only the login page and the OAuth callback are open in the console. */
 const OPEN_PATHS = ["/login", "/api/auth/callback"];
@@ -35,9 +38,26 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // A transient network failure must not look like "signed out" — fail open
+  // and let the console pages handle their own redirects.
+  let user: { id: string } | null = null;
+  try {
+    const { data, error } = await supabase.auth.getUser();
+    if (error) {
+      if (error.name === "AuthRetryableFetchError" || (error as { status?: number }).status === 0) {
+        logger.warn("Proxy auth check hit a network error — failing open", {
+          pathname,
+          name: error.name,
+        });
+        return response;
+      }
+      logger.warn("Proxy auth check returned an error", { pathname, name: error.name });
+    }
+    user = data.user;
+  } catch (error) {
+    logger.warn("Proxy auth check threw — failing open", { pathname, error });
+    return response;
+  }
 
   if (OPEN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {
     if (user && pathname === "/login") {
@@ -52,11 +72,20 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, status")
     .eq("id", user.id)
     .single();
+
+  if (profileError) {
+    // A failed profile read must not sign the admin out — pages handle it.
+    logger.warn("Proxy profile fetch failed — failing open", {
+      userId: user.id,
+      name: profileError.name,
+    });
+    return response;
+  }
 
   if (profile?.status === "banned") {
     return NextResponse.redirect(new URL("/login?error=banned", request.url));

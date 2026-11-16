@@ -1,6 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { createLogger } from "@/lib/logger";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+
+const logger = createLogger("proxy");
 
 /** Routes reachable without an account. */
 const PUBLIC_PATHS = [
@@ -71,9 +74,27 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Auth check: a transient network failure (AuthRetryableFetchError) must
+  // NOT look like "signed out" — fail open and let the page handle it, so a
+  // campus-wifi blip doesn't bounce signed-in users to /login.
+  let user: { id: string } | null = null;
+  try {
+    const { data, error } = await supabase.auth.getUser();
+    if (error) {
+      if (error.name === "AuthRetryableFetchError" || (error as { status?: number }).status === 0) {
+        logger.warn("Proxy auth check hit a network error — failing open", {
+          pathname,
+          name: error.name,
+        });
+        return response;
+      }
+      logger.warn("Proxy auth check returned an error", { pathname, name: error.name });
+    }
+    user = data.user;
+  } catch (error) {
+    logger.warn("Proxy auth check threw — failing open", { pathname, error });
+    return response;
+  }
 
   if (!user) {
     if (isPublic(pathname)) return response;
