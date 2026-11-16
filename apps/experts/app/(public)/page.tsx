@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/services/auth.service";
 import { buttonClass } from "@/components/ui/button";
+import { DuskerBrand } from "@/components/ui/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export default async function LandingPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col items-center gap-8 px-5 py-20 text-center sm:px-8">
-      <p className="font-wordmark text-wordmark tracking-wordmark">Dusker</p>
+      <DuskerBrand />
       <h1 className="max-w-2xl text-4xl font-medium tracking-[-0.03em] sm:text-5xl">
         One reusable profile. Apply once, work anywhere.
       </h1>

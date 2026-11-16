@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { initials } from "@repo/experts-shared/format";
 import { cn } from "@/lib/utils";
 import { NotificationBell, type NotificationItem } from "./notification-bell";
+import { DuskerBrand } from "@/components/ui/brand";
 import { signOutAction } from "@/app/(auth)/actions";
 
 const NAV_ITEMS = [
@@ -154,9 +155,10 @@ export function AppShell({
         <div className="flex flex-col gap-6">
           <Link
             href="/explore"
-            className="px-2 font-wordmark text-wordmark tracking-wordmark text-foreground"
+            aria-label="Dusker Experts home"
+            className="inline-flex px-2"
           >
-            Dusker <span className="text-muted-foreground">Experts</span>
+            <DuskerBrand name="Dusker Experts" />
           </Link>
           {nav}
         </div>
@@ -165,8 +167,8 @@ export function AppShell({
 
       {/* Mobile top bar */}
       <div className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background px-4 lg:hidden">
-        <Link href="/explore" className="font-wordmark text-wordmark tracking-wordmark">
-          Dusker Experts
+        <Link href="/explore" aria-label="Dusker Experts home" className="inline-flex">
+          <DuskerBrand name="Dusker" />
         </Link>
         <div className="flex items-center gap-1">
           <NotificationBell items={notifications} unreadCount={unreadCount} />

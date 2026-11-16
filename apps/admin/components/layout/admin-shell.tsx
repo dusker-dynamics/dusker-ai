@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { initials } from "@repo/experts-shared/format";
 import { adminSignOutAction } from "@/app/login/actions";
+import { DuskerBrand } from "@/components/ui/brand";
 
 const NAV = [
   { href: "/", label: "Overview" },
@@ -31,8 +32,8 @@ export function AdminShell({
       <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col justify-between border-r border-sidebar-border bg-sidebar px-3 py-5 lg:flex">
         <div className="flex flex-col gap-6">
           <div className="px-2">
-            <p className="font-wordmark text-wordmark tracking-wordmark">Dusker</p>
-            <p className="text-xs tracking-[0.14em] text-muted-foreground uppercase">Admin console</p>
+            <DuskerBrand />
+            <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Admin console</p>
           </div>
           <nav aria-label="Console" className="flex flex-col gap-1">
             {NAV.map((item) => {
@@ -79,7 +80,7 @@ export function AdminShell({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
         <div className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border bg-background px-4 py-2 lg:hidden">
-          <p className="font-wordmark text-wordmark tracking-wordmark">Dusker Admin</p>
+          <DuskerBrand name="Dusker Admin" />
           <nav className="flex gap-1 overflow-x-auto" aria-label="Console mobile">
             {NAV.map((item) => (
               <Link

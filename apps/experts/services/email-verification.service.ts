@@ -87,6 +87,7 @@ export async function sendEmailVerification(
   }
 
   const link = verificationLink(createEmailVerificationToken(userId));
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const result = await sendEmail({
     to: toEmail,
     subject: "Confirm your email for Dusker",
@@ -94,6 +95,8 @@ export async function sendEmailVerification(
     userId,
     html: `
       <div style="font-family:ui-sans-serif,system-ui,sans-serif;max-width:480px;margin:0 auto;padding:32px 0">
+        <img src="${origin}/brand/dusker-logo.png" width="28" height="28" alt="Dusker"
+          style="display:block;background:#fafaf8;border:1px solid #e8e8e4;border-radius:8px;padding:6px;margin:0 0 20px" />
         <p style="font-size:15px;color:#242422;margin:0 0 12px">Hi,</p>
         <p style="font-size:15px;color:#242422;margin:0 0 12px">
           Confirm your email address to finish setting up your Dusker profile:

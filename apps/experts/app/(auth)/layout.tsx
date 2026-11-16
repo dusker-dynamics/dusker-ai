@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DuskerBrand } from "@/components/ui/brand";
 import { siteConfig } from "@/config/site";
 
 /** Centered auth shell: wordmark, quiet card, support link. */
@@ -8,9 +9,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <header className="flex h-16 items-center px-5">
         <Link
           href="/login"
-          className="font-wordmark text-wordmark tracking-wordmark text-foreground"
+          aria-label="Dusker home"
+          className="inline-flex"
         >
-          {siteConfig.name}
+          <DuskerBrand />
         </Link>
       </header>
       <main className="flex flex-1 items-center justify-center px-5 pb-24">

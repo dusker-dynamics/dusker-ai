@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
 import { AdminLoginForm } from "./login-form";
+import { DuskerBrand } from "@/components/ui/brand";
 
 export const metadata: Metadata = { title: "Console sign in" };
 
@@ -21,9 +21,9 @@ export default async function AdminLoginPage({
   return (
     <div className="flex min-h-svh flex-col items-center justify-center px-5">
       <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <p className="font-wordmark text-wordmark tracking-wordmark">{siteConfig.name}</p>
-          <p className="mt-1 text-sm text-muted-foreground">Internal console — admins only.</p>
+        <div className="mb-8 flex flex-col items-center gap-2 text-center">
+          <DuskerBrand name="Dusker Admin" />
+          <p className="text-sm text-muted-foreground">Internal console — admins only.</p>
         </div>
         {params.error && ERRORS[params.error] ? (
           <p

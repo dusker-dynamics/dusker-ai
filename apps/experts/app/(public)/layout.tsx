@@ -1,12 +1,13 @@
 import Link from "next/link";
+import { DuskerBrand } from "@/components/ui/brand";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="font-wordmark text-wordmark tracking-wordmark">
-            Dusker
+          <Link href="/" aria-label="Dusker home" className="inline-flex">
+            <DuskerBrand />
           </Link>
           <nav className="flex items-center gap-4 text-sm">
             <Link href="/explore" className="text-muted-foreground hover:text-foreground">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getCurrentProfile } from "@/services/auth.service";
-import { siteConfig } from "@/config/site";
+import { DuskerBrand } from "@/components/ui/brand";
 import { signOutAction } from "@/app/(auth)/actions";
 import type { Metadata } from "next";
 
@@ -44,9 +44,10 @@ export default async function OnboardingLayout({
         </div>
         <Link
           href="/"
-          className="font-wordmark text-wordmark tracking-wordmark text-foreground"
+          aria-label="Dusker home"
+          className="inline-flex"
         >
-          {siteConfig.name}
+          <DuskerBrand />
         </Link>
         <span className="justify-self-end text-[13px] text-subtle-foreground">
           Step {step} of 3
