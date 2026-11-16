@@ -21,7 +21,7 @@ app/
 components/        ui primitives + feature components (services-only data access)
 services/          ALL Supabase access lives here (auth, profile, applications, explore, storage, notifications)
 lib/               supabase clients (env-guarded), toast wrapper, RHF resolver helper, hooks
-supabase/migrations/  0001–0006: full schema, RLS, triggers, buckets
+supabase/migrations/  0001–0007: full schema, RLS, triggers, buckets, onboarding
 ```
 
 ## Environment variables
@@ -49,6 +49,11 @@ npm run build --workspace=experts
 
 ## Applying the schema
 
-Run the migrations in `supabase/migrations/` in order (0001 → 0006) with
+Run the migrations in `supabase/migrations/` in order (0001 → 0007) with
 `supabase db push` or the Supabase SQL editor. System step templates and
 storage buckets are seeded by the migrations.
+
+Also switch off **Auth → Providers → Confirm email** in the Supabase
+dashboard: signup grants a session immediately and email verification is
+handled by the platform itself (`/api/email/verify`), so users are never
+blocked at the door.

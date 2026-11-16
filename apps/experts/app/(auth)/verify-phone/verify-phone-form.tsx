@@ -11,11 +11,22 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/inputs";
 import { toastError, toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
+import { advanceOnboardingStepAction } from "@/app/(onboarding)/onboarding/actions";
 
 type PhoneValues = z.input<typeof phoneInputSchema>;
 type OtpValues = z.input<typeof otpInputSchema>;
 
-export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
+export function VerifyPhoneForm({
+  initialPhone,
+  nextPath = "/home",
+  advanceStepTo,
+}: {
+  initialPhone: string;
+  /** Where to land after a successful verification (onboarding-aware). */
+  nextPath?: string;
+  /** Wizard step to persist on success (used by the onboarding variant). */
+  advanceStepTo?: 2 | 3;
+}) {
   const router = useRouter();
   const { pending, run } = useServerAction();
   const [step, setStep] = useState<"phone" | "code">(initialPhone ? "phone" : "phone");
@@ -74,8 +85,9 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
         : { ok: false as const, error: String(data.error ?? "Verification failed.") };
     }, { errorTitle: "Verification failed" });
     if (result?.ok) {
+      if (advanceStepTo) await run(() => advanceOnboardingStepAction(advanceStepTo));
       toastSuccess("Phone verified", "You're all set to apply to opportunities.");
-      router.push("/home");
+      router.push(nextPath);
       router.refresh();
     }
   });
@@ -103,11 +115,6 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div aria-hidden="true" className="flex items-center gap-2">
-        <span className={`h-1.5 flex-1 rounded-full ${step === "phone" || step === "code" ? "bg-primary" : "bg-muted"}`} />
-        <span className={`h-1.5 flex-1 rounded-full ${step === "code" ? "bg-primary" : "bg-muted"}`} />
-      </div>
-
       {step === "code" && devCode ? (
         <p className="rounded-control border border-warning/50 bg-warning/5 px-3.5 py-2.5 text-[13px] text-muted-foreground">
           <span className="font-medium text-foreground">Dev mode</span> — no Twilio configured, so

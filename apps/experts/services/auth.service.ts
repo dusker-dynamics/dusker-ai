@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getAdminAllowlist } from "@/lib/supabase/env";
 
 export type AuthResult =
-  | { ok: true; needsEmailConfirmation?: boolean }
+  | { ok: true; hasSession?: boolean; userId?: string }
   | { ok: false; error: string };
 
 function friendlyAuthError(message: string): string {
@@ -28,7 +28,7 @@ export async function signUp(input: {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Platform is not configured yet." };
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
     options: {
@@ -39,8 +39,11 @@ export async function signUp(input: {
 
   if (error) return { ok: false, error: friendlyAuthError(error.message) };
 
-  const needsEmailConfirmation = true;
-  return { ok: true, needsEmailConfirmation };
+  // With Supabase "Confirm email" off, a session comes back right away and
+  // the flow continues (email verification is non-blocking). If
+  // confirmation is still on, session is null and the user must click the
+  // Supabase email first.
+  return { ok: true, hasSession: Boolean(data.session), userId: data.user?.id };
 }
 
 export async function signIn(input: {

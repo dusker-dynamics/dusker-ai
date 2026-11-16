@@ -160,16 +160,31 @@
   }
 }
 
-/* gooey-toast themed to the Dusker design system. */
+/* gooey-toast themed to the Dusker design system.
+   Charcoal fill → titles/descriptions/buttons must be light. The
+   [data-gooey-viewport] prefix lifts specificity above gooey's own
+   [data-gooey-*] rules regardless of stylesheet order. */
 [data-gooey-toast] {
   font-family: var(--font-sans), system-ui, sans-serif;
-  color: var(--foreground);
 }
 
-[data-gooey-toast] .gooey-toast-title,
-[data-gooey-toast] [data-gooey-title] {
+[data-gooey-viewport] [data-gooey-title] {
+  color: #ffffff;
   font-size: 0.875rem;
   font-weight: 500;
+}
+
+[data-gooey-viewport] [data-gooey-description] {
+  color: rgb(255 255 255 / 0.72);
+}
+
+[data-gooey-viewport] [data-gooey-button] {
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.14);
+}
+
+[data-gooey-viewport] [data-gooey-button]:hover {
+  background: rgb(255 255 255 / 0.22);
 }
 
 @media (prefers-reduced-motion: reduce) {

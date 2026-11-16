@@ -23,13 +23,37 @@ export const emailSchema = z.string().trim().toLowerCase().email("Enter a valid 
 export const passwordSchema = z
   .string()
   .min(8, "Use at least 8 characters")
-  .max(72, "Maximum 72 characters");
+  .max(72, "Maximum 72 characters")
+  .regex(/[a-zA-Z]/, "Include at least one letter")
+  .regex(/[0-9]/, "Include at least one number");
+
+/** Live checklist items for the password UI — must mirror passwordSchema. */
+export function passwordChecks(password: string) {
+  return [
+    { label: "At least 8 characters", ok: password.length >= 8 },
+    { label: "Contains a letter", ok: /[a-zA-Z]/.test(password) },
+    { label: "Contains a number", ok: /[0-9]/.test(password) },
+  ];
+}
 
 export const signUpSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name").max(120),
   email: emailSchema,
   password: passwordSchema,
 });
+
+/** Onboarding step 1: profile basics (phone is collected at step 2). */
+export const onboardingProfileSchema = z
+  .object({
+    fullName: z.string().trim().min(2, "Enter your full legal name").max(120),
+    linkedinUrl: z.union([z.literal(""), z.string().trim().url("Enter a valid URL (or leave empty)")]),
+    linkedinNoAccount: z.boolean(),
+    noResume: z.boolean(),
+  })
+  .refine(
+    (data) => data.linkedinNoAccount || data.linkedinUrl !== "",
+    { message: "Add your LinkedIn URL or confirm you don't have one", path: ["linkedinUrl"] },
+  );
 
 export const signInSchema = z.object({
   email: emailSchema,
@@ -195,6 +219,11 @@ export const locationDetailsSchema = z
       .refine((value) => !Number.isNaN(Date.parse(value)), "Enter a valid date"),
     attestedAuthorized: z.literal(true, { message: "You must confirm this to continue" }),
     attestedLocation: z.literal(true, { message: "You must confirm this to continue" }),
+    signatureName: z
+      .string()
+      .trim()
+      .min(2, "Type your full legal name to sign")
+      .max(120),
   })
   .and(
     z.discriminatedUnion("physicalSame", [

@@ -18,6 +18,7 @@ export default async function UserLayout({ children }: { children: React.ReactNo
         email: profile?.email ?? "",
         avatar_path: profile?.avatar_path ?? null,
         role: profile?.role ?? "user",
+        email_verified_at: profile?.email_verified_at ?? null,
       }}
       notifications={notifications}
       unreadCount={unreadCount}

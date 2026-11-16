@@ -11,6 +11,10 @@ export type ProfileRow = {
   linkedin_no_account: boolean | null;
   linkedin_verified_at: string | null;
   summary: string | null;
+  email_verified_at: string | null;
+  onboarding_step: number | null;
+  onboarding_completed_at: string | null;
+  has_no_resume: boolean | null;
   role: string;
   status: string;
 };
@@ -37,6 +41,8 @@ export type LocationRow = {
   date_of_birth: string | null;
   attested_authorized: boolean;
   attested_location: boolean;
+  signature_name: string;
+  signature_signed_at: string | null;
   work_auth_verified_at: string | null;
 };
 

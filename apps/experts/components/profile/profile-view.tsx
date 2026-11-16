@@ -17,9 +17,11 @@ import {
 export function ProfileView({
   bundle,
   initialTab = "resume",
+  justVerified = false,
 }: {
   bundle: ProfileBundle;
   initialTab?: ProfileTab;
+  justVerified?: boolean;
 }) {
   const [tab, setTab] = useState<ProfileTab>(initialTab);
 
@@ -89,7 +91,11 @@ export function ProfileView({
           <CommunicationsTab prefs={bundle.communication_prefs} />
         ) : null}
         {tab === "account" ? (
-          <AccountTab profile={bundle.profile} pendingDeletion={bundle.deletion_request} />
+          <AccountTab
+            profile={bundle.profile}
+            pendingDeletion={bundle.deletion_request}
+            justVerified={justVerified}
+          />
         ) : null}
       </div>
     </div>

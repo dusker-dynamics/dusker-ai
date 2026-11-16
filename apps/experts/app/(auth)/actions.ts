@@ -9,6 +9,7 @@ import {
   signUpSchema,
 } from "@repo/experts-shared/schemas";
 import {
+  getCurrentProfile,
   requestPasswordReset,
   signIn,
   signOut,
@@ -16,6 +17,7 @@ import {
   signUp,
   updatePassword,
 } from "@/services/auth.service";
+import { sendEmailVerification } from "@/services/email-verification.service";
 
 function safeNext(next: string | undefined): string {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/home";
@@ -27,8 +29,32 @@ export async function signUpAction(input: unknown) {
     return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Check the form" };
   }
   const result = await signUp(parsed.data);
+  if (!result.ok) return { ok: false as const, error: result.error };
+
+  // Non-blocking: never fail signup because the verification email failed.
+  let emailSent = false;
+  if (result.userId) {
+    try {
+      emailSent = (await sendEmailVerification(result.userId, parsed.data.email)).ok;
+    } catch {
+      emailSent = false;
+    }
+  }
+  return {
+    ok: true as const,
+    hasSession: result.hasSession ?? false,
+    email: parsed.data.email,
+    emailSent,
+  };
+}
+
+/** Re-sends the verification email for the signed-in user's address. */
+export async function resendEmailVerificationAction() {
+  const profile = await getCurrentProfile();
+  if (!profile) return { ok: false as const, error: "Please sign in again." };
+  const result = await sendEmailVerification(profile.id, profile.email);
   return result.ok
-    ? { ok: true as const, needsEmailConfirmation: result.needsEmailConfirmation }
+    ? { ok: true as const }
     : { ok: false as const, error: result.error };
 }
 

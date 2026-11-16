@@ -6,6 +6,9 @@ export const metadata: Metadata = { title: "Verify your phone" };
 
 export default async function VerifyPhonePage() {
   const profile = await getCurrentProfile();
+  // Inside onboarding, verification continues the wizard; afterwards it
+  // simply returns home.
+  const inOnboarding = Boolean(profile && !profile.onboarding_completed_at);
 
   return (
     <div className="flex flex-col gap-6">
@@ -16,7 +19,10 @@ export default async function VerifyPhonePage() {
           enables text notifications about your applications.
         </p>
       </div>
-      <VerifyPhoneForm initialPhone={profile?.phone ?? ""} />
+      <VerifyPhoneForm
+        initialPhone={profile?.phone ?? ""}
+        nextPath={inOnboarding ? "/onboarding" : "/home"}
+      />
     </div>
   );
 }

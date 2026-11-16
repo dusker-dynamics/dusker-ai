@@ -19,14 +19,17 @@ import {
   requestDeletionAction,
   uploadAvatarAction,
 } from "@/app/(user)/profile/actions";
+import { resendEmailVerificationAction } from "@/app/(auth)/actions";
 import type { ProfileRow } from "@/types/profile";
 
 export function AccountTab({
   profile,
   pendingDeletion,
+  justVerified,
 }: {
   profile: ProfileRow;
   pendingDeletion: { id: string; reason: string | null } | null;
+  justVerified?: boolean;
 }) {
   const router = useRouter();
   const { pending, run } = useServerAction();
@@ -64,6 +67,15 @@ export function AccountTab({
   });
 
   const [deletionOpen, setDeletionOpen] = useState(false);
+  const [resendState, setResendState] = useState<"idle" | "sent" | "error">("idle");
+
+  const resendVerification = async () => {
+    const result = await run(() => resendEmailVerificationAction(), {
+      errorTitle: "Could not resend",
+    });
+    setResendState(result?.ok ? "sent" : "error");
+  };
+
   const deletionForm = useForm<{ reason: string }>({
     resolver: formResolver<{ reason: string }>(
       z.object({
@@ -129,9 +141,41 @@ export function AccountTab({
         description="Your sign-in email is managed by the Dusker team. Request a change and confirm it from your inbox."
       >
         <div className="flex flex-col gap-3">
+          {justVerified ? (
+            <p className="rounded-control border border-success/40 bg-success/5 px-3.5 py-2.5 text-[13px] text-foreground">
+              Email verified — thank you.
+            </p>
+          ) : null}
           <Field label="Current email" htmlFor="currentEmail">
             <Input id="currentEmail" value={profile.email} disabled />
           </Field>
+          <div className="flex flex-wrap items-center gap-2">
+            {profile.email_verified_at ? (
+              <Badge tone="success">Verified</Badge>
+            ) : (
+              <>
+                <Badge tone="warning">Not verified</Badge>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={resendVerification}
+                  disabled={pending}
+                >
+                  {pending ? "Sending…" : "Send verification email"}
+                </Button>
+              </>
+            )}
+          </div>
+          {resendState === "sent" ? (
+            <p className="text-[13px] text-muted-foreground">
+              Verification email sent — check your inbox.
+            </p>
+          ) : null}
+          {resendState === "error" ? (
+            <p className="text-[13px] text-warning">
+              Couldn&apos;t send right now. Wait a minute and try again.
+            </p>
+          ) : null}
           <form onSubmit={onChangeEmail} noValidate className="flex flex-wrap items-start gap-3">
             <Field
               label="New email"

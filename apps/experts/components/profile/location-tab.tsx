@@ -28,6 +28,7 @@ type Values = {
   dateOfBirth: string;
   attestedAuthorized: true;
   attestedLocation: true;
+  signatureName: string;
 };
 
 export function LocationTab({ location }: { location: LocationRow | null }) {
@@ -48,6 +49,7 @@ export function LocationTab({ location }: { location: LocationRow | null }) {
       dateOfBirth: location?.date_of_birth ?? "",
       attestedAuthorized: location?.attested_authorized ?? false,
       attestedLocation: location?.attested_location ?? false,
+      signatureName: location?.signature_name ?? "",
     } as Values,
     mode: "onBlur",
   });
@@ -136,6 +138,19 @@ export function LocationTab({ location }: { location: LocationRow | null }) {
             error={form.formState.errors.attestedLocation?.message}
             {...form.register("attestedLocation")}
           />
+        </fieldset>
+
+        <fieldset className="flex flex-col gap-4">
+          <legend className="text-sm font-medium">Digital signature</legend>
+          <Field
+            label="Full legal name (signature)"
+            required
+            hint="Typing your name acts as your legal signature, dated on save."
+            error={form.formState.errors.signatureName?.message}
+            htmlFor="signatureName"
+          >
+            <Input id="signatureName" autoComplete="name" {...form.register("signatureName")} />
+          </Field>
         </fieldset>
 
         <div>

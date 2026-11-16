@@ -104,6 +104,14 @@ export async function startVerification(phone: string): Promise<PhoneResult> {
     };
   }
 
+  // Persist the pending number so returning users land prefilled; it stays
+  // editable until a verification actually succeeds (Q7).
+  try {
+    await supabase.from("profiles").update({ phone }).eq("id", user.id);
+  } catch {
+    // Non-fatal: verification can proceed without the prefill.
+  }
+
   const client = twilioClient();
   if (!client) {
     if (isDevOtpMode()) {

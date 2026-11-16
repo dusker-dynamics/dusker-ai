@@ -95,6 +95,59 @@ export async function updateProfileFields(fields: Record<string, unknown>) {
   if (error) throw new Error(error.message);
 }
 
+/**
+ * Seed data for onboarding step 1: basics + optional work experience and
+ * education (the only sections shown inside the wizard).
+ */
+export async function getOnboardingStartData() {
+  const { supabase, userId, userEmail } = await client();
+
+  const [profileResult, resumeResult, educationResult, workResult, locationResult] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select(
+          "id, full_name, linkedin_url, linkedin_no_account, has_no_resume, onboarding_step, onboarding_completed_at, phone, phone_verified_at, email_verified_at",
+        )
+        .eq("id", userId)
+        .single(),
+      supabase
+        .from("resumes")
+        .select("id, original_name, size_bytes, is_active, uploaded_at, path")
+        .eq("user_id", userId)
+        .eq("is_active", true)
+        .maybeSingle(),
+      supabase
+        .from("education")
+        .select("*")
+        .eq("user_id", userId)
+        .order("sort"),
+      supabase
+        .from("work_experience")
+        .select("*")
+        .eq("user_id", userId)
+        .order("sort"),
+      supabase
+        .from("location_details")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle(),
+    ]);
+
+  if (profileResult.error) throw new Error("Could not load your profile.");
+
+  return {
+    profile: {
+      ...profileResult.data,
+      email: userEmail,
+    },
+    activeResume: resumeResult.data ?? null,
+    education: educationResult.data ?? [],
+    workExperience: workResult.data ?? [],
+    location: locationResult.data ?? null,
+  };
+}
+
 export async function upsertSingle(
   table:
     | "coding_profiles"

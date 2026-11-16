@@ -9,15 +9,29 @@ const PUBLIC_PATHS = [
   "/signup",
   "/forgot-password",
   "/reset-password",
+  "/verify-email",
   "/jobs",
   "/banned",
   "/not-configured",
   "/api/auth/callback",
   "/api/phone",
+  "/api/email",
 ];
+
+/**
+ * Session required, but exempt from the onboarding/phone gates — these
+ * routes ARE the gates.
+ */
+const FLOW_PATHS = ["/onboarding", "/verify-phone"];
 
 function isPublic(pathname: string): boolean {
   return PUBLIC_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
+function isFlowPath(pathname: string): boolean {
+  return FLOW_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
 }
@@ -68,7 +82,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Signed-in users skip auth pages.
+  // Signed-in users skip auth pages (they land on the first gate or home).
   if (isAuthPage(pathname)) {
     return NextResponse.redirect(new URL("/home", request.url));
   }
@@ -78,12 +92,32 @@ export async function middleware(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("status, role")
+    .select(
+      "status, role, phone_verified_at, onboarding_step, onboarding_completed_at",
+    )
     .eq("id", user.id)
     .single();
 
   if (profile?.status === "banned") {
     return NextResponse.redirect(new URL("/banned", request.url));
+  }
+
+  if (!profile) return response;
+
+  // The gate routes manage their own state (completed users are bounced
+  // home by the onboarding index page).
+  if (isFlowPath(pathname)) return response;
+
+  // Enforce the three-step onboarding before anything else (Q5).
+  if (!profile.onboarding_completed_at) {
+    return NextResponse.redirect(new URL("/onboarding", request.url));
+  }
+
+  // After onboarding, an unverified phone still blocks the product.
+  if (!profile.phone_verified_at) {
+    const verifyUrl = new URL("/verify-phone", request.url);
+    verifyUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(verifyUrl);
   }
 
   return response;

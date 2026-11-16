@@ -46,6 +46,7 @@ export type ShellProfile = {
   email: string;
   avatar_path: string | null;
   role: string;
+  email_verified_at: string | null;
 };
 
 export function AppShell({
@@ -74,6 +75,7 @@ export function AppShell({
   }, []);
 
   const isUserAdmin = profile.role === "admin";
+  const showEmailNudge = !profile.email_verified_at;
 
   const nav = (
     <nav className="flex flex-col gap-1">
@@ -180,6 +182,19 @@ export function AppShell({
       <div className="h-14 lg:hidden" aria-hidden="true" />
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {showEmailNudge ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface px-5 py-2 text-[13px]">
+            <span className="text-muted-foreground">
+              Your email isn&apos;t verified yet.
+            </span>
+            <Link
+              href="/verify-email"
+              className="font-medium text-foreground underline underline-offset-2"
+            >
+              Verify now
+            </Link>
+          </div>
+        ) : null}
         <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>

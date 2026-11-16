@@ -8,6 +8,7 @@ import { resetPasswordSchema } from "@repo/experts-shared/schemas";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/inputs";
+import { PasswordChecklist } from "@/components/auth/password-checklist";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import { resetPasswordAction } from "@/app/(auth)/actions";
 
@@ -20,8 +21,11 @@ export function ResetPasswordForm() {
   const form = useForm<Values>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { password: "", confirmPassword: "" },
-    mode: "onBlur",
+    // Live errors while typing.
+    mode: "onChange",
   });
+
+  const password = form.watch("password");
 
   const onSubmit = form.handleSubmit(async (values) => {
     const result = await run(() => resetPasswordAction(values), {
@@ -32,9 +36,10 @@ export function ResetPasswordForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-      <Field label="New password" required hint="At least 8 characters." error={form.formState.errors.password?.message} htmlFor="password">
+      <Field label="New password" required error={form.formState.errors.password?.message} htmlFor="password">
         <Input id="password" type="password" autoComplete="new-password" {...form.register("password")} />
       </Field>
+      <PasswordChecklist password={password ?? ""} />
       <Field label="Confirm password" required error={form.formState.errors.confirmPassword?.message} htmlFor="confirmPassword">
         <Input id="confirmPassword" type="password" autoComplete="new-password" {...form.register("confirmPassword")} />
       </Field>

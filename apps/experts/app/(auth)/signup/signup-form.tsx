@@ -8,6 +8,7 @@ import { signUpSchema } from "@repo/experts-shared/schemas";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/inputs";
+import { PasswordChecklist } from "@/components/auth/password-checklist";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import { signUpAction } from "@/app/(auth)/actions";
 
@@ -20,12 +21,19 @@ export function SignupForm() {
   const form = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { fullName: "", email: "", password: "" },
-    mode: "onBlur",
+    // Live errors + checklist while typing.
+    mode: "onChange",
   });
+
+  const password = form.watch("password");
 
   const onSubmit = form.handleSubmit(async (values) => {
     const result = await run(() => signUpAction(values), { errorTitle: "Sign up failed" });
-    if (result?.ok) router.push("/verify-email");
+    if (result?.ok) {
+      const query = new URLSearchParams({ email: values.email });
+      if (!result.hasSession) query.set("pending", "1");
+      router.push(`/verify-email?${query.toString()}`);
+    }
   });
 
   return (
@@ -39,12 +47,12 @@ export function SignupForm() {
       <Field
         label="Password"
         required
-        hint="At least 8 characters."
         error={form.formState.errors.password?.message}
         htmlFor="password"
       >
         <Input id="password" type="password" autoComplete="new-password" placeholder="Create a password" {...form.register("password")} />
       </Field>
+      <PasswordChecklist password={password ?? ""} />
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Creating account…" : "Create account"}
       </Button>

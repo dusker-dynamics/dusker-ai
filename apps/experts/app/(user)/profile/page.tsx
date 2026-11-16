@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; emailVerified?: string }>;
 }) {
   const params = await searchParams;
   const current = await getCurrentProfile();
@@ -34,7 +34,15 @@ export default async function ProfilePage({
     ? (params.tab as ProfileTabName)
     : "resume";
 
-  return <ProfileView bundle={data} initialTab={initialTab} />;
+  const justVerified = params.emailVerified === "1" ? "account" : undefined;
+
+  return (
+    <ProfileView
+      bundle={data}
+      initialTab={justVerified ?? initialTab}
+      justVerified={justVerified !== undefined}
+    />
+  );
 }
 
 const PROFILE_TAB_VALUES = [

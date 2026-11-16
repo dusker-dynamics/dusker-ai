@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-/** Supabase OAuth / email-confirmation code exchange. */
+/**
+ * Supabase OAuth / email-confirmation code exchange. Whatever comes through
+ * here (Google sign-in or a Supabase confirmation link) proves control of
+ * the email address, so the profile's email_verified_at gets stamped.
+ */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
@@ -20,6 +25,16 @@ export async function GET(request: NextRequest) {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     return NextResponse.redirect(`${origin}/login?error=auth_failed`);
+  }
+
+  // Email is verified by this flow; stamp the platform flag (service role).
+  const { data } = await supabase.auth.getUser();
+  const admin = createAdminClient();
+  if (data.user && admin) {
+    await admin
+      .from("profiles")
+      .update({ email_verified_at: new Date().toISOString() })
+      .eq("id", data.user.id);
   }
 
   return NextResponse.redirect(`${origin}${safeNext}`);

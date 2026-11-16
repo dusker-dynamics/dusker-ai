@@ -170,6 +170,8 @@ export async function saveLocationDetailsAction(input: unknown): Promise<ActionR
       date_of_birth: data.dateOfBirth,
       attested_authorized: true,
       attested_location: true,
+      signature_name: data.signatureName,
+      signature_signed_at: new Date().toISOString(),
       work_auth_verified_at: new Date().toISOString(),
     });
     revalidatePath("/profile");
@@ -401,8 +403,24 @@ export async function changeEmailAction(newEmail: string): Promise<ActionResult>
     const { createClient } = await import("@/lib/supabase/server");
     const supabase = await createClient();
     if (!supabase) return { ok: false, error: "Platform is not configured yet." };
-    const { error } = await supabase.auth.updateUser({ email: parsed.data });
+    const { data, error } = await supabase.auth.updateUser({ email: parsed.data });
     if (error) return { ok: false, error: error.message };
+
+    // The new address is unverified until its link is clicked. Reset the
+    // flag (service role — users can't write this column) and send the
+    // verification email to the new address.
+    if (data.user) {
+      const { createAdminClient } = await import("@/lib/supabase/admin");
+      const admin = createAdminClient();
+      if (admin) {
+        await admin
+          .from("profiles")
+          .update({ email_verified_at: null })
+          .eq("id", data.user.id);
+      }
+      const { sendEmailVerification } = await import("@/services/email-verification.service");
+      await sendEmailVerification(data.user.id, parsed.data);
+    }
     return { ok: true };
   } catch (error) {
     return failure(error);
