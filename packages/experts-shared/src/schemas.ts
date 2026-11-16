@@ -78,13 +78,19 @@ export const phoneSchema = z
   .trim()
   .regex(/^\+[1-9]\d{7,14}$/, "Use full international format, e.g. +919876543210");
 
+/** India-only mobile (decision #9): +91 + 10 digits starting 6-9. */
+export const indianPhoneSchema = z
+  .string()
+  .trim()
+  .regex(/^\+91[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number");
+
 export const otpSchema = z
   .string()
   .trim()
   .regex(/^\d{6}$/, "Enter the 6-digit code");
 
 /** Object wrappers for form resolvers (single-field forms). */
-export const phoneInputSchema = z.object({ phone: phoneSchema });
+export const phoneInputSchema = z.object({ phone: indianPhoneSchema });
 export const otpInputSchema = z.object({ code: otpSchema });
 
 /* ------------------------------------------------------------------ */
@@ -94,7 +100,7 @@ export const otpInputSchema = z.object({ code: otpSchema });
 export const personalInfoSchema = z
   .object({
     fullName: z.string().trim().min(2, "Enter your full legal name").max(120),
-    phone: phoneSchema,
+    phone: indianPhoneSchema,
     linkedinUrl: z.union([z.literal(""), z.string().trim().url("Enter a valid URL (or leave empty)")]),
     linkedinNoAccount: z.boolean(),
   })

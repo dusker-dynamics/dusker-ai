@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { otpSchema, phoneSchema } from "@repo/experts-shared/schemas";
+import { indianPhoneSchema, otpSchema } from "@repo/experts-shared/schemas";
 import { checkVerification } from "@/services/phone.service";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
 
-  const parsedPhone = phoneSchema.safeParse(body?.phone);
+  const parsedPhone = indianPhoneSchema.safeParse(body?.phone);
   const parsedCode = otpSchema.safeParse(body?.code);
   if (!parsedPhone.success || !parsedCode.success) {
     return NextResponse.json(

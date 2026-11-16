@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import {
   awardSchema,
   certificationSchema,
@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FormSection } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/inputs";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Spinner } from "@/components/ui/primitives";
 import {
   EntitySection,
@@ -337,11 +338,23 @@ function PersonalInfoForm({ profile }: { profile: ProfileRow }) {
         <Field
           label="Phone number"
           required
-          hint={profile.phone_verified_at ? `Verified ${formatShortDate(profile.phone_verified_at)}` : "Full international format, e.g. +919876543210. Verify it from the Home tasks."}
+          hint={profile.phone_verified_at ? `Verified ${formatShortDate(profile.phone_verified_at)}` : "Verify it from the Home tasks to start applying."}
           error={form.formState.errors.phone?.message}
           htmlFor="phone"
         >
-          <Input id="phone" type="tel" {...form.register("phone")} />
+          <Controller
+            control={form.control}
+            name="phone"
+            render={({ field }) => (
+              <PhoneInput
+                id="phone"
+                value={field.value ?? ""}
+                onBlur={field.onBlur}
+                onValueChange={field.onChange}
+                invalid={Boolean(form.formState.errors.phone)}
+              />
+            )}
+          />
         </Field>
         {!noLinkedin ? (
           <Field label="LinkedIn URL" required error={form.formState.errors.linkedinUrl?.message} htmlFor="linkedinUrl">

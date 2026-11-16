@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { otpInputSchema, phoneInputSchema } from "@repo/experts-shared/schemas";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/inputs";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { toastError, toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import { advanceOnboardingStepAction } from "@/app/(onboarding)/onboarding/actions";
@@ -140,17 +141,23 @@ export function VerifyPhoneForm({
           <Field
             label="Phone number"
             required
-            hint="India only (+91). We send a 6-digit code by SMS."
+            hint="We send a 6-digit code by SMS to this number."
             error={phoneForm.formState.errors.phone?.message}
             htmlFor="phone"
           >
-            <Input
-              id="phone"
-              type="tel"
-              autoComplete="tel"
-              placeholder="+919876543210"
-              {...phoneForm.register("phone")}
-            />
+          <Controller
+            control={phoneForm.control}
+            name="phone"
+            render={({ field }) => (
+              <PhoneInput
+                id="phone"
+                value={field.value ?? ""}
+                onBlur={field.onBlur}
+                onValueChange={field.onChange}
+                invalid={Boolean(phoneForm.formState.errors.phone)}
+              />
+            )}
+          />
           </Field>
           <Button type="submit" size="lg" disabled={pending}>
             {pending ? "Sending…" : "Send code"}

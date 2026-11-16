@@ -80,17 +80,22 @@ export async function proxy(request: NextRequest) {
   let user: { id: string } | null = null;
   try {
     const { data, error } = await supabase.auth.getUser();
-    if (error) {
-      if (error.name === "AuthRetryableFetchError" || (error as { status?: number }).status === 0) {
-        logger.warn("Proxy auth check hit a network error — failing open", {
-          pathname,
-          name: error.name,
-        });
-        return response;
-      }
+    if (!error) {
+      user = data.user;
+    } else if (error.name === "AuthSessionMissingError") {
+      // Not signed in — the normal anonymous state, not a failure.
+    } else if (
+      error.name === "AuthRetryableFetchError" ||
+      (error as { status?: number }).status === 0
+    ) {
+      logger.warn("Proxy auth check hit a network error — failing open", {
+        pathname,
+        name: error.name,
+      });
+      return response;
+    } else {
       logger.warn("Proxy auth check returned an error", { pathname, name: error.name });
     }
-    user = data.user;
   } catch (error) {
     logger.warn("Proxy auth check threw — failing open", { pathname, error });
     return response;

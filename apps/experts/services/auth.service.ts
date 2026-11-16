@@ -225,7 +225,7 @@ export const getCurrentProfile = cache(async function getCurrentProfile() {
     data: { user },
     error: userError,
   } = await supabase.auth.getUser();
-  if (userError) {
+  if (userError && userError.name !== "AuthSessionMissingError") {
     logger.warn("Auth user fetch failed in getCurrentProfile", { error: userError });
   }
   if (!user) return null;

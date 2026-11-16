@@ -1,0 +1,71 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+
+type PhoneInputProps = {
+  /** E.164 value (+91XXXXXXXXXX) — partial values allowed while typing. */
+  value: string;
+  onValueChange: (value: string) => void;
+  id?: string;
+  disabled?: boolean;
+  onBlur?: () => void;
+  placeholder?: string;
+  className?: string;
+  invalid?: boolean;
+} & Pick<React.InputHTMLAttributes<HTMLInputElement>, "autoComplete" | "autoFocus">;
+
+/**
+ * Indian mobile input group: fixed "+91" prefix box + digits-only field.
+ * The form state always holds E.164 (+91…); the user only types 10 digits.
+ */
+export function PhoneInput({
+  value,
+  onValueChange,
+  id,
+  disabled,
+  onBlur,
+  placeholder = "9876543210",
+  className,
+  invalid,
+  ...rest
+}: PhoneInputProps) {
+  const digits = value.replace(/^\+91/, "").replace(/\D/g, "").slice(0, 10);
+
+  return (
+    <div
+      className={cn(
+        "flex h-11 w-full items-stretch overflow-hidden rounded-control border bg-surface-raised text-foreground",
+        "focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-ring",
+        invalid ? "border-destructive" : "border-input",
+        disabled && "cursor-not-allowed bg-muted",
+        className,
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "grid select-none place-items-center border-r bg-surface px-3 text-sm text-muted-foreground",
+          invalid ? "border-destructive/50" : "border-input",
+        )}
+      >
+        +91
+      </span>
+      <input
+        id={id}
+        type="tel"
+        inputMode="numeric"
+        autoComplete="tel-national"
+        placeholder={placeholder}
+        className="w-full min-w-0 bg-transparent px-3 text-sm outline-none placeholder:text-subtle-foreground disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+        value={digits}
+        disabled={disabled}
+        onBlur={onBlur}
+        onChange={(event) => {
+          const next = event.target.value.replace(/\D/g, "").slice(0, 10);
+          onValueChange(next ? `+91${next}` : "");
+        }}
+        {...rest}
+      />
+    </div>
+  );
+}

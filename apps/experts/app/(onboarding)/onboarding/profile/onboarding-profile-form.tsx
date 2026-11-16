@@ -65,6 +65,7 @@ export function OnboardingProfileForm({
 
   const noLinkedin = form.watch("linkedinNoAccount");
   const noResumeChecked = form.watch("noResume");
+  const [resumeMissing, setResumeMissing] = useState(false);
 
   const onUpload = async (fileList: FileList | null) => {
     const file = fileList?.[0];
@@ -74,6 +75,9 @@ export function OnboardingProfileForm({
     const result = await run(() => uploadResumeAction(formData), { errorTitle: "Upload failed" });
     if (result?.ok) {
       toastSuccess("Resume uploaded");
+      // A resume replaces the "no resume yet" choice.
+      form.setValue("noResume", false);
+      setResumeMissing(false);
       // Refresh-safe optimistic row: details arrive from the server after refresh.
       setResume((previous) =>
         previous ?? {
@@ -90,9 +94,11 @@ export function OnboardingProfileForm({
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (!resume && !values.noResume) {
-      toastError("Resume required", "Upload your resume or confirm you don't have one.");
+      setResumeMissing(true);
+      toastError("Resume required", "Upload your resume, or confirm below that you don't have one.");
       return;
     }
+    setResumeMissing(false);
     const result = await run(() => saveOnboardingProfileAction(values), { errorTitle: "Save failed" });
     if (result?.ok) {
       router.push("/onboarding/phone");
@@ -149,12 +155,36 @@ export function OnboardingProfileForm({
             </label>
           </div>
         ) : (
-          <label
-            htmlFor={inputId}
-            className="flex min-h-16 cursor-pointer items-center justify-center rounded-control border border-dashed border-border-strong px-4 py-3 text-sm text-muted-foreground hover:bg-surface"
-          >
-            {pending ? <Spinner /> : "Upload resume (PDF, up to 5MB)"}
-          </label>
+          <>
+            <label
+              htmlFor={inputId}
+              className={
+                "flex min-h-16 cursor-pointer items-center justify-center rounded-control border border-dashed px-4 py-3 text-sm hover:bg-surface " +
+                (resumeMissing
+                  ? "border-destructive text-foreground"
+                  : "border-border-strong text-muted-foreground")
+              }
+            >
+              {pending ? <Spinner /> : "Upload resume (PDF, up to 5MB)"}
+            </label>
+            <Checkbox
+              label="I don't have a resume right now"
+              {...form.register("noResume")}
+              onChange={(event) => {
+                form.register("noResume").onChange(event);
+                setResumeMissing(false);
+              }}
+            />
+            {noResumeChecked ? (
+              <p className="text-[13px] text-subtle-foreground">
+                No problem — you can upload one later from your profile.
+              </p>
+            ) : resumeMissing ? (
+              <p className="text-[13px] text-destructive">
+                Upload your resume, or confirm you don't have one to continue.
+              </p>
+            ) : null}
+          </>
         )}
         <input
           id={inputId}
@@ -166,16 +196,6 @@ export function OnboardingProfileForm({
             event.target.value = "";
           }}
         />
-        <Checkbox
-          label="I don't have a resume right now"
-          disabled={Boolean(resume)}
-          {...form.register("noResume")}
-        />
-        {noResumeChecked && !resume ? (
-          <p className="text-[13px] text-subtle-foreground">
-            No problem — you can upload one later from your profile.
-          </p>
-        ) : null}
       </div>
 
       <EntitySection
