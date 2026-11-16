@@ -21,6 +21,7 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
   const [step, setStep] = useState<"phone" | "code">(initialPhone ? "phone" : "phone");
   const [phone, setPhone] = useState(initialPhone);
   const [cooldown, setCooldown] = useState(0);
+  const [devCode, setDevCode] = useState<string | null>(null);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -50,12 +51,13 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
       });
       const data = await response.json();
       return data.ok
-        ? { ok: true as const }
+        ? { ok: true as const, devCode: (data.devCode as string | undefined) ?? null }
         : { ok: false as const, error: String(data.error ?? "Could not send the code.") };
     }, { errorTitle: "Could not send code" });
     if (result?.ok) {
       setStep("code");
       setCooldown(60);
+      setDevCode(result.devCode ?? null);
     }
   });
 
@@ -88,11 +90,15 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
       });
       const data = await response.json();
       return data.ok
-        ? { ok: true as const }
+        ? { ok: true as const, devCode: (data.devCode as string | undefined) ?? null }
         : { ok: false as const, error: String(data.error ?? "Could not resend.") };
     }, { errorTitle: "Could not resend" });
-    if (result?.ok) setCooldown(60);
-    else toastError("Could not resend", "Please wait a minute before trying again.");
+    if (result?.ok) {
+      setCooldown(60);
+      setDevCode(result.devCode ?? null);
+    } else {
+      toastError("Could not resend", "Please wait a minute before trying again.");
+    }
   };
 
   return (
@@ -101,6 +107,26 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
         <span className={`h-1.5 flex-1 rounded-full ${step === "phone" || step === "code" ? "bg-primary" : "bg-muted"}`} />
         <span className={`h-1.5 flex-1 rounded-full ${step === "code" ? "bg-primary" : "bg-muted"}`} />
       </div>
+
+      {step === "code" && devCode ? (
+        <p className="rounded-control border border-warning/50 bg-warning/5 px-3.5 py-2.5 text-[13px] text-muted-foreground">
+          <span className="font-medium text-foreground">Dev mode</span> — no Twilio configured, so
+          your code is{" "}
+          <span className="font-mono text-base tracking-[0.3em] text-foreground">{devCode}</span>
+          {" "}(
+          <button
+            type="button"
+            onClick={() => {
+              codeForm.setValue("code", devCode);
+              void codeForm.trigger("code");
+            }}
+            className="underline underline-offset-2"
+          >
+            fill it in
+          </button>
+          )
+        </p>
+      ) : null}
 
       {step === "phone" ? (
         <form onSubmit={onPhone} className="flex flex-col gap-4" noValidate>

@@ -6,12 +6,30 @@ import { getTwilioEnv } from "@/lib/supabase/env";
 import { OTP_ALLOWED_COUNTRY_CODES } from "@repo/experts-shared/constants";
 
 export type PhoneResult =
-  | { ok: true }
+  | { ok: true; devCode?: string }
   | { ok: false; error: string; retryAfterSeconds?: number };
 
 const START_COOLDOWN_SECONDS = 60;
 const START_HOURLY_LIMIT = 5;
 const CHECK_HOURLY_LIMIT = 8;
+
+/*
+ * Dev mock mode: with no Twilio credentials the service generates the code
+ * locally (returned as `devCode` + logged) instead of failing, so phone
+ * verification is fully testable without a paid Twilio Verify account.
+ * Never active in production builds — no credentials there means the
+ * explicit "not configured" error.
+ */
+const devCodes = new Map<string, { code: string; expiresAt: number }>();
+const DEV_CODE_TTL_MS = 10 * 60 * 1000;
+
+export function isDevOtpMode(): boolean {
+  return !getTwilioEnv() && process.env.NODE_ENV !== "production";
+}
+
+function randomCode(): string {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
 
 function twilioClient() {
   const env = getTwilioEnv();
@@ -87,7 +105,15 @@ export async function startVerification(phone: string): Promise<PhoneResult> {
   }
 
   const client = twilioClient();
-  if (!client) return { ok: false, error: "SMS verification is not configured yet." };
+  if (!client) {
+    if (isDevOtpMode()) {
+      const code = randomCode();
+      devCodes.set(phone, { code, expiresAt: Date.now() + DEV_CODE_TTL_MS });
+      console.info(`[dev-otp] verification code for ${phone}: ${code}`);
+      return { ok: true, devCode: code };
+    }
+    return { ok: false, error: "SMS verification is not configured yet." };
+  }
 
   try {
     const env = getTwilioEnv();
@@ -122,7 +148,27 @@ export async function checkVerification(
   }
 
   const client = twilioClient();
-  if (!client) return { ok: false, error: "SMS verification is not configured yet." };
+  if (!client) {
+    if (isDevOtpMode()) {
+      const entry = devCodes.get(phone);
+      if (!entry || entry.expiresAt < Date.now()) {
+        devCodes.delete(phone);
+        return { ok: false, error: "That code has expired. Send a new one." };
+      }
+      if (entry.code !== code) {
+        return { ok: false, error: "That code is not correct. Please try again." };
+      }
+      devCodes.delete(phone);
+
+      const { error } = await supabase
+        .from("profiles")
+        .update({ phone, phone_verified_at: new Date().toISOString() })
+        .eq("id", user.id);
+      if (error) return { ok: false, error: "Could not save the verification." };
+      return { ok: true };
+    }
+    return { ok: false, error: "SMS verification is not configured yet." };
+  }
 
   try {
     const env = getTwilioEnv();

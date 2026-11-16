@@ -1,28 +1,9 @@
 -- 0001_init.sql
 -- Extensions, RLS helpers, profiles (+ signup trigger), bans, deletion
 -- requests, OTP rate limiting.
-
-create or replace function public.is_active()
-returns boolean
-language sql
-stable
-as $$
-  select coalesce((
-    select true from public.profiles
-    where id = auth.uid() and status = 'active'
-  ), false);
-$$;
-
-create or replace function public.is_admin()
-returns boolean
-language sql
-stable
-as $$
-  select coalesce((
-    select true from public.profiles
-    where id = auth.uid() and role = 'admin'
-  ), false);
-$$;
+-- NOTE: profiles is created BEFORE the sql-language helpers below —
+-- `language sql` function bodies are validated at CREATE time, so the
+-- table must exist first. Policies are lazily evaluated and can come after.
 
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -44,6 +25,29 @@ create table public.profiles (
 
 create index profiles_role_idx on public.profiles (role);
 create index profiles_status_idx on public.profiles (status);
+
+-- RLS helpers (validated now that profiles exists; used by policies everywhere).
+create or replace function public.is_active()
+returns boolean
+language sql
+stable
+as $$
+  select coalesce((
+    select true from public.profiles
+    where id = auth.uid() and status = 'active'
+  ), false);
+$$;
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+as $$
+  select coalesce((
+    select true from public.profiles
+    where id = auth.uid() and role = 'admin'
+  ), false);
+$$;
 
 alter table public.profiles enable row level security;
 
