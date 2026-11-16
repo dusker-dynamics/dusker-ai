@@ -73,11 +73,23 @@ export async function getProfileBundle() {
 
   if (profileResult.error) throw new Error("Could not load your profile.");
 
-  const bundle: Record<string, unknown[]> = {};
+  // Tables keyed by user_id hold a single row per user — expose the row (or
+  // null) so tabs receive what their props expect; everything else stays an
+  // array. coding_profiles keeps the array shape: the resume tab unwraps it.
+  const SINGLE_ROW_TABLES = new Set<ProfileTable>([
+    "location_details",
+    "availability",
+    "work_preferences",
+    "communication_prefs",
+  ]);
+
+  const bundle: Record<string, unknown> = {};
   for (let i = 0; i < tables.length; i += 1) {
     const result = tableResults[i];
     if (!result) continue;
-    bundle[tables[i] as ProfileTable] = result.error ? [] : (result.data ?? []);
+    const rows = (result.data ?? []) as unknown[];
+    const table = tables[i] as ProfileTable;
+    bundle[table] = SINGLE_ROW_TABLES.has(table) ? (rows[0] ?? null) : rows;
   }
 
   return {
