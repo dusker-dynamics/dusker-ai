@@ -39,7 +39,7 @@ export function SignupForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <Field label="Full legal name" required error={form.formState.errors.fullName?.message} htmlFor="fullName">
-        <Input id="fullName" autoComplete="name" placeholder="Aditya Maurya" {...form.register("fullName")} />
+        <Input id="fullName" autoComplete="name" {...form.register("fullName")} />
       </Field>
       <Field label="Email" required error={form.formState.errors.email?.message} htmlFor="email">
         <Input id="email" type="email" autoComplete="email" placeholder="you@example.com" {...form.register("email")} />

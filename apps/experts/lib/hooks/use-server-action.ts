@@ -27,6 +27,11 @@ export function useServerAction() {
         }
         return result;
       } catch (error) {
+        // redirect()/notFound() inside a server action reach the client as
+        // control-flow errors — they are not failures. Re-throw them so Next
+        // performs the navigation instead of toasting "NEXT_REDIRECT".
+        const digest = (error as { digest?: string } | null)?.digest;
+        if (typeof digest === "string" && digest.startsWith("NEXT_")) throw error;
         toastError(
           options?.errorTitle ?? "Something went wrong",
           error instanceof Error ? error.message : undefined,

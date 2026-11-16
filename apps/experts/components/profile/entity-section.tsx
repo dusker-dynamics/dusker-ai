@@ -74,7 +74,7 @@ export function EntitySection({
   const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
-    <section id={`section-${table}`} className="flex scroll-mt-20 flex-col gap-3">
+    <section id={`section-${table}`} className="flex scroll-mt-20 flex-col gap-4">
       <div className="flex items-center justify-between">
         <h3 className="text-[15px] font-medium">{title}</h3>
         <Button variant="ghost" size="sm" onClick={() => setAdding(true)} disabled={adding}>
@@ -102,7 +102,7 @@ export function EntitySection({
           ) : (
             <div
               key={item.id}
-              className="flex items-start justify-between gap-3 rounded-control border border-border px-3.5 py-3"
+              className="flex items-start justify-between gap-2 rounded-control border border-border px-3.5 py-3"
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{titleOf(item)}</p>
@@ -110,7 +110,7 @@ export function EntitySection({
                   <p className="mt-0.5 text-[13px] text-muted-foreground">{subtitleOf(item)}</p>
                 ) : null}
               </div>
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex shrink-0 items-center gap-2">
                 <Button variant="ghost" size="sm" onClick={() => setEditingId(item.id)}>
                   Edit
                 </Button>

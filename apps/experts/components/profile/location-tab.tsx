@@ -76,7 +76,7 @@ export function LocationTab({ location }: { location: LocationRow | null }) {
           : "Where you are legally authorized to work."
       }
     >
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8">
         <fieldset className="flex flex-col gap-4">
           <legend className="text-sm font-medium">Location of residence</legend>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -86,13 +86,13 @@ export function LocationTab({ location }: { location: LocationRow | null }) {
               </Select>
             </Field>
             <Field label="State / Province / Region" required error={form.formState.errors.state?.message} htmlFor="state">
-              <Input id="state" placeholder="Rajasthan" {...form.register("state")} />
+              <Input id="state" {...form.register("state")} />
             </Field>
             <Field label="City" required error={form.formState.errors.city?.message} htmlFor="city">
-              <Input id="city" placeholder="Ajmer" {...form.register("city")} />
+              <Input id="city" {...form.register("city")} />
             </Field>
             <Field label="Postal code" error={form.formState.errors.postalCode?.message} htmlFor="postalCode">
-              <Input id="postalCode" placeholder="305001" {...form.register("postalCode")} />
+              <Input id="postalCode" {...form.register("postalCode")} />
             </Field>
           </div>
         </fieldset>

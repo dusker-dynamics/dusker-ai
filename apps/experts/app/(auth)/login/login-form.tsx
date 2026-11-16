@@ -38,7 +38,7 @@ export function LoginForm({ next }: { next?: string }) {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <Button variant="secondary" size="lg" className="w-full" onClick={onGoogle} disabled={pending}>
         Continue with Google
       </Button>

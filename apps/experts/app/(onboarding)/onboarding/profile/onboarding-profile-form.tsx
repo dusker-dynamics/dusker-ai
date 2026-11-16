@@ -107,7 +107,7 @@ export function OnboardingProfileForm({
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-10">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
         <Field label="Full legal name" required error={form.formState.errors.fullName?.message} htmlFor="onbFullName">
           <Input id="onbFullName" autoComplete="name" {...form.register("fullName")} />
@@ -134,7 +134,7 @@ export function OnboardingProfileForm({
         <Checkbox label="I don't have a LinkedIn" {...form.register("linkedinNoAccount")} />
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2">
         <p className="text-sm font-medium">
           Resume <span className="text-destructive">*</span>
         </p>
@@ -209,13 +209,13 @@ export function OnboardingProfileForm({
           `${String(item.start_year ?? "")}–${item.end_year ? String(item.end_year) : "Present"}${item.city ? ` · ${String(item.city)}` : ""}`
         }
         fields={[
-          { name: "company", label: "Company", type: "text", required: true, placeholder: "Company name" },
-          { name: "role", label: "Role", type: "text", required: true, placeholder: "Software Engineer" },
+          { name: "company", label: "Company", type: "text", required: true },
+          { name: "role", label: "Role", type: "text", required: true },
           { name: "startYear", label: "Start year", type: "year", required: true },
           { name: "endYear", label: "End year", type: "endYear" },
-          { name: "city", label: "City", type: "text", placeholder: "Ajmer" },
-          { name: "country", label: "Country", type: "text", placeholder: "India" },
-          { name: "description", label: "Description", type: "textarea", wide: true, placeholder: "What did you work on?" },
+          { name: "city", label: "City", type: "text" },
+          { name: "country", label: "Country", type: "text" },
+          { name: "description", label: "Description", type: "textarea", wide: true },
         ]}
       />
 
@@ -230,16 +230,16 @@ export function OnboardingProfileForm({
           `${String(item.degree ?? "")} · ${String(item.start_year ?? "")}–${String(item.end_year ?? "")}`
         }
         fields={[
-          { name: "school", label: "School", type: "text", required: true, placeholder: "IIT Delhi" },
-          { name: "degree", label: "Degree", type: "text", required: true, placeholder: "B.Tech, Computer Science" },
+          { name: "school", label: "School", type: "text", required: true },
+          { name: "degree", label: "Degree", type: "text", required: true },
           { name: "startYear", label: "Start year", type: "year", required: true },
           { name: "endYear", label: "End year", type: "year", required: true },
-          { name: "major", label: "Major", type: "text", placeholder: "Computer Science" },
-          { name: "gpa", label: "GPA", type: "number", placeholder: "8.7" },
+          { name: "major", label: "Major", type: "text" },
+          { name: "gpa", label: "GPA", type: "number" },
         ]}
       />
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4">
         <Button type="submit" size="lg" disabled={pending}>
           {pending ? "Saving…" : "Save & continue"}
         </Button>

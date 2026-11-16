@@ -82,7 +82,7 @@ export function WorkAuthorizationForm({ location }: { location: LocationRow | nu
 
   return (
     <FormSection title="Location & work authorization">
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8">
         <fieldset className="flex flex-col gap-4">
           <legend className="text-sm font-medium">Location of residence</legend>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -92,13 +92,13 @@ export function WorkAuthorizationForm({ location }: { location: LocationRow | nu
               </Select>
             </Field>
             <Field label="State / Province / Region" required error={form.formState.errors.state?.message} htmlFor="onbState">
-              <Input id="onbState" placeholder="Rajasthan" {...form.register("state")} />
+              <Input id="onbState" {...form.register("state")} />
             </Field>
             <Field label="City" required error={form.formState.errors.city?.message} htmlFor="onbCity">
-              <Input id="onbCity" placeholder="Ajmer" {...form.register("city")} />
+              <Input id="onbCity" {...form.register("city")} />
             </Field>
             <Field label="Postal code" error={form.formState.errors.postalCode?.message} htmlFor="onbPostal">
-              <Input id="onbPostal" placeholder="305001" {...form.register("postalCode")} />
+              <Input id="onbPostal" {...form.register("postalCode")} />
             </Field>
           </div>
         </fieldset>

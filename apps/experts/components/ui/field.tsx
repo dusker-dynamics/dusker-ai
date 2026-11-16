@@ -26,10 +26,10 @@ export function Field({
   children,
 }: FieldProps) {
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("flex flex-col gap-2", className)}>
       <label
         htmlFor={htmlFor}
-        className="text-[13px] font-medium text-foreground"
+        className="text-sm font-medium text-foreground"
       >
         {label}
         {required ? <span aria-hidden="true" className="text-destructive"> *</span> : null}
@@ -60,7 +60,7 @@ export function FormSection({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <h2 className="text-lg font-medium tracking-[-0.01em]">{title}</h2>
           {description ? (
             <p className="max-w-prose text-sm text-muted-foreground">{description}</p>

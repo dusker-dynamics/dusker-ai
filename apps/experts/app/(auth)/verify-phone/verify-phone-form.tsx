@@ -115,7 +115,7 @@ export function VerifyPhoneForm({
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {step === "code" && devCode ? (
         <p className="rounded-control border border-warning/50 bg-warning/5 px-3.5 py-2.5 text-[13px] text-muted-foreground">
           <span className="font-medium text-foreground">Dev mode</span> — no Twilio configured, so

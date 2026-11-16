@@ -89,12 +89,12 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
             `${String(item.degree ?? "")} · ${String(item.start_year ?? "")}–${String(item.end_year ?? "")}`
           }
           fields={[
-            { name: "school", label: "School", type: "text", required: true, placeholder: "IIT Delhi" },
-            { name: "degree", label: "Degree", type: "text", required: true, placeholder: "B.Tech, Computer Science" },
+            { name: "school", label: "School", type: "text", required: true },
+            { name: "degree", label: "Degree", type: "text", required: true },
             { name: "startYear", label: "Start year", type: "year", required: true },
             { name: "endYear", label: "End year", type: "year", required: true },
-            { name: "major", label: "Major", type: "text", placeholder: "Computer Science" },
-            { name: "gpa", label: "GPA", type: "number", placeholder: "8.7" },
+            { name: "major", label: "Major", type: "text" },
+            { name: "gpa", label: "GPA", type: "number" },
           ]}
         />
 
@@ -109,13 +109,13 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
             `${String(item.start_year ?? "")}–${item.end_year ? String(item.end_year) : "Present"}${item.city ? ` · ${String(item.city)}` : ""}`
           }
           fields={[
-            { name: "company", label: "Company", type: "text", required: true, placeholder: "Company name" },
-            { name: "role", label: "Role", type: "text", required: true, placeholder: "Software Engineer" },
+            { name: "company", label: "Company", type: "text", required: true },
+            { name: "role", label: "Role", type: "text", required: true },
             { name: "startYear", label: "Start year", type: "year", required: true },
             { name: "endYear", label: "End year", type: "endYear" },
-            { name: "city", label: "City", type: "text", placeholder: "Ajmer" },
-            { name: "country", label: "Country", type: "text", placeholder: "India" },
-            { name: "description", label: "Description", type: "textarea", wide: true, placeholder: "What did you work on?" },
+            { name: "city", label: "City", type: "text" },
+            { name: "country", label: "Country", type: "text" },
+            { name: "description", label: "Description", type: "textarea", wide: true },
           ]}
         />
 
@@ -130,10 +130,10 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
             `${String(item.start_year ?? "")}–${item.end_year ? String(item.end_year) : "Present"}`
           }
           fields={[
-            { name: "name", label: "Project name", type: "text", required: true, placeholder: "Project name" },
+            { name: "name", label: "Project name", type: "text", required: true },
             { name: "startYear", label: "Start year", type: "year", required: true },
             { name: "endYear", label: "End year", type: "endYear" },
-            { name: "description", label: "Description", type: "textarea", wide: true, placeholder: "What is it and what did you build?" },
+            { name: "description", label: "Description", type: "textarea", wide: true },
           ]}
         />
 
@@ -148,8 +148,8 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
             [item.venue ? String(item.venue) : "", String(item.year ?? "")].filter(Boolean).join(" · ")
           }
           fields={[
-            { name: "title", label: "Title", type: "text", required: true, placeholder: "Publication title" },
-            { name: "venue", label: "Venue / publisher", type: "text", placeholder: "Journal or conference" },
+            { name: "title", label: "Title", type: "text", required: true },
+            { name: "venue", label: "Venue / publisher", type: "text" },
             { name: "year", label: "Year", type: "year", required: true },
             { name: "link", label: "Link", type: "url", placeholder: "https://" },
             { name: "description", label: "Description", type: "textarea", wide: true },
@@ -167,8 +167,8 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
             [item.issuer ? String(item.issuer) : "", String(item.year ?? "")].filter(Boolean).join(" · ")
           }
           fields={[
-            { name: "name", label: "Name", type: "text", required: true, placeholder: "AWS Solutions Architect" },
-            { name: "issuer", label: "Issuer", type: "text", placeholder: "Amazon" },
+            { name: "name", label: "Name", type: "text", required: true },
+            { name: "issuer", label: "Issuer", type: "text" },
             { name: "year", label: "Year", type: "year", required: true },
             { name: "link", label: "Link", type: "url", placeholder: "https://" },
           ]}
@@ -185,8 +185,8 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
             [item.issuer ? String(item.issuer) : "", String(item.year ?? "")].filter(Boolean).join(" · ")
           }
           fields={[
-            { name: "title", label: "Title", type: "text", required: true, placeholder: "Award title" },
-            { name: "issuer", label: "Issuer", type: "text", placeholder: "Awarded by" },
+            { name: "title", label: "Title", type: "text", required: true },
+            { name: "issuer", label: "Issuer", type: "text" },
             { name: "year", label: "Year", type: "year", required: true },
             { name: "description", label: "Description", type: "textarea", wide: true },
           ]}
@@ -215,7 +215,7 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
                 { value: "other", label: "Other" },
               ],
             },
-            { name: "label", label: "Label (optional)", type: "text", placeholder: "e.g. Dribbble" },
+            { name: "label", label: "Label (optional)", type: "text" },
             { name: "url", label: "URL", type: "url", required: true, placeholder: "https://" },
           ]}
         />
