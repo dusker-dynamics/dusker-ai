@@ -45,16 +45,3 @@ export function formatPostDate(value: string) {
     timeZone: "UTC",
   }).format(new Date(`${value}T00:00:00Z`));
 }
-
-export async function getReadingTime(post: BlogPost) {
-  const source = await post.data.getText("raw");
-  const words = source
-    .replace(/^---[\s\S]*?---/, "")
-    .replace(/```[\s\S]*?```/g, "")
-    .replace(/<[^>]+>/g, "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-
-  return Math.max(1, Math.ceil(words / 220));
-}

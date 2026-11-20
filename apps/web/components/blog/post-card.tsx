@@ -6,10 +6,9 @@ import { formatPostDate, type BlogPost } from "@/lib/blog";
 
 type PostCardProps = {
   post: BlogPost;
-  readingTime?: number;
 };
 
-export function PostCard({ post, readingTime }: PostCardProps) {
+export function PostCard({ post }: PostCardProps) {
   return (
     <article className="h-full">
       <Link
@@ -41,7 +40,6 @@ export function PostCard({ post, readingTime }: PostCardProps) {
             <time dateTime={post.data.publishedAt}>
               {formatPostDate(post.data.publishedAt)}
             </time>
-            {readingTime ? <span>{readingTime} min read</span> : null}
             <HugeiconsIcon
               icon={ArrowRight01Icon}
               size={16}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PostCard } from "@/components/blog/post-card";
-import { getPublishedPosts, getReadingTime } from "@/lib/blog";
+import { getPublishedPosts } from "@/lib/blog";
 
 export const metadata = createPageMetadata({
   path: "/blogs",
@@ -34,18 +34,10 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
     ? (category as (typeof categories)[number])
     : "View all";
   const posts = getPublishedPosts();
-  const postsWithReadingTime = await Promise.all(
-    posts.map(async (post) => ({
-      post,
-      readingTime: await getReadingTime(post),
-    })),
-  );
   const featured =
-    postsWithReadingTime.find(({ post }) =>
-      post.data.tags.includes("benchmarks"),
-    ) ?? postsWithReadingTime[0];
-  const articles = postsWithReadingTime.filter(({ post }) => {
-    const isNotFeatured = post.url !== featured?.post.url;
+    posts.find((post) => post.data.tags.includes("benchmarks")) ?? posts[0];
+  const articles = posts.filter((post) => {
+    const isNotFeatured = post.url !== featured?.url;
     const isInCategory =
       activeCategory === "View all" || post.data.category === activeCategory;
 
@@ -69,13 +61,13 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
           <section className="mt-10 sm:mt-12" aria-labelledby="featured-title">
             <article>
               <Link
-                href={featured.post.url}
+                href={featured.url}
                 className="group grid overflow-hidden rounded-menu border border-border bg-surface-raised text-foreground transition-colors hover:border-primary-ink/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:grid-cols-[0.9fr_1.1fr]"
               >
                 <div className="relative aspect-[1.9/1] overflow-hidden bg-surface md:aspect-auto md:min-h-72">
-                  {featured.post.data.image ? (
+                  {featured.data.image ? (
                     <Image
-                      src={featured.post.data.image}
+                      src={featured.data.image}
                       alt=""
                       fill
                       priority
@@ -87,17 +79,16 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                 <div className="flex flex-col justify-center p-6 sm:p-8">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-muted-foreground">
                     <span className="rounded-control bg-primary-soft px-2.5 py-1 text-primary-ink">Featured</span>
-                    <span>{featured.post.data.category}</span>
-                    <span>{featured.readingTime} min read</span>
+                    <span>{featured.data.category}</span>
                   </div>
                   <h2
                     id="featured-title"
                     className="mt-4 max-w-xl text-balance text-[26px] font-medium leading-tight tracking-[-0.025em] text-foreground transition-colors group-hover:text-primary-ink sm:text-[30px]"
                   >
-                    {featured.post.data.title}
+                    {featured.data.title}
                   </h2>
                   <p className="mt-3 line-clamp-2 max-w-xl text-[15px] leading-6 text-muted-foreground">
-                    {featured.post.data.description}
+                    {featured.data.description}
                   </p>
                   <span className="mt-6 inline-flex min-h-11 w-fit items-center gap-3 rounded-control bg-primary-soft px-4 font-mono text-xs text-primary-ink">
                     Read article
@@ -146,12 +137,8 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
           <h2 className="mb-6 text-2xl font-medium tracking-[-0.025em]">Latest articles</h2>
           {articles.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {articles.map(({ post, readingTime }) => (
-                <PostCard
-                  key={post.url}
-                  post={post}
-                  readingTime={readingTime}
-                />
+              {articles.map((post) => (
+                <PostCard key={post.url} post={post} />
               ))}
             </div>
           ) : (

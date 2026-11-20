@@ -14,7 +14,6 @@ import {
   blog,
   formatPostDate,
   getPublishedPosts,
-  getReadingTime,
 } from "@/lib/blog";
 import { getMDXComponents } from "@/mdx-components";
 
@@ -61,7 +60,6 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
   const index = posts.findIndex((item) => item.url === post.url);
   const newer = index > 0 ? posts[index - 1] : undefined;
   const older = index >= 0 ? posts[index + 1] : undefined;
-  const readingTime = await getReadingTime(post);
   const MDX = post.data.body;
 
   return (
@@ -103,8 +101,6 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
                 <time dateTime={post.data.publishedAt}>
                   {formatPostDate(post.data.publishedAt)}
                 </time>
-                <span aria-hidden="true"> · </span>
-                {readingTime} min read
               </p>
             </div>
           </div>
