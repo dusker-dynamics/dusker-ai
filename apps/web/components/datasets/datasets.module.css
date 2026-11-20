@@ -1,0 +1,172 @@
+.page {
+  --dataset-orange: #f66c53;
+  --dataset-peach: #f9c4a1;
+  --dataset-blue: #395ac9;
+  --dataset-deep-blue: #294aab;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.sampleCard {
+  position: relative;
+  isolation: isolate;
+  background: var(--surface-raised);
+}
+
+.sampleCard::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 108% 112%,
+    var(--dataset-deep-blue) 0%,
+    var(--dataset-blue) 15%,
+    var(--dataset-orange) 34%,
+    var(--dataset-peach) 48%,
+    transparent 72%
+  );
+  opacity: 0.06;
+  transition: opacity 240ms ease;
+}
+
+.sampleCard:is(:hover, :focus-within)::before {
+  opacity: 0.28;
+}
+
+.sampleCard::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: url("/images/datasets/grain-field.svg") bottom right / 200% auto
+    no-repeat;
+  opacity: 0.08;
+  mix-blend-mode: soft-light;
+}
+
+.libraryCard {
+  position: relative;
+  isolation: isolate;
+  transition: border-color 220ms ease;
+}
+
+.libraryCard::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 8px,
+    color-mix(in srgb, var(--dataset-blue) 18%, transparent) 8px 9px
+  );
+  mask-image: radial-gradient(ellipse at bottom right, black, transparent 65%);
+  opacity: 0.27;
+  transition: opacity 220ms ease;
+}
+
+.libraryCard:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--dataset-blue) 35%, var(--border));
+}
+
+.libraryCard:is(:hover, :focus-within)::before {
+  opacity: 0.4;
+}
+
+.comingSoonCard {
+  position: relative;
+  isolation: isolate;
+  transition: border-color 220ms ease;
+}
+
+.comingSoonCard::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 7px,
+    color-mix(in srgb, var(--dataset-blue) 24%, transparent) 7px 8px
+  );
+  mask-image: radial-gradient(ellipse at top right, black, transparent 65%);
+  opacity: 0.24;
+  transition: opacity 220ms ease;
+}
+
+.comingSoonCard::after {
+  content: "";
+  position: absolute;
+  inset: 0 20% auto;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--dataset-peach),
+    var(--dataset-blue),
+    transparent
+  );
+  opacity: 0.45;
+  transform: scaleX(0.65);
+  transition:
+    transform 240ms ease,
+    opacity 240ms ease;
+}
+
+.comingSoonCard:hover {
+  border-color: color-mix(in srgb, var(--dataset-blue) 35%, var(--border));
+}
+
+.comingSoonCard:hover::before {
+  opacity: 0.6;
+}
+
+.comingSoonCard:hover::after {
+  opacity: 0.8;
+  transform: scaleX(1);
+}
+
+.developmentMark {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border: 1px solid var(--dataset-orange);
+  transform: rotate(45deg);
+}
+
+.exploreCta {
+  position: relative;
+  isolation: isolate;
+}
+
+.exploreCta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: url("/images/datasets/grain-field.svg") right center / auto 180%
+    no-repeat;
+  opacity: 0.16;
+  mask-image: linear-gradient(90deg, transparent 20%, black);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .libraryCard,
+  .libraryCard::before,
+  .sampleCard::before,
+  .comingSoonCard,
+  .comingSoonCard::before,
+  .comingSoonCard::after {
+    transition: none;
+  }
+}

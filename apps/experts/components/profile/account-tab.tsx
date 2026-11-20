@@ -32,7 +32,7 @@ export function AccountTab({
   justVerified?: boolean;
 }) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
   const inputId = "avatar-file-input";
 
   const onAvatar = async (fileList: FileList | null) => {
@@ -100,7 +100,8 @@ export function AccountTab({
   });
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
+      {error ? <p role="alert" className="rounded-control border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</p> : null}
       <FormSection title="Avatar" description="PNG, JPG or GIF, up to 2MB. Shown next to your name.">
         <div className="flex items-center gap-4">
           {profile.avatar_path ? (
@@ -108,10 +109,10 @@ export function AccountTab({
             <img
               src={`/api/avatar?p=${encodeURIComponent(profile.avatar_path)}`}
               alt="Your avatar"
-              className="size-16 rounded-full object-cover"
+              className="size-16 rounded-control object-cover"
             />
           ) : (
-            <span className="flex size-16 items-center justify-center rounded-full bg-primary text-lg font-medium text-primary-foreground">
+            <span className="flex size-16 items-center justify-center rounded-control bg-muted text-lg font-medium text-foreground">
               {initials(profile.full_name)}
             </span>
           )}
@@ -126,7 +127,8 @@ export function AccountTab({
               id={inputId}
               type="file"
               accept="image/jpeg,image/png,image/gif"
-              className="hidden"
+              disabled={pending}
+              className="sr-only"
               onChange={(event) => {
                 void onAvatar(event.target.files);
                 event.target.value = "";
@@ -216,7 +218,8 @@ export function AccountTab({
         )}
       </FormSection>
 
-      <Dialog open={deletionOpen} onClose={() => setDeletionOpen(false)} title="Request account deletion">
+      <Dialog open={deletionOpen} onClose={() => { if (!pending) setDeletionOpen(false); }} title="Request account deletion">
+        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
         <form onSubmit={onDelete} noValidate className="flex flex-col gap-4">
           <Field
             label="Why are you leaving? (helps us improve)"
@@ -233,7 +236,7 @@ export function AccountTab({
             <Button type="submit" variant="destructive" disabled={pending}>
               {pending ? "Sending…" : "Send request"}
             </Button>
-            <Button variant="ghost" onClick={() => setDeletionOpen(false)}>
+            <Button variant="ghost" disabled={pending} onClick={() => setDeletionOpen(false)}>
               Cancel
             </Button>
           </div>

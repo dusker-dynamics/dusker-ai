@@ -52,13 +52,13 @@ export default async function ApplicationDetailPage({
   const opportunity = application.opportunity;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 py-8 sm:px-8">
+    <div className="page-container max-w-3xl">
       <header className="flex flex-col gap-2">
         <Link href="/home" className="text-[13px] text-muted-foreground underline-offset-2 hover:underline">
           ← Dashboard
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-medium tracking-[-0.02em]">
+          <h1 className="page-heading">
             {String(opportunity?.title ?? "Application")}
           </h1>
           <Badge tone={STATUS_TONES[application.status] ?? "neutral"}>

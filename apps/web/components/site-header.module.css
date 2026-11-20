@@ -1,0 +1,133 @@
+.header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--border);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.header[data-scrolled="true"]::after {
+  opacity: 0.6;
+}
+
+.navItem {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--shape-control);
+  color: var(--muted-foreground);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+.navItem:hover,
+.navItem[aria-current="page"],
+.navItem[aria-expanded="true"] {
+  color: var(--foreground);
+}
+.navItem::after {
+  content: "";
+  position: absolute;
+  inset: auto 14px 6px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+.navItem[aria-current="page"]::after,
+.navItem[aria-expanded="true"]::after {
+  transform: scaleX(1);
+}
+.navItem:focus-visible,
+.contactAction:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.contactAction {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--shape-control);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  transition: border-color 180ms ease;
+}
+.contactLabel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+}
+.contactArrow {
+  display: grid;
+  width: 38px;
+  flex-shrink: 0;
+  place-items: center;
+  border-left: 1px dashed var(--border-strong);
+  background: color-mix(in srgb, var(--ambient-blue) 4%, var(--background));
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.contactArrow svg {
+  transition: transform 180ms ease;
+}
+.contactAction:hover {
+  border-color: var(--foreground);
+}
+.contactAction:hover .contactArrow {
+  color: var(--ambient-blue);
+  background: color-mix(in srgb, var(--ambient-blue) 8%, var(--background));
+}
+.contactAction:hover .contactArrow svg {
+  transform: translate(1px, -1px);
+}
+
+.dropdownLink {
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+.dropdownLink svg {
+  opacity: 0;
+  transform: translateX(-3px);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+.dropdownLink:is(:hover, :focus-visible) svg {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (hover: hover) {
+  .navItem:hover::after {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header::after,
+  .navItem,
+  .navItem::after,
+  .contactAction,
+  .contactArrow,
+  .contactArrow svg,
+  .dropdownLink,
+  .dropdownLink svg {
+    transition: none;
+  }
+  .contactAction:hover .contactArrow svg {
+    transform: none;
+  }
+}

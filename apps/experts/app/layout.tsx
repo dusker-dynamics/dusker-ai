@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Toaster } from "@/components/toast/toaster";
+import { TooltipProvider } from "@/components/ui/shadcn/tooltip";
 import { siteConfig } from "@/config/site";
 import "@fontsource-variable/space-grotesk";
 import "./globals.css";
@@ -39,8 +40,10 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="min-h-svh">
-        {children}
-        <Toaster />
+        <TooltipProvider>
+          {children}
+          <Toaster />
+        </TooltipProvider>
       </body>
     </html>
   );

@@ -5,17 +5,17 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "action-button bg-primary text-primary-foreground hover:bg-primary-hover disabled:hover:bg-primary",
+    "bg-primary text-primary-foreground hover:bg-primary-hover disabled:hover:bg-primary",
   secondary:
     "border border-border-strong bg-transparent text-foreground hover:bg-surface-hover",
-  ghost: "text-foreground hover:bg-surface-hover",
+  ghost: "bg-transparent text-foreground hover:bg-surface-hover",
   destructive: "bg-destructive text-white hover:bg-destructive/90",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-[13px]",
-  md: "h-11 px-4 text-sm",
-  lg: "h-12 px-6 text-[15px]",
+  sm: "min-h-11 px-3 text-sm md:min-h-9",
+  md: "min-h-11 px-4 text-sm md:min-h-10",
+  lg: "min-h-11 px-4 text-sm",
 };
 
 export function buttonClass(
@@ -24,7 +24,7 @@ export function buttonClass(
   extra?: string,
 ): string {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-control font-medium",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium",
     "transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     "disabled:cursor-not-allowed disabled:opacity-60",
     variantClasses[variant],

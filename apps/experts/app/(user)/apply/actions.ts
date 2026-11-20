@@ -13,12 +13,13 @@ export type ActionResult = { ok: boolean; error?: string };
 
 export async function startApplicationAction(opportunityId: string): Promise<ActionResult> {
   const result = await startApplication(opportunityId);
+  if (result.ok) revalidatePath("/", "layout");
   return result.ok ? { ok: true } : { ok: false, error: result.error };
 }
 
 export async function withdrawApplicationAction(applicationId: string): Promise<ActionResult> {
   const result = await withdrawApplication(applicationId);
-  if (result.ok) revalidatePath(`/applications/${applicationId}`);
+  if (result.ok) revalidatePath("/", "layout");
   return result.ok ? { ok: true } : { ok: false, error: result.error };
 }
 
@@ -28,14 +29,14 @@ export async function completeStepAction(
   payload: Record<string, unknown>,
 ): Promise<ActionResult> {
   const result = await completeStep(opportunityId, stepTemplateId, payload);
+  if (result.ok) revalidatePath("/", "layout");
   return result.ok ? { ok: true } : { ok: false, error: result.error };
 }
 
 export async function submitApplicationAction(opportunityId: string): Promise<ActionResult> {
   const result = await submitApplication(opportunityId);
   if (result.ok) {
-    revalidatePath("/home");
-    revalidatePath("/explore");
+    revalidatePath("/", "layout");
   }
   return result.ok ? { ok: true } : { ok: false, error: result.error };
 }
@@ -44,5 +45,10 @@ export async function toggleSavedAction(
   opportunityId: string,
 ): Promise<{ ok: boolean; saved?: boolean; error?: string }> {
   const result = await toggleSaved(opportunityId);
+  if (result.ok) {
+    revalidatePath("/home");
+    revalidatePath("/explore");
+    revalidatePath("/jobs/[slug]", "page");
+  }
   return result.ok ? { ok: true, saved: result.saved } : { ok: false, error: result.error };
 }

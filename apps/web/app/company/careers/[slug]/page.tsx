@@ -11,6 +11,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ApplyDialog } from "@/components/careers/apply-dialog";
+import styles from "@/components/careers/careers.module.css";
+import catalogStyles from "@/components/datasets/datasets.module.css";
 import { BreadcrumbStructuredData } from "@/components/seo/structured-data";
 import { createPageMetadata } from "@/lib/seo";
 import {
@@ -63,7 +65,7 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
   }).format(new Date(position.postedAt));
 
   return (
-    <article className="bg-background text-foreground">
+    <article className={`${catalogStyles.page} bg-background text-foreground`}>
       <BreadcrumbStructuredData
         items={[
           { name: "Home", path: "/" },
@@ -74,9 +76,12 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
           },
         ]}
       />
-      <header className="mx-auto w-full max-w-[1200px] px-5 pb-10 pt-12 sm:px-8 sm:pb-14 sm:pt-16 lg:px-10">
+      <header className="mx-auto w-full max-w-[1320px] px-5 pb-10 pt-12 sm:px-8 sm:pb-14 sm:pt-16 lg:px-10">
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
-          <Link href="/company/careers" className="inline-flex min-h-11 items-center rounded-sm hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink">
+          <Link
+            href="/company/careers"
+            className="inline-flex min-h-11 items-center rounded-sm hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink"
+          >
             Careers
           </Link>
           <HugeiconsIcon
@@ -93,7 +98,7 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
             <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
               {position.id}
             </p>
-            <h1 className="mt-4 max-w-3xl text-balance text-[44px] font-medium leading-[1.1] tracking-[-0.04em] sm:text-[52px]">
+            <h1 className="mt-4 max-w-3xl text-balance text-[36px] font-medium leading-[1.1] tracking-[-0.04em] sm:text-[52px]">
               {position.title}
             </h1>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm leading-6 text-muted-foreground">
@@ -135,17 +140,30 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
       </header>
 
       <div className="border-t border-border">
-        <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,45rem)_18rem] lg:justify-between lg:gap-12 lg:px-10">
-          <div className="prose w-full max-w-[45rem] text-base leading-7 prose-headings:font-medium prose-headings:tracking-[-0.025em] prose-headings:text-foreground prose-h2:text-[30px] prose-h3:text-[22px] prose-p:text-muted-foreground prose-a:text-primary-ink prose-strong:text-foreground prose-li:text-muted-foreground">
+        <div className="mx-auto grid w-full max-w-[1320px] items-start gap-6 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8 lg:px-10">
+          <div
+            className={`${styles.description} min-w-0 rounded-panel border border-border bg-surface-raised p-6 sm:p-10 lg:p-12`}
+          >
             <Description />
           </div>
 
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-lg border border-border bg-surface-raised p-6">
+            <div
+              className={`${catalogStyles.libraryCard} overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-6`}
+            >
+              <p className="mb-3 font-mono text-xs text-muted-foreground">
+                At a glance
+              </p>
               <h2 className="text-xl font-medium tracking-[-0.02em]">
                 Role overview
               </h2>
               <dl className="mt-5 divide-y divide-border text-sm leading-6">
+                <div className="py-4">
+                  <dt className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                    Location
+                  </dt>
+                  <dd className="mt-1.5">{position.location}</dd>
+                </div>
                 <div className="py-4">
                   <dt className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
                     Workplace
@@ -186,13 +204,16 @@ export default async function CareerPositionPage({ params }: CareerPageProps) {
                   email={position.applyEmail}
                 />
               </div>
+              <p className="mt-4 text-sm leading-6 text-muted-foreground">
+                Email your resume and work links.
+              </p>
             </div>
           </aside>
         </div>
       </div>
 
       <div className="border-t border-border">
-        <div className="mx-auto w-full max-w-[1200px] px-5 py-6 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-[1320px] px-5 py-6 sm:px-8 lg:px-10">
           <Link
             href="/company/careers"
             className="inline-flex min-h-12 items-center gap-2 rounded-sm font-mono text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ink"

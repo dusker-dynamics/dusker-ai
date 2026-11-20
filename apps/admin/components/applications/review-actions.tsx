@@ -9,36 +9,56 @@ import { applicationReviewSchema } from "@repo/experts-shared/schemas";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
-import { Textarea } from "@/components/ui/inputs";
+import { Select, Textarea } from "@/components/ui/inputs";
 import { toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import { setApplicationStatusAction } from "@/app/(admin)/applications/actions";
+import { FormError } from "@/components/ui/form-error";
 
 type Values = z.input<typeof applicationReviewSchema>;
+type ReviewStatus = "in_review" | "accepted" | "rejected";
 
-const ACTIONS = [
+const ACTIONS: Array<{
+  status: ReviewStatus;
+  label: string;
+  variant: "secondary" | "primary" | "destructive";
+  confirmTitle: string;
+  confirmBody: string;
+}> = [
   {
-    status: "in_review" as const,
+    status: "in_review",
     label: "Move to review",
-    variant: "secondary" as const,
+    variant: "secondary",
     confirmTitle: "Move to review?",
-    confirmBody: "The candidate gets an in-app + email notification that their application is in review.",
+    confirmBody:
+      "The candidate gets an in-app + email notification that their application is in review.",
   },
   {
-    status: "accepted" as const,
+    status: "accepted",
     label: "Accept",
-    variant: "primary" as const,
+    variant: "primary",
     confirmTitle: "Accept this application?",
-    confirmBody: "The candidate is notified in-app and by email. Make sure your team follows up personally.",
+    confirmBody:
+      "The candidate is notified in-app and by email. Make sure your team follows up personally.",
   },
   {
-    status: "rejected" as const,
+    status: "rejected",
     label: "Reject",
-    variant: "destructive" as const,
+    variant: "destructive",
     confirmTitle: "Reject this application?",
-    confirmBody: "The candidate is notified in-app and by email. Add a kind, professional note below.",
+    confirmBody:
+      "The candidate is notified in-app and by email. Add a kind, professional note below.",
   },
 ];
+
+const STATUS_LABELS: Record<string, string> = {
+  in_progress: "In progress",
+  submitted: "Submitted",
+  in_review: "In review",
+  accepted: "Accepted",
+  rejected: "Rejected",
+  withdrawn: "Withdrawn",
+};
 
 export function ReviewActions({
   applicationId,
@@ -50,7 +70,10 @@ export function ReviewActions({
   currentNote: string;
 }) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
+  const [next, setNext] = useState<ReviewStatus>(
+    ACTIONS.find((action) => action.status === status)?.status ?? "in_review",
+  );
   const [target, setTarget] = useState<(typeof ACTIONS)[number] | null>(null);
 
   const form = useForm<Values>({
@@ -66,11 +89,17 @@ export function ReviewActions({
       { errorTitle: "Update failed" },
     );
     if (result?.ok) {
-      toastSuccess(`Application marked ${target.status.replace("_", " ")}`);
+      toastSuccess(`Application marked ${target.label.toLowerCase()}`);
       setTarget(null);
+      setNext(target.status);
       router.refresh();
     }
   });
+
+  const openDialog = (action: (typeof ACTIONS)[number]) => {
+    setTarget(action);
+    form.reset({ status: action.status, note: currentNote });
+  };
 
   if (status === "withdrawn" || status === "in_progress") {
     return (
@@ -82,34 +111,52 @@ export function ReviewActions({
     );
   }
 
+  const selected = ACTIONS.find((action) => action.status === next) ?? null;
+  const unchanged = selected?.status === status;
+
   return (
     <>
-      <div className="flex flex-wrap gap-2">
-        {ACTIONS.filter((action) => action.status !== status).map((action) => (
-          <Button
-            key={action.status}
-            variant={action.variant}
-            size="sm"
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="w-full min-w-0 sm:w-48">
+          <label htmlFor="reviewStatus" className="sr-only">
+            Application status
+          </label>
+          <Select
+            id="reviewStatus"
+            value={next}
             disabled={pending}
-            onClick={() => {
-              setTarget(action);
-              form.reset({ status: action.status, note: currentNote });
-            }}
+            onChange={(event) => setNext(event.target.value as ReviewStatus)}
           >
-            {action.label}
-          </Button>
-        ))}
+            {ACTIONS.map((action) => (
+              <option key={action.status} value={action.status}>
+                {STATUS_LABELS[action.status]}
+                {action.status === status ? " (current)" : ""}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <Button
+          size="sm"
+          variant={selected?.variant ?? "primary"}
+          disabled={pending || !selected || unchanged}
+          onClick={() => selected && openDialog(selected)}
+        >
+          {unchanged ? `Status: ${STATUS_LABELS[status] ?? status}` : "Update status"}
+        </Button>
       </div>
 
       <Dialog
+        busy={pending}
         open={Boolean(target)}
         onClose={() => setTarget(null)}
         title={target?.confirmTitle ?? ""}
       >
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <FormError message={error} />
           <p className="text-sm text-muted-foreground">{target?.confirmBody}</p>
           <Field
-            label="Note to candidate (optional, included in email)"
+            label="Message to candidate (optional)"
+            hint="Included in the candidate’s notification email. This is not a private admin note."
             error={form.formState.errors.note?.message}
             htmlFor="reviewNote"
           >
@@ -121,9 +168,9 @@ export function ReviewActions({
               variant={target?.variant}
               disabled={pending}
             >
-              {pending ? "Updating…" : "Confirm"}
+              {pending ? "Updating…" : target?.label ?? "Confirm"}
             </Button>
-            <Button variant="ghost" onClick={() => setTarget(null)}>
+            <Button variant="ghost" disabled={pending} onClick={() => setTarget(null)}>
               Cancel
             </Button>
           </div>

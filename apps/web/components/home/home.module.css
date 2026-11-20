@@ -1,0 +1,102 @@
+.heroVisual {
+  position: relative;
+  isolation: isolate;
+  background: var(--foreground);
+}
+
+.heroVisual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: inherit;
+}
+
+.heroNote {
+  position: absolute;
+  inset: 24px 24px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--background);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+}
+
+.heroDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--ambient-peach);
+}
+
+.miniVisual {
+  width: 100%;
+  height: 108px;
+  overflow: visible;
+  color: var(--ambient-blue);
+}
+
+.serviceCard {
+  transition: border-color 200ms ease;
+}
+
+.serviceCard:hover {
+  border-color: var(--ambient-blue);
+}
+
+.serviceCard .miniVisual {
+  transition: transform 300ms ease;
+}
+
+.serviceCard:is(:hover, :focus-within) .miniVisual {
+  transform: translateY(-3px);
+}
+
+.baseline {
+  background: var(--ambient-peach);
+}
+.trained {
+  background: var(--ambient-blue);
+}
+
+.evidenceBand {
+  position: relative;
+  isolation: isolate;
+}
+
+.evidenceBand::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 100% 0%,
+    color-mix(in srgb, var(--ambient-blue) 24%, transparent),
+    transparent 60%
+  );
+}
+
+.evidenceTrained {
+  background: color-mix(in srgb, var(--ambient-blue) 40%, white);
+}
+
+.datasetIndex {
+  color: var(--ambient-blue);
+  border: 1px solid color-mix(in srgb, var(--ambient-blue) 25%, var(--border));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serviceCard,
+  .serviceCard .miniVisual {
+    transition: none;
+  }
+  .serviceCard:is(:hover, :focus-within) .miniVisual {
+    transform: none;
+  }
+}

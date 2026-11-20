@@ -52,7 +52,7 @@ export async function listAuditEntries(
   const [{ data, count }, admins] = await Promise.all([
     admin
       .from("admin_actions")
-      .select("*")
+      .select("*", { count: "exact" })
       .order("created_at", { ascending: false })
       .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     admin.from("profiles").select("id, full_name"),

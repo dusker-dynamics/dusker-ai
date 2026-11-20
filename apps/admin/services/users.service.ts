@@ -144,6 +144,18 @@ export async function getUserDetail(userId: string) {
     earnings,
     referrals,
     resumes,
+    education,
+    experience,
+    skills,
+    links,
+    coding,
+    location,
+    availability,
+    preferences,
+    communications,
+    emails,
+    notifications,
+    profileActions,
   ] = await Promise.all([
     admin.from("profiles").select("*").eq("id", userId).single(),
     admin
@@ -175,7 +187,66 @@ export async function getUserDetail(userId: string) {
       .eq("referrer_id", userId)
       .order("created_at", { ascending: false }),
     admin.from("resumes").select("*").eq("user_id", userId),
+    admin
+      .from("education")
+      .select("id, school, degree, major, gpa, start_year, end_year")
+      .eq("user_id", userId)
+      .order("end_year", { ascending: false }),
+    admin
+      .from("work_experience")
+      .select("id, company, role, city, country, start_year, end_year, description")
+      .eq("user_id", userId)
+      .order("start_year", { ascending: false }),
+    admin.from("skills").select("name").eq("user_id", userId).order("sort"),
+    admin
+      .from("profile_links")
+      .select("id, kind, label, url")
+      .eq("user_id", userId)
+      .order("sort"),
+    admin.from("coding_profiles").select("*").eq("user_id", userId).maybeSingle(),
+    admin.from("location_details").select("*").eq("user_id", userId).maybeSingle(),
+    admin.from("availability").select("*").eq("user_id", userId).maybeSingle(),
+    admin.from("work_preferences").select("*").eq("user_id", userId).maybeSingle(),
+    admin.from("communication_prefs").select("*").eq("user_id", userId).maybeSingle(),
+    admin
+      .from("email_log")
+      .select("id, kind, to_email, sent_at, error")
+      .eq("user_id", userId)
+      .order("sent_at", { ascending: false })
+      .limit(8),
+    admin
+      .from("notifications")
+      .select("id, kind, title, created_at, read_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(6),
+    admin
+      .from("admin_actions")
+      .select("id, action, target_type, target_id, details, created_at")
+      .eq("target_type", "profile")
+      .eq("target_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(10),
   ]);
+
+  // Admin actions recorded against this user's applications.
+  const applicationIds = (applications.data ?? []).map((row) => row.id as string);
+  const { data: applicationActions } = applicationIds.length
+    ? await admin
+        .from("admin_actions")
+        .select("id, action, target_type, target_id, details, created_at")
+        .eq("target_type", "application")
+        .in("target_id", applicationIds)
+        .order("created_at", { ascending: false })
+        .limit(10)
+    : { data: [] as Array<Record<string, unknown>> };
+
+  const audit = [...(profileActions.data ?? []), ...(applicationActions ?? [])]
+    .sort(
+      (a, b) =>
+        new Date(b.created_at as string).getTime() - new Date(a.created_at as string).getTime(),
+    )
+    .slice(0, 10);
 
   const { data: authUser } = await admin.auth.admin.getUserById(userId);
 
@@ -214,6 +285,18 @@ export async function getUserDetail(userId: string) {
     earnings: earnings.data ?? [],
     referrals: referrals.data ?? [],
     resumes: resumesWithUrls,
+    education: education.data ?? [],
+    experience: experience.data ?? [],
+    skills: (skills.data ?? []).map((row) => row.name as string),
+    links: links.data ?? [],
+    coding: coding.data ?? null,
+    location: location.data ?? null,
+    availability: availability.data ?? null,
+    preferences: preferences.data ?? null,
+    communications: communications.data ?? null,
+    emails: emails.data ?? [],
+    notifications: notifications.data ?? [],
+    audit,
   };
 }
 

@@ -34,6 +34,7 @@ import {
   upsertSingle,
 } from "@/services/profile.service";
 import { createLogger } from "@/lib/logger";
+import type { ResumeRow } from "@/types/profile";
 
 const logger = createLogger("profile-actions");
 
@@ -407,7 +408,7 @@ export async function removeHobbyAction(id: string): Promise<ActionResult> {
 /** Resume upload: accepts FormData with a single "file" field (PDF ≤5MB). */
 export async function uploadResumeAction(
   formData: FormData,
-): Promise<ActionResult> {
+): Promise<ActionResult & { resume?: ResumeRow }> {
   const file = formData.get("file");
   if (!(file instanceof File))
     return { ok: false, error: "Choose a PDF file." };
@@ -421,19 +422,42 @@ export async function uploadResumeAction(
     const { uploadUserFile } = await import("@/services/storage.service");
     const path = await uploadUserFile("resumes", file);
     uploadedPath = path;
-    await addResume({
+    const created = await addResume({
       path,
       original_name: file.name,
       size_bytes: file.size,
     });
     revalidatePath("/profile");
     revalidatePath("/home");
-    return { ok: true };
+    return {
+      ok: true,
+      resume: {
+        id: created.id,
+        path: created.path,
+        original_name: created.original_name,
+        size_bytes: created.size_bytes,
+        is_active: created.is_active,
+        uploaded_at: created.uploaded_at,
+      },
+    };
   } catch (error) {
     if (uploadedPath) {
       const { removeUserFile } = await import("@/services/storage.service");
       await removeUserFile("resumes", uploadedPath);
     }
+    return failure(error);
+  }
+}
+
+export async function setActiveResumeAction(
+  resumeId: string,
+): Promise<ActionResult> {
+  try {
+    await setActiveResume(resumeId);
+    revalidatePath("/profile");
+    revalidatePath("/home");
+    return { ok: true };
+  } catch (error) {
     return failure(error);
   }
 }

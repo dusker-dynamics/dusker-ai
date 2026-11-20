@@ -19,7 +19,7 @@ const socialIcons = {
 
 export function SiteFooter() {
   return (
-    <footer className="bg-background py-8 sm:py-12 lg:py-16">
+    <footer className="py-8 sm:py-12 lg:py-16">
       <div className="mx-auto w-full max-w-[1480px] px-5 sm:px-8 lg:px-10">
         <div className="min-h-[460px] overflow-hidden rounded-2xl bg-foreground p-7 text-background sm:p-10 lg:p-12">
           <div className="grid min-h-[364px] gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">

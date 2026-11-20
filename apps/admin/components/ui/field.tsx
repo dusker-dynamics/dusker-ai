@@ -1,6 +1,10 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { createContext, useContext, useId } from "react";
+
+const FieldContext = createContext<{ id?: string; describedBy?: string; invalid?: boolean; required?: boolean }>({});
+export const useFieldControl = () => useContext(FieldContext);
 
 type FieldProps = {
   label: string;
@@ -25,22 +29,25 @@ export function Field({
   className,
   children,
 }: FieldProps) {
+  const generatedId = useId();
+  const id = htmlFor ?? generatedId;
+  const descriptionId = `${id}-description`;
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-2", className)}>
       <label
-        htmlFor={htmlFor}
-        className="text-[13px] font-medium text-foreground"
+        htmlFor={id}
+        className="text-sm font-medium leading-5 text-foreground"
       >
         {label}
         {required ? <span aria-hidden="true" className="text-destructive"> *</span> : null}
       </label>
-      {children}
+      <FieldContext.Provider value={{ id, describedBy: error || hint ? descriptionId : undefined, invalid: Boolean(error), required }}>{children}</FieldContext.Provider>
       {error ? (
-        <p role="alert" className="text-[13px] text-destructive">
+        <p id={descriptionId} role="alert" className="text-xs leading-5 text-destructive">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-[13px] text-subtle-foreground">{hint}</p>
+        <p id={descriptionId} className="text-xs leading-5 text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );
@@ -59,8 +66,8 @@ export function FormSection({
 }) {
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-2">
           <h2 className="text-lg font-medium tracking-[-0.01em]">{title}</h2>
           {description ? (
             <p className="max-w-prose text-sm text-muted-foreground">{description}</p>

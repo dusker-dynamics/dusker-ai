@@ -14,12 +14,13 @@ import { Input, Select } from "@/components/ui/inputs";
 import { toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import { addReferralRecordAction } from "@/app/(admin)/referrals/actions";
+import { FormError } from "@/components/ui/form-error";
 
 type Values = z.input<typeof referralRecordSchema>;
 
 export function AddReferralForm() {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
   const [open, setOpen] = useState(false);
 
   const form = useForm<Values>({
@@ -52,8 +53,9 @@ export function AddReferralForm() {
       <Button size="sm" onClick={() => setOpen(true)}>
         + Add referral
       </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="Add referral record">
+      <Dialog busy={pending} open={open} onClose={() => setOpen(false)} title="Add referral record">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <FormError message={error} />
           <Field
             label="Referrer user ID"
             required

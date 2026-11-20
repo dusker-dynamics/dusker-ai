@@ -1,138 +1,86 @@
-"use client";
-
-import type { ReactNode } from "react";
-import {
-  ArrowRight01Icon,
-  ArrowUpRight01Icon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { useReducedMotion } from "motion/react";
-import { ResearchVisual } from "@/components/home/explore-research-visual";
-import { NetworkVisual } from "@/components/home/explore-network-visual";
-import { DatasetsVisual } from "@/components/home/explore-datasets-visual";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { ResearchVisual } from "./explore-research-visual";
+import { NetworkVisual } from "./explore-network-visual";
+import { DatasetsVisual } from "./explore-datasets-visual";
+import catalogStyles from "@/components/datasets/datasets.module.css";
+import s from "./home-visuals.module.css";
 
-type ExploreAction = {
-  label: string;
-  href: string;
-  external?: boolean;
-};
+const destinations = [
+  {
+    label: "Research",
+    title: "Good questions. Better evidence.",
+    description:
+      "Methods and ideas behind dependable AI. First papers under review.",
+    href: "/research",
+    action: "Explore research",
+    Visual: ResearchVisual,
+  },
+  {
+    label: "Expert network",
+    title: "Built on human expertise.",
+    description:
+      "A global network of specialists shaping better models and outcomes.",
+    href: "/experts",
+    action: "Meet the network",
+    Visual: NetworkVisual,
+  },
+  {
+    label: "Datasets",
+    title: "Structure. Substance. Signal.",
+    description: "Expert-built data for your next evaluation or training run.",
+    href: "/datasets",
+    action: "Browse datasets",
+    Visual: DatasetsVisual,
+  },
+] as const;
 
 export function ExploreBento() {
-  const reduced = useReducedMotion();
-
   return (
-    <div className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
-        <BentoCardBody
-          href="/research"
-          meta="Research"
-          title="Research & benchmarks"
-          line="Papers in review. Live leaderboards soon."
-          actions={[{ label: "Read the research", href: "/research" }]}
-        >
-          <ResearchVisual />
-        </BentoCardBody>
-
-        <BentoCardBody
-          href="/experts"
-          meta="Network"
-          title="Expert network"
-          line="Turn your expertise into better AI."
-          actions={[
-            {
-              label: "Join as expert",
-              href: "https://experts.dusker.ai",
-              external: true,
-            },
-          ]}
-        >
-          <NetworkVisual reduced={reduced} />
-        </BentoCardBody>
-
-        <BentoCardBody
-          href="/datasets"
-          meta="Data"
-          title="Datasets"
-          line="10,000+ verified tasks · Harbor-compatible · Ready to license."
-          actions={[{ label: "Explore datasets", href: "/datasets" }]}
-        >
-          <DatasetsVisual reduced={reduced} />
-        </BentoCardBody>
+    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-[1fr_1.15fr]">
+      {destinations.map(
+        ({ label, title, description, href, action, Visual }, index) => (
+          <article
+            key={href}
+            className={`min-w-0 ${index === 0 ? "md:col-span-2 lg:col-span-1 lg:row-span-2" : ""}`}
+          >
+            <Link
+              href={href}
+              className={`${catalogStyles.libraryCard} ${s.visualCard} group flex h-full flex-col overflow-hidden rounded-panel border border-dashed border-border-strong bg-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring ${index === 0 ? "" : "lg:flex-row"}`}
+            >
+              <div
+                className={`${s.canvas} ${index === 0 ? s.featuredCanvas : s.compactCanvas}`}
+              >
+                <Visual />
+              </div>
+              <div
+                className={`flex flex-1 flex-col p-6 ${index === 0 ? "sm:p-8" : ""}`}
+              >
+                <p className="font-mono text-xs text-muted-foreground">
+                  {label}
+                </p>
+                <h3
+                  className={`mt-4 font-medium leading-snug tracking-[-0.025em] ${index === 0 ? "text-[28px]" : "text-[22px]"}`}
+                >
+                  {title}
+                </h3>
+                <p className="mb-6 mt-3 text-sm leading-6 text-muted-foreground">
+                  {description}
+                </p>
+                <span className="mt-auto inline-flex min-h-8 w-fit items-center gap-2 rounded-control border border-border-strong bg-background px-3 py-1.5 font-mono text-xs text-primary-ink transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground group-focus-visible:border-primary group-focus-visible:bg-primary group-focus-visible:text-primary-foreground motion-reduce:transition-none">
+                  {action}
+                  <HugeiconsIcon
+                    icon={ArrowRight01Icon}
+                    size={15}
+                    aria-hidden="true"
+                  />
+                </span>
+              </div>
+            </Link>
+          </article>
+        ),
+      )}
     </div>
-  );
-}
-
-function BentoCardBody({
-  href,
-  meta,
-  title,
-  line,
-  actions,
-  children,
-}: {
-  href: string;
-  meta: string;
-  title: string;
-  line: string;
-  actions?: ExploreAction[];
-  children: ReactNode;
-}) {
-  return (
-    <article className="group flex min-w-0 flex-col">
-      <Link
-        href={href}
-        className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-      >
-        <div className="h-[280px] overflow-hidden bg-surface">
-          {children}
-        </div>
-        <div className="pt-7">
-          <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
-            <span>{meta}</span>
-            <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} aria-hidden="true" />
-          </div>
-          <h3 className="mt-4 text-[22px] font-medium leading-snug tracking-[-0.02em]">
-            {title}
-          </h3>
-          <p className="mt-3 text-base leading-7 text-muted-foreground">
-            {line}
-          </p>
-        </div>
-      </Link>
-
-      {actions?.length ? (
-        <div className="flex flex-wrap items-center gap-3 pt-6">
-          {actions.map((action) => (
-            <ActionPill key={action.label} {...action} />
-          ))}
-        </div>
-      ) : null}
-    </article>
-  );
-}
-
-function ActionPill({ label, href, external }: ExploreAction) {
-  const className =
-    "inline-flex min-h-11 items-center gap-3 rounded-control border border-border-strong px-4 font-mono text-xs uppercase tracking-[0.06em] transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none";
-
-  if (external) {
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-      >
-        {label}
-        <HugeiconsIcon icon={ArrowUpRight01Icon} size={12} aria-hidden="true" />
-      </a>
-    );
-  }
-
-  return (
-    <Link href={href} className={className}>
-      {label}
-      <HugeiconsIcon icon={ArrowRight01Icon} size={12} aria-hidden="true" />
-    </Link>
   );
 }

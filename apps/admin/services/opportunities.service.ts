@@ -2,10 +2,13 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { single } from "@/lib/supabase/embed";
+import { createLogger } from "@/lib/logger";
 import { PAGE_SIZE, BADGES } from "@repo/experts-shared/constants";
 import { slugify } from "@repo/experts-shared/format";
 import { recordAdminAction } from "./audit.service";
 import { hasActiveAdminSession } from "./auth.service";
+
+const logger = createLogger("admin-opportunities");
 
 export type AdminOpportunityRow = {
   id: string;
@@ -92,14 +95,13 @@ export async function getOpportunity(id: string) {
   const admin = createAdminClient();
   if (!admin) return null;
 
-  const [{ data: opportunity }, steps, templates] = await Promise.all([
+  const [{ data: opportunity }, stepsResult, templates] = await Promise.all([
     admin.from("opportunities").select("*").eq("id", id).maybeSingle(),
     admin
       .from("opportunity_steps")
       .select(
         `id, sort, step_id,
-         template:step_templates ( id, name, kind, description, instructions_md, link_url ),
-         questions:quiz_questions ( id, type, prompt, helper_text, options, max_length, required, sort )`,
+         template:step_templates ( id, name, kind, description, instructions_md, link_url )`,
       )
       .eq("opportunity_id", id)
       .order("sort", { ascending: true }),
@@ -111,6 +113,49 @@ export async function getOpportunity(id: string) {
 
   if (!opportunity) return null;
 
+  if (stepsResult.error) {
+    logger.error("Could not load opportunity steps", {
+      opportunityId: id,
+      error: stepsResult.error,
+    });
+  }
+
+  const stepRows = stepsResult.data ?? [];
+  const stepIds = stepRows
+    .map((row) => row.step_id as string)
+    .filter(Boolean);
+
+  // quiz_questions references step_templates, not opportunity_steps — an
+  // embedded select on opportunity_steps fails with PGRST200. Fetch them
+  // separately and group by step_id.
+  let questions: Array<Record<string, unknown>> = [];
+  if (stepIds.length > 0) {
+    const { data, error } = await admin
+      .from("quiz_questions")
+      .select(
+        "id, step_id, type, prompt, helper_text, options, max_length, required, sort",
+      )
+      .in("step_id", stepIds)
+      .order("sort", { ascending: true });
+
+    if (error) {
+      logger.error("Could not load screening questions", {
+        opportunityId: id,
+        error,
+      });
+    } else {
+      questions = (data ?? []) as Array<Record<string, unknown>>;
+    }
+  }
+
+  const questionsByStep = new Map<string, Array<Record<string, unknown>>>();
+  for (const question of questions) {
+    const stepId = String(question.step_id);
+    const bucket = questionsByStep.get(stepId) ?? [];
+    bucket.push(question);
+    questionsByStep.set(stepId, bucket);
+  }
+
   return {
     opportunity: {
       ...opportunity,
@@ -118,7 +163,7 @@ export async function getOpportunity(id: string) {
       pay_max: Number(opportunity.pay_max),
       country_gating: (opportunity.country_gating as string[]) ?? [],
     },
-    steps: (steps.data ?? []).map((row) => ({
+    steps: stepRows.map((row) => ({
       id: row.id as string,
       sort: row.sort as number,
       step_id: row.step_id as string,
@@ -130,9 +175,8 @@ export async function getOpportunity(id: string) {
         instructions_md: string;
         link_url: string;
       }>(row.template),
-      questions: (single<Array<Record<string, unknown>>>(row.questions) ?? [])
-        .sort((a, b) => Number(a.sort) - Number(b.sort))
-        .map((question) => ({
+      questions: (questionsByStep.get(row.step_id as string) ?? []).map(
+        (question) => ({
           id: String(question.id),
           type: String(question.type),
           prompt: String(question.prompt),
@@ -140,7 +184,8 @@ export async function getOpportunity(id: string) {
           options: (question.options as string[]) ?? [],
           max_length: (question.max_length as number | null) ?? null,
           required: Boolean(question.required),
-        })),
+        }),
+      ),
     })),
     templates: templates.data ?? [],
   };

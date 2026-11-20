@@ -1,64 +1,104 @@
 "use client";
 
-import { WindowChrome } from "./window-chrome";
+import { SvgScene, type VisualProps } from "./svg-scene";
+import s from "./svg-scenes.module.css";
 
-export function TrainingCurveVisual({ reduced }: { reduced: boolean | null }) {
-  void reduced;
-
+export function TrainingCurveVisual({ reduced }: VisualProps) {
   return (
-    <div className="flex h-[480px] w-full min-w-0 flex-col bg-surface p-5 text-foreground sm:p-8">
-      <WindowChrome title="Select for generalization" badge="Example" />
-
-      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs">
-        <span className="flex items-center gap-2">
-          <span className="w-5 border-t-2 border-foreground" aria-hidden="true" />
-          Training
-        </span>
-        <span className="flex items-center gap-2 text-primary-ink">
-          <span className="w-5 border-t-2 border-dashed border-primary-ink" aria-hidden="true" />
-          Held-out tasks
-        </span>
-      </div>
-
-      <figure className="mt-5 flex min-h-0 flex-1 flex-col">
-        <p className="text-xs text-muted-foreground">Normalized reward</p>
-        <div className="mt-3 flex min-h-0 flex-1 gap-3">
-          <div className="flex shrink-0 flex-col justify-between font-mono text-xs text-muted-foreground" aria-hidden="true">
-            <span>1.0</span>
-            <span>0.5</span>
-            <span>0.0</span>
-          </div>
-          <svg
-            viewBox="0 0 600 256"
-            preserveAspectRatio="none"
-            className="h-full min-h-0 min-w-0 flex-1"
-            fill="none"
-            role="img"
-            aria-label="Illustrative curves, not measured results. Training reward rises, while held-out reward peaks at selected checkpoint 6 then declines."
-          >
-            {[1, 128, 255].map((y) => (
-              <path key={y} d={`M0 ${y}H600`} className="stroke-border" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            ))}
-            <path d="M0 255H600" className="stroke-muted-foreground" vectorEffect="non-scaling-stroke" />
-            <path d="M450 0V255" className="stroke-primary-ink" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
-            <path d="M0 228L75 199L150 159L225 119L300 86L375 61L450 39L525 23L600 12" className="stroke-foreground" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-            <path d="M0 236L75 212L150 177L225 142L300 116L375 103L450 95L525 116L600 145" className="stroke-primary-ink" strokeWidth="3" strokeDasharray="7 6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-            <circle cx="450" cy="95" r="7" className="fill-surface-raised stroke-primary-ink" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-          </svg>
-        </div>
-        <div className="mt-3 ml-9 flex justify-between font-mono text-xs text-muted-foreground" aria-hidden="true">
-          <span>0</span>
-          <span>2</span>
-          <span>4</span>
-          <span className="text-primary-ink">6 ↑</span>
-          <span>8</span>
-        </div>
-        <p className="mt-2 text-center text-xs text-muted-foreground">Training checkpoint</p>
-        <figcaption className="mt-5 border-t border-border pt-4 text-sm">
-          <span className="font-medium text-primary-ink">Checkpoint 6</span>
-          <span className="text-muted-foreground"> · best held-out reward. Illustrative.</span>
-        </figcaption>
-      </figure>
-    </div>
+    <SvgScene
+      title="Optimize for the tasks you haven’t seen"
+      reduced={reduced}
+      description="Illustrative, not measured, learning curves. Training reward keeps rising while held-out reward peaks at checkpoint six, then declines. Checkpoint six is selected for its generalization rather than its training score."
+      caption="Choose the checkpoint that generalizes, not just the best training score."
+    >
+      <text x="24" y="35" className={s.label}>
+        NORMALIZED REWARD
+      </text>
+      <rect
+        x="270"
+        y="48"
+        width="104"
+        height="24"
+        rx="12"
+        className={s.softBlue}
+      />
+      <text
+        x="322"
+        y="64"
+        textAnchor="middle"
+        className={`${s.meta} ${s.blueText}`}
+      >
+        Selected · 6
+      </text>
+      {[
+        { y: 88, label: "1.0" },
+        { y: 164, label: "0.5" },
+        { y: 240, label: "0.0" },
+      ].map((tick) => (
+        <g key={tick.label}>
+          <path
+            d={`M52 ${tick.y}H444`}
+            className={s.rule}
+            strokeDasharray="3 5"
+          />
+          <text x="24" y={tick.y + 4} className={s.axis}>
+            {tick.label}
+          </text>
+        </g>
+      ))}
+      <path
+        d="M322 78V240"
+        stroke="var(--scene-blue)"
+        strokeDasharray="3 5"
+        opacity="0.5"
+      />
+      <path
+        d="M52 224C98 220 111 195 150 177S218 127 250 115 293 93 322 85 404 64 444 58"
+        pathLength="1"
+        className={`${s.orangeLine} ${s.draw}`}
+      />
+      <path
+        d="M52 231C98 225 111 211 150 191S218 158 250 146 293 134 322 131 406 147 444 173"
+        pathLength="1"
+        className={`${s.blueLine} ${s.draw}`}
+      />
+      <circle cx="322" cy="131" r="13" className={`${s.softBlue} ${s.pulse}`} />
+      <circle
+        cx="322"
+        cy="131"
+        r="5"
+        fill="var(--background)"
+        stroke="var(--scene-blue)"
+        strokeWidth="2"
+      />
+      {[
+        { x: 52, label: "0" },
+        { x: 142, label: "2" },
+        { x: 232, label: "4" },
+        { x: 322, label: "6" },
+        { x: 432, label: "8" },
+      ].map((tick) => (
+        <text
+          key={tick.label}
+          x={tick.x}
+          y="262"
+          textAnchor="middle"
+          className={s.axis}
+        >
+          {tick.label}
+        </text>
+      ))}
+      <text x="248" y="284" textAnchor="middle" className={s.meta}>
+        TRAINING CHECKPOINT
+      </text>
+      <path d="M52 313H76" className={s.orangeLine} />
+      <text x="85" y="317" className={s.meta}>
+        Training
+      </text>
+      <path d="M252 313H276" className={s.blueLine} />
+      <text x="285" y="317" className={s.meta}>
+        Held-out tasks
+      </text>
+    </SvgScene>
   );
 }

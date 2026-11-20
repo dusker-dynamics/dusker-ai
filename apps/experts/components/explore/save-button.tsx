@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Bookmark01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
@@ -11,35 +13,42 @@ export function SaveButton({
   opportunityId,
   initialSaved,
   signedIn,
+  slug,
 }: {
   opportunityId: string;
   initialSaved: boolean;
   signedIn: boolean;
+  slug?: string;
 }) {
   const router = useRouter();
-  const { run } = useServerAction();
+  const { pending, run } = useServerAction();
   const [saved, setSaved] = useState(initialSaved);
+  useEffect(() => {
+    setSaved(initialSaved);
+  }, [initialSaved]);
 
   if (!signedIn) {
     return (
       <Link
-        href={`/login?next=/jobs/${opportunityId}`}
-        className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+        href={`/login?${new URLSearchParams({ next: slug ? `/jobs/${slug}` : "/explore" })}`}
+        className="flex size-11 shrink-0 items-center justify-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground"
         aria-label="Sign in to save"
       >
-        Save
+        <HugeiconsIcon icon={Bookmark01Icon} size={18} aria-hidden="true" />
       </Link>
     );
   }
 
   const onToggle = async () => {
+    if (pending) return;
+    setSaved(!saved);
     const result = await run(() => toggleSavedAction(opportunityId));
     if (result?.ok) {
       const next = Boolean(result.saved);
       setSaved(next);
       toastSuccess(next ? "Saved" : "Removed from saved");
       router.refresh();
-    }
+    } else setSaved(saved);
   };
 
   return (
@@ -47,10 +56,16 @@ export function SaveButton({
       type="button"
       onClick={() => void onToggle()}
       aria-pressed={saved}
+      disabled={pending}
       aria-label={saved ? "Remove from saved" : "Save opportunity"}
-      className="text-base leading-none text-muted-foreground transition-colors hover:text-foreground"
+      className="flex size-11 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60"
     >
-      {saved ? "★" : "☆"}
+      <HugeiconsIcon
+        icon={Bookmark01Icon}
+        size={18}
+        fill={saved ? "currentColor" : "none"}
+        aria-hidden="true"
+      />
     </button>
   );
 }

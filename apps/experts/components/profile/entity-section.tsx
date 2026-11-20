@@ -15,7 +15,8 @@ import {
   updateProfileEntityAction,
 } from "@/app/(user)/profile/actions";
 
-export type FieldType = "text" | "textarea" | "year" | "endYear" | "number" | "url" | "select";
+export type FieldType =
+  "text" | "textarea" | "year" | "endYear" | "number" | "url" | "select";
 
 export type FieldDescriptor = {
   name: string;
@@ -34,11 +35,17 @@ export type EntityRow = { id: string } & Record<
 >;
 
 const currentYear = new Date().getFullYear();
-export const YEAR_OPTIONS = Array.from({ length: currentYear - 1950 + 1 }, (_, index) => {
-  const year = currentYear - index;
-  return { value: String(year), label: String(year) };
-});
-export const END_YEAR_OPTIONS = [{ value: "", label: "Present" }, ...YEAR_OPTIONS];
+export const YEAR_OPTIONS = Array.from(
+  { length: currentYear - 1950 + 1 },
+  (_, index) => {
+    const year = currentYear - index;
+    return { value: String(year), label: String(year) };
+  },
+);
+export const END_YEAR_OPTIONS = [
+  { value: "", label: "Present" },
+  ...YEAR_OPTIONS,
+];
 
 type EntitySectionProps = {
   title: string;
@@ -74,17 +81,27 @@ export function EntitySection({
   const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
-    <section id={`section-${table}`} className="flex scroll-mt-20 flex-col gap-4">
-      <div className="flex items-center justify-between">
+    <section
+      id={`section-${table}`}
+      className="flex scroll-mt-20 flex-col gap-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h3 className="text-[15px] font-medium">{title}</h3>
-        <Button variant="ghost" size="sm" onClick={() => setAdding(true)} disabled={adding}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => setAdding(true)}
+          disabled={adding}
+        >
           + {addLabel}
         </Button>
       </div>
 
       <div className="flex flex-col gap-2">
         {items.length === 0 && !adding ? (
-          <p className="text-[13px] text-subtle-foreground">Nothing added yet.</p>
+          <p className="text-[13px] text-subtle-foreground">
+            Nothing added yet.
+          </p>
         ) : null}
         {items.map((item) =>
           editingId === item.id ? (
@@ -107,15 +124,25 @@ export function EntitySection({
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{titleOf(item)}</p>
                 {subtitleOf ? (
-                  <p className="mt-0.5 text-[13px] text-muted-foreground">{subtitleOf(item)}</p>
+                  <p className="mt-0.5 text-[13px] text-muted-foreground">
+                    {subtitleOf(item)}
+                  </p>
                 ) : null}
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={() => setEditingId(item.id)}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setEditingId(item.id)}
+                >
                   Edit
                 </Button>
                 {collapsibleEntries ? (
-                  <DeleteButton table={table} id={item.id} title={titleOf(item)} />
+                  <DeleteButton
+                    table={table}
+                    id={item.id}
+                    title={titleOf(item)}
+                  />
                 ) : null}
               </div>
             </div>
@@ -138,7 +165,15 @@ export function EntitySection({
   );
 }
 
-function DeleteButton({ table, id, title }: { table: string; id: string; title: string }) {
+function DeleteButton({
+  table,
+  id,
+  title,
+}: {
+  table: string;
+  id: string;
+  title: string;
+}) {
   const { pending, run } = useServerAction();
   return (
     <Button
@@ -179,7 +214,11 @@ function EntityForm({
   for (const field of fields) {
     const value = initial?.[field.name];
     defaultValues[field.name] =
-      value === null || value === undefined ? (field.type === "endYear" ? "" : "") : value;
+      value === null || value === undefined
+        ? field.type === "endYear"
+          ? ""
+          : ""
+        : value;
   }
 
   const form = useForm<FormValues>({
@@ -193,7 +232,9 @@ function EntityForm({
       ? await run(() => updateProfileEntityAction(table, initial.id, values), {
           errorTitle: "Save failed",
         })
-      : await run(() => addProfileEntityAction(table, values), { errorTitle: "Save failed" });
+      : await run(() => addProfileEntityAction(table, values), {
+          errorTitle: "Save failed",
+        });
     if (result?.ok) {
       toastSuccess(initial ? "Entry updated" : "Entry added");
       onDone(true);
@@ -219,7 +260,11 @@ function EntityForm({
               htmlFor={`${table}-${field.name}-${initial?.id ?? "new"}`}
               className={field.wide ? "sm:col-span-2" : undefined}
             >
-              {renderControl(field, `${table}-${field.name}-${initial?.id ?? "new"}`, form.register)}
+              {renderControl(
+                field,
+                `${table}-${field.name}-${initial?.id ?? "new"}`,
+                form.register,
+              )}
             </Field>
           );
         })}
@@ -250,7 +295,13 @@ function renderControl(
 
   switch (field.type) {
     case "textarea":
-      return <Textarea {...commonProps} placeholder={field.placeholder} {...register(field.name)} />;
+      return (
+        <Textarea
+          {...commonProps}
+          placeholder={field.placeholder}
+          {...register(field.name)}
+        />
+      );
     case "year":
       return (
         <Select {...commonProps} {...register(field.name)}>
@@ -285,15 +336,31 @@ function renderControl(
       );
     case "number":
       return (
-        <Input {...commonProps} type="number" step="any" placeholder={field.placeholder} {...register(field.name)} />
+        <Input
+          {...commonProps}
+          type="number"
+          step="any"
+          placeholder={field.placeholder}
+          {...register(field.name)}
+        />
       );
     case "url":
       return (
-        <Input {...commonProps} type="url" placeholder={field.placeholder ?? "https://"} {...register(field.name)} />
+        <Input
+          {...commonProps}
+          type="url"
+          placeholder={field.placeholder ?? "https://"}
+          {...register(field.name)}
+        />
       );
     default:
       return (
-        <Input {...commonProps} type="text" placeholder={field.placeholder} {...register(field.name)} />
+        <Input
+          {...commonProps}
+          type="text"
+          placeholder={field.placeholder}
+          {...register(field.name)}
+        />
       );
   }
 }

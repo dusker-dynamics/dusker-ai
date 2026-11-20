@@ -14,6 +14,7 @@ import { formResolver } from "@/lib/forms";
 import { toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import { banUserAction, unbanUserAction } from "@/app/(admin)/users/actions";
+import { FormError } from "@/components/ui/form-error";
 
 export function BanControls({
   userId,
@@ -23,7 +24,7 @@ export function BanControls({
   status: string;
 }) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
   const [dialog, setDialog] = useState<"ban" | "unban" | null>(null);
 
   const banForm = useForm<z.input<typeof banSchema>>({
@@ -69,8 +70,9 @@ export function BanControls({
         </Button>
       )}
 
-      <Dialog open={dialog === "ban"} onClose={() => setDialog(null)} title="Ban this user?">
+      <Dialog busy={pending} open={dialog === "ban"} onClose={() => setDialog(null)} title="Ban this user?">
         <form onSubmit={onBan} noValidate className="flex flex-col gap-4">
+          <FormError message={error} />
           <Field
             label="Reason (goes to the audit trail)"
             required
@@ -93,8 +95,9 @@ export function BanControls({
         </form>
       </Dialog>
 
-      <Dialog open={dialog === "unban"} onClose={() => setDialog(null)} title="Lift the ban">
+      <Dialog busy={pending} open={dialog === "unban"} onClose={() => setDialog(null)} title="Lift the ban">
         <form onSubmit={onUnban} noValidate className="flex flex-col gap-4">
+          <FormError message={error} />
           <Field label="Lift note (optional)" htmlFor="liftNote">
             <Input id="liftNote" {...unbanForm.register("liftNote")} />
           </Field>

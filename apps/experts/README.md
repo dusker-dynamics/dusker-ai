@@ -5,7 +5,7 @@ The user-facing hiring platform: reusable expert profiles, opportunity discovery
 
 ## Stack
 
-- Next.js 16 (App Router, React 19), Tailwind 4, gooey-toast
+- Next.js 16 (App Router, React 19), Tailwind 4, shadcn/ui (Base UI), gooey-toast
 - Supabase (Postgres + Auth + Storage) — RLS-first, accessed only through `services/`
 - react-hook-form + zod (`@repo/experts-shared`) on every form
 - Twilio Verify (+91 SMS OTP), Resend (transactional email, SMS stubbed)
@@ -45,7 +45,23 @@ npm run dev --workspace=experts        # http://localhost:3001
 npm run check-types --workspace=experts
 npm run lint --workspace=experts
 npm run build --workspace=experts
+npm run test --workspace=experts       # safe redirect regression tests
 ```
+
+## Interface conventions
+
+- Neutral semantic colors in `app/globals.css`; functional status colors only.
+- 8px spacing scale; 4px controls, 6px menus, 8px panels. No card lift/shadow animations.
+- Official shadcn components live in `components/ui/shadcn/`; compatibility wrappers in
+  `components/ui/` keep existing forms consistent. Registry aliases are in `components.json`.
+- `AppShell` uses the shadcn Sidebar with an accessible mobile drawer and account menu.
+- Opportunity content and application instructions share the safe GFM `Markdown` renderer.
+  Raw HTML is disabled; tables and code blocks scroll within their container.
+- `useServerAction` prevents concurrent submissions, exposes inline errors, preserves Next
+  redirects, and refreshes server-rendered data on success. Mutations invalidate affected routes.
+- Return destinations must go through `safeReturnPath`; phone verification retains its destination.
+- Review mobile navigation, keyboard focus, loading/error/empty states, long content, and
+  successful/failed mutations whenever changing a user journey.
 
 ## Applying the schema
 
@@ -57,3 +73,7 @@ Also switch off **Auth → Providers → Confirm email** in the Supabase
 dashboard: signup grants a session immediately and email verification is
 handled by the platform itself (`/api/email/verify`), so users are never
 blocked at the door.
+
+Signup goes straight to onboarding and does not send a verification email.
+Users request email verification from **Profile → Account**. Phone verification
+is handled only at `/onboarding/phone`; `/verify-phone` is a compatibility redirect.

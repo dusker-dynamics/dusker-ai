@@ -1,55 +1,81 @@
 "use client";
 
-import { WindowChrome } from "./window-chrome";
+import { SvgScene, CheckMark, type VisualProps } from "./svg-scene";
+import s from "./svg-scenes.module.css";
 
-const suites = [
-  { name: "Tool use", changed: false },
-  { name: "Reasoning", changed: false },
-  { name: "Retrieval", changed: false },
-  { name: "Browser", changed: true },
-] as const;
+const suites = ["Tool use", "Reasoning", "Retrieval", "Browser"];
 
-export function RegressionBoardVisual({
-  reduced,
-}: {
-  reduced: boolean | null;
-}) {
-  void reduced;
-
+export function RegressionBoardVisual({ reduced }: VisualProps) {
   return (
-    <div className="flex h-[480px] w-full min-w-0 flex-col bg-surface p-5 text-foreground sm:p-8">
-      <WindowChrome title="Release comparison" badge="Example" />
-
-      <div className="mt-5 rounded-control bg-surface-raised p-4">
-        <table className="w-full table-fixed border-collapse text-left text-sm">
-          <caption className="sr-only">
-            Illustrative comparison. A browser regression holds the candidate rollout.
-          </caption>
-          <thead className="border-b border-border text-xs text-muted-foreground">
-            <tr>
-              <th scope="col" className="w-[38%] pb-3 pr-2 font-normal">Suite</th>
-              <th scope="col" className="w-[30%] pb-3 pr-1 font-normal">Baseline</th>
-              <th scope="col" className="pb-3 font-normal">Candidate</th>
-            </tr>
-          </thead>
-          <tbody>
-            {suites.map((suite) => (
-              <tr key={suite.name} className={suite.changed ? "border-y border-primary-ink bg-surface" : "border-b border-border"}>
-                <th scope="row" className="py-4 pr-2 font-medium">{suite.name}</th>
-                <td className="py-4 text-muted-foreground">Pass</td>
-                <td className={`py-4 ${suite.changed ? "font-medium text-primary-ink" : "text-foreground"}`}>
-                  {suite.changed ? "Regressed" : "Pass"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="mt-auto border-l-2 border-primary-ink pl-4">
-        <p className="text-base font-medium text-primary-ink">Rollout held</p>
-        <p className="mt-1 text-sm text-muted-foreground">Browser · repeated submit</p>
-      </div>
-    </div>
+    <SvgScene
+      title="Every release earns its way out"
+      reduced={reduced}
+      description="Illustrative release matrix. Tool use, reasoning, retrieval, and browser suites are compared across four builds. A browser regression in the candidate blocks rollout rather than silently reaching production."
+      caption="Compare releases. Catch regressions. Hold the rollout."
+    >
+      <text x="24" y="40" className={s.label}>
+        REGRESSION SUITES
+      </text>
+      <rect
+        x="367"
+        y="52"
+        width="65"
+        height="219"
+        rx="8"
+        className={s.softBlue}
+      />
+      {["v1.0", "v1.1", "v1.2", "Next"].map((label, i) => (
+        <text
+          key={label}
+          x={190 + i * 70}
+          y="76"
+          textAnchor="middle"
+          className={s.meta}
+        >
+          {label}
+        </text>
+      ))}
+      {suites.map((suite, row) => (
+        <g key={suite}>
+          <text x="24" y={115 + row * 44} className={s.nodeTitle}>
+            {suite}
+          </text>
+          <path d={`M24 ${132 + row * 44}H444`} className={s.rule} />
+          {[0, 1, 2, 3].map((col) => (
+            <g key={col}>
+              <rect
+                x={165 + col * 70}
+                y={92 + row * 44}
+                width="50"
+                height="30"
+                rx="5"
+                className={row === 3 && col === 3 ? s.softOrange : s.softBlue}
+              />
+              <CheckMark
+                x={190 + col * 70}
+                y={107 + row * 44}
+                warning={row === 3 && col === 3}
+              />
+            </g>
+          ))}
+        </g>
+      ))}
+      <path d="M400 266V288H302" className={s.flow} />
+      <rect
+        x="24"
+        y="286"
+        width="432"
+        height="40"
+        rx="8"
+        className={s.softOrange}
+      />
+      <circle cx="44" cy="306" r="4" className={`${s.orangeFill} ${s.pulse}`} />
+      <text x="58" y="311" className={s.nodeTitle}>
+        Rollout held
+      </text>
+      <text x="442" y="310" textAnchor="end" className={s.meta}>
+        Browser · repeated submit
+      </text>
+    </SvgScene>
   );
 }

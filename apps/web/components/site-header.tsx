@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowDown01Icon,
   ArrowRight01Icon,
+  ArrowUpRight01Icon,
   Cancel01Icon,
   Menu01Icon,
 } from "@hugeicons/core-free-icons";
@@ -16,6 +17,7 @@ import {
   primaryNavigationAction,
   type NavigationGroup,
 } from "@/config/navigation";
+import styles from "./site-header.module.css";
 
 const isCurrentPath = (pathname: string, href: string) => {
   const path = href.split("#")[0] || "/";
@@ -28,6 +30,38 @@ export function SiteHeader() {
     NavigationGroup["id"] | null
   >(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!desktopGroup) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !headerRef.current?.contains(event.target)
+      )
+        setDesktopGroup(null);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [desktopGroup]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
+    const updateScrolled = () => setScrolled(window.scrollY > 8);
+    updateScrolled();
+    window.addEventListener("scroll", updateScrolled, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrolled);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -36,7 +70,10 @@ export function SiteHeader() {
     document.body.style.overflow = "hidden";
 
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        mobileToggleRef.current?.focus();
+      }
     };
 
     window.addEventListener("keydown", closeOnEscape);
@@ -51,11 +88,38 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background">
-      <div className="mx-auto flex h-[72px] w-full max-w-[1480px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
+    <header
+      ref={headerRef}
+      className={`${styles.header} sticky top-0 z-50 isolate bg-transparent`}
+      data-scrolled={scrolled}
+      onKeyDown={(event) => {
+        if (!mobileOpen || event.key !== "Tab") return;
+        const elements = [
+          ...event.currentTarget.querySelectorAll<HTMLElement>(
+            "a[href], button:not([disabled])",
+          ),
+        ].filter((element) => element.getClientRects().length > 0);
+        const first = elements[0];
+        const last = elements.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }}
+    >
+      <div className="site-header-blur" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+      <div className="relative z-10 mx-auto flex h-[72px] w-full max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
         <Link
           href="/"
-          className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:justify-self-start"
           aria-label="Dusker AI home"
         >
           <span className="grid size-8 place-items-center">
@@ -75,9 +139,16 @@ export function SiteHeader() {
 
         <nav
           aria-label="Primary navigation"
-          className="ml-auto hidden items-center gap-2 lg:flex xl:gap-5"
+          className="hidden items-center justify-center gap-1 lg:flex xl:gap-3"
           onKeyDown={(event) => {
-            if (event.key === "Escape") setDesktopGroup(null);
+            if (event.key === "Escape") {
+              const trigger =
+                event.currentTarget.querySelector<HTMLButtonElement>(
+                  'button[aria-expanded="true"]',
+                );
+              setDesktopGroup(null);
+              trigger?.focus();
+            }
           }}
         >
           {navigation.map((entry) => {
@@ -91,11 +162,9 @@ export function SiteHeader() {
                       ? "page"
                       : undefined
                   }
-                  className="group/nav-link relative inline-flex min-h-11 items-center rounded-[4px] px-3 text-[13px] font-normal text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={styles.navItem}
                 >
-                  <span className="relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-200 group-hover/nav-link:after:scale-x-100 group-focus-visible/nav-link:after:scale-x-100 motion-reduce:after:transition-none">
-                    {entry.item.label}
-                  </span>
+                  <span>{entry.item.label}</span>
                 </Link>
               );
             }
@@ -108,7 +177,6 @@ export function SiteHeader() {
                 className="relative"
                 onMouseEnter={() => setDesktopGroup(entry.id)}
                 onMouseLeave={() => setDesktopGroup(null)}
-                onFocus={() => setDesktopGroup(entry.id)}
                 onBlur={(event) => {
                   if (!event.currentTarget.contains(event.relatedTarget)) {
                     setDesktopGroup(null);
@@ -119,16 +187,26 @@ export function SiteHeader() {
                   type="button"
                   aria-expanded={open}
                   aria-controls={`desktop-${entry.id}-menu`}
-                  className="group/nav-trigger inline-flex min-h-11 items-center gap-1.5 rounded-[4px] px-3 text-[13px] font-normal text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={styles.navItem}
                   onClick={() => setDesktopGroup(open ? null : entry.id)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "ArrowDown") return;
+                    event.preventDefault();
+                    setDesktopGroup(entry.id);
+                    requestAnimationFrame(() =>
+                      document
+                        .getElementById(`desktop-${entry.id}-menu`)
+                        ?.querySelector<HTMLAnchorElement>("a")
+                        ?.focus(),
+                    );
+                  }}
                 >
-                  <span className="relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-200 group-hover/nav-trigger:after:scale-x-100 group-focus-visible/nav-trigger:after:scale-x-100 motion-reduce:after:transition-none">
-                    {entry.label}
-                  </span>
+                  <span>{entry.label}</span>
                   <HugeiconsIcon
                     icon={ArrowDown01Icon}
                     size={15}
                     strokeWidth={1.8}
+                    aria-hidden="true"
                     className={`transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
                   />
                 </button>
@@ -136,9 +214,12 @@ export function SiteHeader() {
                 {open ? (
                   <div
                     id={`desktop-${entry.id}-menu`}
-                    className="absolute left-1/2 top-full w-56 -translate-x-1/2 pt-2"
+                    className="absolute left-1/2 top-full w-60 -translate-x-1/2 pt-3"
                   >
-                    <div className="space-y-1 rounded-[4px] border border-border bg-background p-2">
+                    <div className="rounded-panel border border-border bg-background p-2 shadow-[0_8px_24px_rgb(36_36_34/0.06)]">
+                      <p className="px-3 pb-2 pt-3 font-mono text-[11px] text-muted-foreground">
+                        {entry.label}
+                      </p>
                       {entry.items.map((item) => {
                         const itemActive = isCurrentPath(pathname, item.href);
                         return (
@@ -146,9 +227,15 @@ export function SiteHeader() {
                             key={item.href}
                             href={item.href}
                             aria-current={itemActive ? "page" : undefined}
-                            className={`flex min-h-12 items-center rounded-[4px] px-4 py-3 text-[13px] transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${itemActive ? "bg-surface text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                            onClick={() => setDesktopGroup(null)}
+                            className={`${styles.dropdownLink} flex min-h-11 items-center justify-between gap-4 rounded-control px-3 py-2.5 text-[13px] hover:bg-surface/50 focus-visible:bg-surface/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${itemActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                           >
                             {item.label}
+                            <HugeiconsIcon
+                              icon={ArrowRight01Icon}
+                              size={14}
+                              aria-hidden="true"
+                            />
                           </Link>
                         );
                       })}
@@ -160,14 +247,26 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <Link
-          href={primaryNavigationAction.href}
-          className="action-button hidden min-h-11 shrink-0 items-center justify-center rounded-[4px] bg-primary px-5 font-mono text-xs uppercase tracking-[0.04em] text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:inline-flex"
-        >
-          {primaryNavigationAction.label}
-        </Link>
+        <div className="hidden lg:block lg:justify-self-end">
+          <Link
+            href={primaryNavigationAction.href}
+            className={styles.contactAction}
+          >
+            <span className={styles.contactLabel}>
+              {primaryNavigationAction.label}
+            </span>
+            <span className={styles.contactArrow}>
+              <HugeiconsIcon
+                icon={ArrowUpRight01Icon}
+                size={16}
+                aria-hidden="true"
+              />
+            </span>
+          </Link>
+        </div>
 
         <button
+          ref={mobileToggleRef}
           type="button"
           className="grid size-11 shrink-0 place-items-center rounded-[4px] text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
           aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
@@ -216,7 +315,7 @@ export function SiteHeader() {
 
                 return (
                   <div key={entry.id} className="py-4">
-                    <p className="flex min-h-10 items-center font-mono text-xs uppercase tracking-[0.05em] text-subtle-foreground">
+                    <p className="flex min-h-10 items-center font-mono text-xs text-subtle-foreground">
                       {entry.label}
                     </p>
 
@@ -225,6 +324,11 @@ export function SiteHeader() {
                         <Link
                           key={item.href}
                           href={item.href}
+                          aria-current={
+                            isCurrentPath(pathname, item.href)
+                              ? "page"
+                              : undefined
+                          }
                           onClick={closeMobileMenu}
                           className="flex min-h-12 items-center rounded-[4px] px-4 py-3 text-sm text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
@@ -240,10 +344,19 @@ export function SiteHeader() {
             <div className="mt-auto flex pt-10">
               <Link
                 href={primaryNavigationAction.href}
-                className="action-button inline-flex min-h-12 w-full items-center justify-center rounded-[4px] bg-primary px-6 font-mono text-xs uppercase tracking-[0.04em] text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className={`${styles.contactAction} min-h-12 w-full`}
                 onClick={closeMobileMenu}
               >
-                {primaryNavigationAction.label}
+                <span className={styles.contactLabel}>
+                  {primaryNavigationAction.label}
+                </span>
+                <span className={styles.contactArrow}>
+                  <HugeiconsIcon
+                    icon={ArrowUpRight01Icon}
+                    size={16}
+                    aria-hidden="true"
+                  />
+                </span>
               </Link>
             </div>
           </div>

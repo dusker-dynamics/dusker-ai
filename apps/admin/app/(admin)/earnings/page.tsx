@@ -4,29 +4,32 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AddEarningsForm } from "@/components/earnings/add-earnings-form";
 import { MarkPaidButton } from "@/components/earnings/mark-paid-button";
+import { ListPagination, StatusFilters } from "@/components/ui/admin-list";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
 export default async function EarningsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string }>;
 }) {
   const params = await searchParams;
   const status = params.status ?? "all";
-  const [{ items }, totals] = await Promise.all([
-    listEarnings({ status, page: 1 }),
+  const page = Math.max(1,Number(params.page) || 1);
+  const [{ items, total }, totals] = await Promise.all([
+    listEarnings({ status, page }),
     earningsTotals(),
   ]);
 
   return (
-    <div className="flex flex-col gap-6 px-5 py-6 sm:px-8">
-      <header>
-        <h1 className="text-2xl font-medium tracking-[-0.02em]">Earnings ledger</h1>
-        <p className="text-sm text-muted-foreground">
+    <div className="admin-page">
+      <header className="admin-page-header"><div>
+        <h1 className="admin-page-title">Earnings ledger</h1>
+        <p className="admin-page-description">
           Console-only records. Users never see these figures.
         </p>
-      </header>
+      </div><AddEarningsForm /></header>
 
       <Card>
         <CardHeader>
@@ -52,32 +55,16 @@ export default async function EarningsPage({
         </CardContent>
       </Card>
 
-      <AddEarningsForm />
-
       <section aria-label="Records" className="flex flex-col gap-3">
-        <nav aria-label="Status filter" className="flex gap-1">
-          {["all", "recorded", "paid"].map((filter) => (
-            <a
-              key={filter}
-              href={`/earnings?status=${filter}`}
-              className={
-                filter === status
-                  ? "rounded-full border border-border-strong bg-surface-hover px-3 py-1.5 text-[13px] font-medium"
-                  : "rounded-full border border-border px-3 py-1.5 text-[13px] text-muted-foreground hover:bg-surface-hover"
-              }
-            >
-              {filter}
-            </a>
-          ))}
-        </nav>
+        <StatusFilters path="/earnings" current={status} options={["all","recorded","paid"]} />
 
         {items.length === 0 ? (
           <p className="rounded-panel border border-border bg-surface-raised px-4 py-8 text-center text-sm text-muted-foreground">
             No earnings records yet.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-panel border border-border bg-surface-raised">
-            <table className="w-full text-left text-sm">
+          <div className="admin-table-frame" role="region" aria-label="Earnings records" tabIndex={0}>
+            <table className="admin-table">
               <thead>
                 <tr className="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
                   <th className="px-4 py-2.5 font-medium">User</th>
@@ -92,7 +79,7 @@ export default async function EarningsPage({
               <tbody className="divide-y divide-border">
                 {items.map((record) => (
                   <tr key={record.id} className="hover:bg-surface-hover">
-                    <td className="px-4 py-3 font-medium">{record.user_name || record.user_id.slice(0, 8) + "…"}</td>
+                    <td className="px-4 py-3 font-medium"><Link href={`/users/${record.user_id}`} className="underline-offset-4 hover:underline">{record.user_name || record.user_id.slice(0, 8) + "…"}</Link></td>
                     <td className="px-4 py-3 tabular-nums">
                       {formatMoney(record.amount, record.currency as "USD" | "INR")}
                     </td>
@@ -114,6 +101,7 @@ export default async function EarningsPage({
           </div>
         )}
       </section>
+      <ListPagination path="/earnings" page={page} total={total} params={{status}} />
     </div>
   );
 }

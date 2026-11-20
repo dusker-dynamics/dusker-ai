@@ -16,6 +16,7 @@ import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/inputs";
 import { toastError, toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
+import { FormError } from "@/components/ui/form-error";
 import {
   addQuestionAction,
   attachStepAction,
@@ -77,7 +78,7 @@ export function StepsBuilder({
   templates: BuilderTemplate[];
 }) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
   const [attachId, setAttachId] = useState("");
   const [newTemplateOpen, setNewTemplateOpen] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<
@@ -127,10 +128,12 @@ export function StepsBuilder({
   };
 
   return (
-    <section aria-label="Application steps" className="flex flex-col gap-3">
+    <section aria-label="Application steps" className="flex min-w-0 flex-col gap-4">
+      <p className="text-sm leading-6 text-muted-foreground">Applicants complete these steps in order. Templates can be reused across opportunities.</p>
+      <FormError message={error} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-medium tracking-[-0.01em]">Application steps</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Select
             aria-label="Attach a step"
             value={attachId}
@@ -144,7 +147,7 @@ export function StepsBuilder({
               </option>
             ))}
           </Select>
-          <Button size="sm" disabled={pending} onClick={() => void onAttach()}>
+          <Button size="sm" disabled={pending || !attachId} onClick={() => void onAttach()}>
             Attach
           </Button>
           <Button
@@ -332,7 +335,7 @@ function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: () => vo
   });
 
   return (
-    <Dialog open={open} onClose={onClose} title="New step template">
+    <Dialog busy={pending} open={open} onClose={onClose} title="New step template">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field label="Name" required error={form.formState.errors.name?.message} htmlFor="templateName">
           <Input id="templateName" placeholder="e.g. LLM rubric quiz" {...form.register("name")} />
@@ -420,7 +423,7 @@ function QuestionDialog({
   });
 
   return (
-    <Dialog open={Boolean(target)} onClose={onClose} title={editing ? "Edit question" : "Add question"}>
+    <Dialog busy={pending} open={Boolean(target)} onClose={onClose} title={editing ? "Edit question" : "Add question"}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field label="Type" required htmlFor="questionType">
           <Select id="questionType" {...form.register("type")}>

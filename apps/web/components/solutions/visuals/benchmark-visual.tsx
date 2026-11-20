@@ -1,57 +1,122 @@
 "use client";
 
-import { WindowChrome } from "./window-chrome";
+import { SvgScene, type VisualProps } from "./svg-scene";
+import s from "./svg-scenes.module.css";
 
-const benchmarks = [
-  { name: "AutomationBench", before: 30.5, after: 41.6 },
-  { name: "τ³ Retail", before: 77.6, after: 86.8 },
-  { name: "Toolathlon", before: 41.7, after: 46.0 },
-] as const;
-
-export function BenchmarkVisual({ reduced }: { reduced: boolean | null }) {
-  void reduced;
-
+export function BenchmarkVisual({ reduced }: VisualProps) {
   return (
-    <div className="flex h-[480px] w-full min-w-0 flex-col bg-surface p-5 text-foreground sm:p-8">
-      <WindowChrome title="Published benchmarks" badge="pass@1" />
-
-      <div className="mt-5 flex gap-5 text-xs text-muted-foreground">
-        <span className="flex items-center gap-2">
-          <span aria-hidden="true" className="h-2.5 w-5 bg-muted-foreground" />
-          Before training
-        </span>
-        <span className="flex items-center gap-2 text-primary-ink">
-          <span aria-hidden="true" className="h-2.5 w-5 bg-primary-ink" />
-          After training
-        </span>
-      </div>
-
-      <dl className="flex flex-1 flex-col justify-around divide-y divide-border">
-        {benchmarks.map((benchmark) => (
-          <div key={benchmark.name} className="py-5">
-            <dt className="text-sm font-medium">{benchmark.name}</dt>
-            <dd className="mt-3 space-y-2">
-              {[
-                { label: "Before training", value: benchmark.before, trained: false },
-                { label: "After training", value: benchmark.after, trained: true },
-              ].map((result) => (
-                <div key={result.label} className="grid grid-cols-[minmax(0,1fr)_56px] items-center gap-3">
-                  <span className="sr-only">{result.label}</span>
-                  <div className="h-3.5 overflow-hidden rounded-sm bg-surface-raised" aria-hidden="true">
-                    <div
-                      className={`h-full rounded-sm ${result.trained ? "bg-primary-ink" : "bg-muted-foreground"}`}
-                      style={{ width: `${result.value}%` }}
-                    />
-                  </div>
-                  <span className={`text-right font-mono text-sm tabular-nums ${result.trained ? "text-primary-ink" : "text-muted-foreground"}`}>
-                    {result.value.toFixed(1)}%
-                  </span>
-                </div>
-              ))}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    <SvgScene
+      title="A repeatable measurement system"
+      reduced={reduced}
+      description="Illustrative diagram. Three real-world tasks feed a shared evaluation harness, producing comparable baseline and candidate scores. Animated connections show task execution."
+      caption="Same tasks. Same harness. A meaningful comparison."
+    >
+      <text x="24" y="44" className={s.label}>
+        TASK SUITE
+      </text>
+      <text x="174" y="44" className={s.label}>
+        EXECUTION
+      </text>
+      <text x="338" y="44" className={s.label}>
+        RESULTS
+      </text>
+      {["Tool use", "Reasoning", "Workflows"].map((task, i) => (
+        <g key={task}>
+          <rect
+            x="24"
+            y={70 + i * 68}
+            width="120"
+            height="48"
+            rx="7"
+            className={s.panel}
+          />
+          <text x="38" y={99 + i * 68} className={s.nodeTitle}>
+            {task}
+          </text>
+          <path d={`M144 ${94 + i * 68}H157V162H174`} className={s.wire} />
+        </g>
+      ))}
+      <path
+        d="M144 94H157V162H174M144 230H157V162H174M290 162H320"
+        className={s.flow}
+      />
+      <rect
+        x="174"
+        y="112"
+        width="116"
+        height="100"
+        rx="10"
+        className={s.softBlue}
+        stroke="var(--scene-blue)"
+        strokeWidth="1"
+      />
+      <path
+        d="m214 138-8 8 8 8m36-16 8 8-8 8m-13-21-10 26"
+        className={s.blueLine}
+      />
+      <text x="232" y="184" textAnchor="middle" className={s.nodeTitle}>
+        Harness
+      </text>
+      <rect
+        x="320"
+        y="70"
+        width="136"
+        height="184"
+        rx="9"
+        className={s.panel}
+      />
+      <text x="336" y="98" className={s.meta}>
+        PASS@1
+      </text>
+      <text x="336" y="128" className={s.nodeTitle}>
+        Baseline
+      </text>
+      <rect
+        x="336"
+        y="141"
+        width="100"
+        height="7"
+        rx="3.5"
+        className={s.softOrange}
+      />
+      <rect
+        x="336"
+        y="141"
+        width="58"
+        height="7"
+        rx="3.5"
+        className={s.orangeFill}
+      />
+      <text x="336" y="183" className={s.nodeTitle}>
+        Candidate
+      </text>
+      <rect
+        x="336"
+        y="196"
+        width="100"
+        height="7"
+        rx="3.5"
+        className={s.softBlue}
+      />
+      <rect
+        x="336"
+        y="196"
+        width="84"
+        height="7"
+        rx="3.5"
+        className={`${s.blueFill} ${s.grow}`}
+      />
+      <text x="336" y="235" className={`${s.meta} ${s.blueText}`}>
+        Comparable scores
+      </text>
+      <path d="M24 286H456" className={s.rule} />
+      <circle cx="32" cy="308" r="3" className={s.blueFill} />
+      <text x="44" y="312" className={s.meta}>
+        Versioned tasks
+      </text>
+      <text x="282" y="312" className={s.meta}>
+        Reproducible runs
+      </text>
+    </SvgScene>
   );
 }

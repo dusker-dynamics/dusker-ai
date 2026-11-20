@@ -22,16 +22,16 @@ export const meta = {
   fps: 15,
   ground: "#0e0e0f",
   palette: [
-    // dusk greys, the Cloudflare grey among them
+    // Charcoal ground and cool blue dusk.
     "#0e0e0f",
     "#161617",
-    "#1f1f20",
-    "#2a2a2b",
-    "#353536",
-    "#404041",
-    "#545456",
-    "#6c6c6e",
-    "#8a8a8c",
+    "#1c2338",
+    "#253252",
+    "#294aab",
+    "#395ac9",
+    "#637cb8",
+    "#8e9fc3",
+    "#b7c4dd",
     // warm greys and embers
     "#a39a94",
     "#2c211c",
@@ -39,15 +39,15 @@ export const meta = {
     "#5e3c2a",
     "#7c4826",
     "#9c521f",
-    // the oranges, Cloudflare's two among them
-    "#c2601c",
-    "#dc6f1e",
-    "#f38020",
-    "#f6922e",
-    "#faae40",
-    "#fbbd5c",
-    "#fccb7c",
-    "#fdda9e",
+    // Coral, orange, and peach highlights from the site palette.
+    "#ba5947",
+    "#dc6450",
+    "#f66c53",
+    "#f58b70",
+    "#f6a184",
+    "#f7b398",
+    "#f9c4a1",
+    "#fbdbbc",
     "#feeac4",
     "#fff6e6",
   ],
@@ -129,25 +129,25 @@ function ramp(stops: Stops, v: number, out: number[]): void {
     (out[1] = mix(a[2], b[2], k)),
     (out[2] = mix(a[3], b[3], k)));
 }
-// the sky, top to horizon: charcoal, the Cloudflare grey, a warm grey; the
+// The sky, top to horizon: charcoal to blue dusk; the
 // orange band at the horizon is added toward the sun
 const SKY_STOPS = [
-  [0, 0.035, 0.035, 0.04],
-  [0.4, 0.075, 0.075, 0.08],
-  [0.72, 0.16, 0.155, 0.16],
-  [0.9, 0.2, 0.185, 0.18],
-  [1, 0.25, 0.2, 0.18],
+  [0, 0.035, 0.04, 0.065],
+  [0.4, 0.06, 0.09, 0.16],
+  [0.72, 0.12, 0.17, 0.3],
+  [0.9, 0.16, 0.22, 0.39],
+  [1, 0.2, 0.25, 0.42],
 ];
 // the sea, by how much light it catches: grey shadow, ember, the orange, the
 // tangerine, then peach where it burns
 const SEA_STOPS = [
-  [0, 0.06, 0.06, 0.065],
-  [0.2, 0.13, 0.125, 0.13],
-  [0.38, 0.3, 0.2, 0.15],
-  [0.55, 0.62, 0.3, 0.1],
-  [0.7, 0.953, 0.502, 0.125],
-  [0.84, 0.98, 0.682, 0.251],
-  [0.94, 1.0, 0.84, 0.55],
+  [0, 0.045, 0.055, 0.1],
+  [0.2, 0.1, 0.14, 0.24],
+  [0.38, 0.26, 0.18, 0.2],
+  [0.55, 0.62, 0.3, 0.25],
+  [0.7, 0.965, 0.424, 0.325],
+  [0.84, 0.98, 0.61, 0.47],
+  [0.94, 0.976, 0.769, 0.631],
   [1, 1.0, 0.94, 0.8],
 ];
 
@@ -387,8 +387,8 @@ export default function cloudSea(): Frame {
           // away from the sun the shade between the rims goes to dusk grey
           const cool = (1 - near) * (1 - rim) * 0.7;
           ((cr = mix(cr, 0.07 * az, cool)),
-            (cg = mix(cg, 0.068 * az, cool)),
-            (cb = mix(cb, 0.072 * az, cool)));
+            (cg = mix(cg, 0.1 * az, cool)),
+            (cb = mix(cb, 0.19 * az, cool)));
           // far rows melt into the glow at the horizon
           const haze = Math.exp(-dy / 5) * 0.85;
           const hg = (Math.exp(-ds / 26) * 0.5 + 0.5 * near) * glowK;

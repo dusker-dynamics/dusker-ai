@@ -16,7 +16,7 @@ type Values = z.input<typeof resetPasswordSchema>;
 
 export function ResetPasswordForm() {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
 
   const form = useForm<Values>({
     resolver: zodResolver(resetPasswordSchema),
@@ -36,12 +36,40 @@ export function ResetPasswordForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-      <Field label="New password" required error={form.formState.errors.password?.message} htmlFor="password">
-        <Input id="password" type="password" autoComplete="new-password" {...form.register("password")} />
+      {error ? (
+        <p
+          role="alert"
+          className="rounded-control border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {error}
+        </p>
+      ) : null}
+      <Field
+        label="New password"
+        required
+        error={form.formState.errors.password?.message}
+        htmlFor="password"
+      >
+        <Input
+          id="password"
+          type="password"
+          autoComplete="new-password"
+          {...form.register("password")}
+        />
       </Field>
       <PasswordChecklist password={password ?? ""} />
-      <Field label="Confirm password" required error={form.formState.errors.confirmPassword?.message} htmlFor="confirmPassword">
-        <Input id="confirmPassword" type="password" autoComplete="new-password" {...form.register("confirmPassword")} />
+      <Field
+        label="Confirm password"
+        required
+        error={form.formState.errors.confirmPassword?.message}
+        htmlFor="confirmPassword"
+      >
+        <Input
+          id="confirmPassword"
+          type="password"
+          autoComplete="new-password"
+          {...form.register("confirmPassword")}
+        />
       </Field>
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Updating…" : "Update password"}

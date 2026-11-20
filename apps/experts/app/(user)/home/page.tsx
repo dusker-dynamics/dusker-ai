@@ -7,6 +7,14 @@ import { listUserApplications } from "@/services/applications.service";
 import { listSavedOpportunities } from "@/services/explore.service";
 import { Badge, EmptyState, Progress } from "@/components/ui/primitives";
 import { buttonClass } from "@/components/ui/button";
+import {
+  Item,
+  ItemContent,
+  ItemTitle,
+  ItemDescription,
+  ItemActions,
+  ItemGroup,
+} from "@/components/ui/shadcn/item";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +27,10 @@ type Task = {
   cta: string;
 };
 
-const STATUS_TONES: Record<string, "neutral" | "success" | "warning" | "destructive" | "info"> = {
+const STATUS_TONES: Record<
+  string,
+  "neutral" | "success" | "warning" | "destructive" | "info"
+> = {
   in_progress: "warning",
   submitted: "info",
   in_review: "info",
@@ -50,7 +61,7 @@ export default async function HomePage() {
       id: "phone",
       title: "Verify your phone",
       description: "Required before you can submit applications.",
-      href: "/verify-phone",
+      href: "/onboarding/phone",
       done: Boolean(profile.phone_verified_at),
       cta: "Verify",
     },
@@ -90,19 +101,22 @@ export default async function HomePage() {
 
   const remainingTasks = tasks.filter((task) => !task.done);
   const activeApplications = applications.filter(
-    (application) => application.status === "in_progress" || application.status === "submitted",
+    (application) =>
+      application.status === "in_progress" ||
+      application.status === "submitted",
   );
   const pastApplications = applications.filter(
     (application) =>
-      application.status !== "in_progress" && application.status !== "submitted",
+      application.status !== "in_progress" &&
+      application.status !== "submitted",
   );
 
   const firstName = (profile.full_name || "there").split(/\s+/)[0];
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-5 py-8 sm:px-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-medium tracking-[-0.02em]">
+    <div className="page-container max-w-5xl">
+      <header className="flex flex-col gap-2">
+        <h1 className="page-heading">
           Welcome{firstName ? `, ${firstName}` : ""}
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -111,33 +125,54 @@ export default async function HomePage() {
       </header>
 
       {remainingTasks.length > 0 ? (
-        <section aria-label="Tasks" className="flex flex-col gap-3">
-          <h2 className="text-lg font-medium tracking-[-0.01em]">Tasks</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {remainingTasks.map((task) => (
-              <Link
-                key={task.id}
-                href={task.href}
-                className="group flex flex-col gap-2 rounded-panel border border-border bg-surface-raised px-4 py-4 transition-colors hover:border-border-strong"
-              >
-                <p className="text-sm font-medium">{task.title}</p>
-                <p className="text-[13px] text-muted-foreground">{task.description}</p>
-                <span className="mt-auto pt-2 text-[13px] font-medium text-foreground underline-offset-2 group-hover:underline">
-                  {task.cta} →
-                </span>
-              </Link>
-            ))}
+        <section aria-label="Tasks" className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 className="text-lg font-medium">
+              Finish setting up your profile
+            </h2>
+            <span className="text-sm text-muted-foreground">
+              {tasks.length - remainingTasks.length} of {tasks.length} complete
+            </span>
           </div>
+          <Progress
+            value={
+              ((tasks.length - remainingTasks.length) / tasks.length) * 100
+            }
+          />
+          <ItemGroup className="divide-y divide-border overflow-hidden rounded-panel border border-border bg-surface-raised">
+            {remainingTasks.map((task) => (
+              <Item
+                render={<Link href={task.href} />}
+                key={task.id}
+                className="gap-4 p-4 hover:bg-muted/50 sm:px-6"
+              >
+                <ItemContent>
+                  <ItemTitle className="text-sm font-medium">
+                    {task.title}
+                  </ItemTitle>
+                  <ItemDescription className="text-sm">
+                    {task.description}
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <span className="text-sm font-medium">{task.cta} →</span>
+                </ItemActions>
+              </Item>
+            ))}
+          </ItemGroup>
         </section>
       ) : (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Badge tone="success">All set</Badge> Your profile is complete — you can apply anywhere.
+          <Badge tone="success">All set</Badge> Your profile is complete — you
+          can apply anywhere.
         </p>
       )}
 
       <section aria-label="Active applications" className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-medium tracking-[-0.01em]">Active applications</h2>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-lg font-medium tracking-[-0.01em]">
+            Active applications
+          </h2>
           <Link
             href="/explore"
             className="text-[13px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
@@ -156,23 +191,26 @@ export default async function HomePage() {
             }
           />
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             {activeApplications.map((application) => (
               <Link
                 key={application.id}
                 href={`/applications/${application.id}`}
-                className="flex flex-col gap-3 rounded-panel border border-border bg-surface-raised px-4 py-4 transition-colors hover:border-border-strong"
+                className="flex flex-col gap-4 rounded-panel border border-border bg-surface-raised p-6 transition-colors hover:border-border-strong"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-medium">{application.opportunity?.title ?? "Opportunity"}</p>
+                    <p className="text-sm font-medium">
+                      {application.opportunity?.title ?? "Opportunity"}
+                    </p>
                     <p className="text-[13px] text-muted-foreground">
                       {application.opportunity
                         ? formatPay(
                             application.opportunity.pay_min,
                             application.opportunity.pay_max,
                             application.opportunity.currency as "USD" | "INR",
-                            application.opportunity.pay_unit as "hour" | "task" | "year",
+                            application.opportunity.pay_unit as
+                              "hour" | "task" | "year",
                           )
                         : ""}
                       {" · "}
@@ -180,17 +218,24 @@ export default async function HomePage() {
                     </p>
                   </div>
                   <Badge tone={STATUS_TONES[application.status] ?? "neutral"}>
-                    {application.status === "in_progress" ? "In progress" : "Submitted"}
+                    {application.status === "in_progress"
+                      ? "In progress"
+                      : "Submitted"}
                   </Badge>
                 </div>
                 {application.steps_total > 0 ? (
                   <div className="flex items-center gap-3">
                     <Progress
-                      value={(application.steps_completed / application.steps_total) * 100}
+                      value={
+                        (application.steps_completed /
+                          application.steps_total) *
+                        100
+                      }
                       className="max-w-48"
                     />
                     <span className="text-[13px] text-muted-foreground">
-                      {application.steps_completed} of {application.steps_total} steps complete
+                      {application.steps_completed} of {application.steps_total}{" "}
+                      steps complete
                     </span>
                   </div>
                 ) : null}
@@ -205,7 +250,9 @@ export default async function HomePage() {
 
       {pastApplications.length > 0 ? (
         <section aria-label="Past applications" className="flex flex-col gap-3">
-          <h2 className="text-lg font-medium tracking-[-0.01em]">Past applications</h2>
+          <h2 className="text-lg font-medium tracking-[-0.01em]">
+            Past applications
+          </h2>
           <details className="rounded-panel border border-border bg-surface-raised">
             <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
               {pastApplications.length} processed application
@@ -219,7 +266,9 @@ export default async function HomePage() {
                   className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-surface-hover"
                 >
                   <div>
-                    <p className="text-sm">{application.opportunity?.title ?? "Opportunity"}</p>
+                    <p className="text-sm">
+                      {application.opportunity?.title ?? "Opportunity"}
+                    </p>
                     <p className="text-xs text-subtle-foreground">
                       {application.submitted_at
                         ? `Submitted ${formatRelativeTime(application.submitted_at)}`
@@ -237,8 +286,13 @@ export default async function HomePage() {
       ) : null}
 
       {saved.length > 0 ? (
-        <section aria-label="Saved opportunities" className="flex flex-col gap-3">
-          <h2 className="text-lg font-medium tracking-[-0.01em]">Saved opportunities</h2>
+        <section
+          aria-label="Saved opportunities"
+          className="flex flex-col gap-3"
+        >
+          <h2 className="text-lg font-medium tracking-[-0.01em]">
+            Saved opportunities
+          </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {saved.slice(0, 6).map((opportunity) => (
               <Link

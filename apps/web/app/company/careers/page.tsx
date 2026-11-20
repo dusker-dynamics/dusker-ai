@@ -2,6 +2,7 @@ import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import catalogStyles from "@/components/datasets/datasets.module.css";
 import {
   careerCategories,
   careerPositions,
@@ -17,20 +18,40 @@ export const metadata = createPageMetadata({
 
 export default function CareersPage() {
   return (
-    <div className="bg-background text-foreground">
-      <div className="mx-auto w-full max-w-[1240px] px-5 pb-20 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:px-10">
+    <div className={`${catalogStyles.page} bg-background text-foreground`}>
+      <div className="mx-auto w-full max-w-[1320px] px-5 pb-20 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-[0.55fr_1fr] lg:gap-16 xl:gap-24">
           <header className="lg:sticky lg:top-28 lg:self-start">
+            <p className="mb-5 font-mono text-xs text-muted-foreground">
+              Careers at Dusker AI
+            </p>
             <h1 className="text-[40px] font-medium leading-[1.1] tracking-[-0.04em] sm:text-[56px]">
               Careers
             </h1>
             <p className="mt-6 max-w-md text-base leading-7 text-muted-foreground">
-              Join a small team working across research, engineering, product,
-              go-to-market, and people operations.
+              Build better AI with us.
             </p>
-            <p className="mt-6 font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+            <p className="mt-6 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-primary"
+              />
               {careerPositions.length} open positions
             </p>
+            <nav
+              aria-label="Browse roles by team"
+              className="mt-8 flex flex-wrap gap-2 lg:flex-col lg:items-start"
+            >
+              {careerCategories.map((category) => (
+                <a
+                  key={category.id}
+                  href={`#${category.id}`}
+                  className="inline-flex min-h-11 items-center rounded-control px-3 text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                >
+                  {category.label}
+                </a>
+              ))}
+            </nav>
           </header>
 
           <div>
@@ -46,16 +67,17 @@ export default function CareersPage() {
                   <h2 className="flex items-center justify-between gap-4 text-xl font-medium tracking-[-0.02em]">
                     {category.label}
                     <span className="font-mono text-xs font-normal tracking-normal text-muted-foreground">
-                      {positions.length} {positions.length === 1 ? "role" : "roles"}
+                      {positions.length}{" "}
+                      {positions.length === 1 ? "role" : "roles"}
                     </span>
                   </h2>
 
-                  <div className="mt-5 divide-y divide-border border-y border-border">
+                  <div className="mt-5 grid gap-3">
                     {positions.map((position) => (
                       <article key={position.id}>
                         <Link
                           href={`/company/careers/${position.slug}`}
-                          className="group flex min-h-20 items-center justify-between gap-5 px-3 py-5 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-ink motion-reduce:transition-none sm:px-4 sm:py-6"
+                          className={`${catalogStyles.libraryCard} group flex min-h-20 items-center justify-between gap-4 overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-6`}
                         >
                           <span className="flex min-w-0 flex-col gap-2">
                             <h3 className="text-lg font-medium leading-snug tracking-[-0.02em] sm:text-xl">
@@ -69,7 +91,7 @@ export default function CareersPage() {
                             icon={ArrowRight01Icon}
                             size={20}
                             strokeWidth={1.8}
-                            className="shrink-0 text-muted-foreground group-hover:text-primary-ink"
+                            className="shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary-ink motion-reduce:transition-none"
                             aria-hidden="true"
                           />
                         </Link>

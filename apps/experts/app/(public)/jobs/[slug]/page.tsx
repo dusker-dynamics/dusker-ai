@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { Markdown } from "@/components/ui/markdown";
 import { formatPay, formatShortDate } from "@repo/experts-shared/format";
 import {
   getOpportunityBySlug,
@@ -26,8 +25,10 @@ export async function generateMetadata({
   if (!opportunity) return { title: "Opportunity not found" };
 
   const description =
-    opportunity.description_md.replace(/[#*`>\-]/g, " ").slice(0, 160).trim() ||
-    "Apply on Dusker Experts with your reusable profile.";
+    opportunity.description_md
+      .replace(/[#*`>\-]/g, " ")
+      .slice(0, 160)
+      .trim() || "Apply on Dusker Experts with your reusable profile.";
 
   return {
     title: opportunity.title,
@@ -37,16 +38,27 @@ export async function generateMetadata({
       description,
       type: "website",
     },
-    twitter: { card: "summary_large_image", title: opportunity.title, description },
+    twitter: {
+      card: "summary_large_image",
+      title: opportunity.title,
+      description,
+    },
   };
 }
 
-const SIMILAR_TONES: Record<string, "neutral" | "success" | "info" | "warning"> = {
+const SIMILAR_TONES: Record<
+  string,
+  "neutral" | "success" | "info" | "warning"
+> = {
   new: "info",
   one_click: "success",
 };
 
-export default async function JobPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function JobPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const profile = await getCurrentProfile();
 
@@ -56,38 +68,45 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
     : await getPublicOpportunity(slug);
   if (!opportunity) notFound();
 
-  const similar = await listSimilarOpportunities(String(opportunity.id), String(opportunity.type));
+  const similar = await listSimilarOpportunities(
+    String(opportunity.id),
+    String(opportunity.type),
+  );
   const steps = ("steps" in opportunity ? opportunity.steps : []) as Array<{
     id: number | string;
-    step: { id: string; name: string; kind: string; description: string } | null;
+    step: {
+      id: string;
+      name: string;
+      kind: string;
+      description: string;
+    } | null;
     questions: unknown[];
   }>;
-  const stepsCompleted = ("steps_completed" in opportunity
-    ? Number(opportunity.steps_completed)
-    : 0) as number;
-  const application = ("application" in opportunity ? opportunity.application : null) as
-    | { id: string; status: string }
-    | null;
-  const isSaved = ("is_saved" in opportunity ? Boolean(opportunity.is_saved) : false) as boolean;
+  const stepsCompleted = (
+    "steps_completed" in opportunity ? Number(opportunity.steps_completed) : 0
+  ) as number;
+  const application = (
+    "application" in opportunity ? opportunity.application : null
+  ) as { id: string; status: string } | null;
+  const isSaved = (
+    "is_saved" in opportunity ? Boolean(opportunity.is_saved) : false
+  ) as boolean;
 
   const badges: string[] = [];
   if (
     opportunity.published_at &&
-    Date.now() - new Date(opportunity.published_at).getTime() <= 7 * 24 * 60 * 60 * 1000
+    Date.now() - new Date(opportunity.published_at).getTime() <=
+      7 * 24 * 60 * 60 * 1000
   ) {
     badges.push("new");
   }
-  if (
-    profile &&
-    steps.length > 0 &&
-    stepsCompleted >= steps.length
-  ) {
+  if (profile && steps.length > 0 && stepsCompleted >= steps.length) {
     badges.push("one_click");
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-5 py-8 sm:px-8">
-      <header className="flex flex-col gap-3">
+    <div className="page-container">
+      <header className="flex flex-col gap-4 border-b border-border pb-8">
         <Link
           href="/explore"
           className="text-[13px] text-muted-foreground underline-offset-2 hover:underline"
@@ -96,7 +115,9 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-3xl font-medium tracking-[-0.02em]">{opportunity.title}</h1>
+            <h1 className="max-w-3xl text-2xl font-medium leading-tight tracking-tight sm:text-3xl">
+              {opportunity.title}
+            </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {formatPay(
                 Number(opportunity.pay_min),
@@ -111,13 +132,16 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
               {opportunity.country_gating.length > 0
                 ? ` · ${opportunity.country_gating.join(", ")} only`
                 : ""}
-              {opportunity.published_at ? ` · opened ${formatShortDate(opportunity.published_at)}` : ""}
+              {opportunity.published_at
+                ? ` · opened ${formatShortDate(opportunity.published_at)}`
+                : ""}
             </p>
           </div>
           {profile ? (
             <SaveButton
               opportunityId={String(opportunity.id)}
               initialSaved={isSaved}
+              slug={String(opportunity.slug)}
               signedIn
             />
           ) : null}
@@ -135,103 +159,149 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3">
-        {profile ? (
-          application ? (
-            application.status === "in_progress" ? (
-              <Link href={`/apply/${String(opportunity.id)}`} className={buttonClass("primary", "md")}>
-                Continue application
-              </Link>
+      <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_304px] lg:gap-12">
+        <article className="min-w-0">
+          <section aria-labelledby="about-project">
+            <h2 id="about-project" className="mb-6 text-lg font-medium">
+              About the project
+            </h2>
+            <Markdown>{String(opportunity.description_md ?? "")}</Markdown>
+          </section>
+          {opportunity.requirements_md ? (
+            <section
+              aria-labelledby="project-requirements"
+              className="mt-8 border-t border-border pt-8"
+            >
+              <h2
+                id="project-requirements"
+                className="mb-6 text-lg font-medium"
+              >
+                Requirements
+              </h2>
+              <Markdown>{String(opportunity.requirements_md)}</Markdown>
+            </section>
+          ) : null}
+        </article>
+        <aside
+          aria-label="Apply to this opportunity"
+          className="order-first flex min-w-0 flex-col gap-6 rounded-panel border border-border bg-surface-raised p-6 lg:sticky lg:top-24 lg:order-last"
+        >
+          <div>
+            <h2 className="text-base font-medium">Your application</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Complete the required steps, then submit your profile for review.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4 [&>a]:w-full">
+            {profile ? (
+              application ? (
+                application.status === "in_progress" ? (
+                  <Link
+                    href={`/apply/${String(opportunity.id)}`}
+                    className={buttonClass("primary", "md")}
+                  >
+                    Continue application
+                  </Link>
+                ) : (
+                  <Link
+                    href={`/applications/${application.id}`}
+                    className={buttonClass("secondary", "md")}
+                  >
+                    View application ({application.status.replace("_", " ")})
+                  </Link>
+                )
+              ) : steps.length > 0 && stepsCompleted >= steps.length ? (
+                <Link
+                  href={`/apply/${String(opportunity.id)}`}
+                  className={buttonClass("primary", "md")}
+                >
+                  Apply in 1 click
+                </Link>
+              ) : (
+                <Link
+                  href={`/apply/${String(opportunity.id)}`}
+                  className={buttonClass("primary", "md")}
+                >
+                  Start application
+                </Link>
+              )
             ) : (
               <Link
-                href={`/applications/${application.id}`}
-                className={buttonClass("secondary", "md")}
+                href={`/login?next=/jobs/${String(opportunity.slug)}`}
+                className={buttonClass("primary", "md")}
               >
-                View application ({application.status.replace("_", " ")})
+                Sign in to apply
               </Link>
-            )
-          ) : steps.length > 0 && stepsCompleted >= steps.length ? (
-            <Link href={`/apply/${String(opportunity.id)}`} className={buttonClass("primary", "md")}>
-              Apply in 1 click
-            </Link>
-          ) : (
-            <Link href={`/apply/${String(opportunity.id)}`} className={buttonClass("primary", "md")}>
-              Start application
-            </Link>
-          )
-        ) : (
-          <Link
-            href={`/login?next=/jobs/${String(opportunity.slug)}`}
-            className={buttonClass("primary", "md")}
+            )}
+            <p className="text-xs text-subtle-foreground">
+              One reusable profile — no re-typing your resume for every
+              application.
+            </p>
+          </div>
+
+          <section
+            aria-label="Application steps"
+            className="border-t border-border pt-6"
           >
-            Sign in to apply
-          </Link>
-        )}
-        <p className="text-xs text-subtle-foreground">
-          One reusable profile — no re-typing your resume for every application.
-        </p>
+            <h2 className="mb-4 text-sm font-medium">Application steps</h2>
+            {steps.length === 0 ? (
+              <p className="text-[13px] text-muted-foreground">
+                Steps are being finalized — you can start and they'll appear
+                here.
+              </p>
+            ) : (
+              <ol className="flex flex-col gap-4">
+                {steps.map((row, index) => {
+                  const template = row.step;
+                  const done = profile
+                    ? Boolean(template) && stepsCompleted >= index + 1
+                    : false;
+                  return (
+                    <li
+                      key={String(row.id)}
+                      className="flex items-start gap-3 text-sm"
+                    >
+                      <span
+                        className={
+                          done
+                            ? "flex size-6 shrink-0 items-center justify-center rounded-control bg-success/10 text-xs text-success"
+                            : "flex size-6 shrink-0 items-center justify-center rounded-control bg-muted text-xs text-muted-foreground"
+                        }
+                        aria-hidden="true"
+                      >
+                        {done ? "✓" : index + 1}
+                      </span>
+                      <div>
+                        <span className="font-medium">
+                          {template?.name ?? "Step"}
+                          {done ? (
+                            <span className="sr-only"> — completed</span>
+                          ) : null}
+                        </span>
+                        {template?.description ? (
+                          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                            {template.description}
+                          </p>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+        </aside>
       </div>
 
-      <section aria-label="Application steps" className="rounded-panel border border-border bg-surface-raised px-5 py-4">
-        <h2 className="mb-2 text-sm font-medium">Application steps</h2>
-        {steps.length === 0 ? (
-          <p className="text-[13px] text-muted-foreground">
-            Steps are being finalized — you can start and they'll appear here.
-          </p>
-        ) : (
-          <ol className="flex flex-col gap-1.5">
-            {steps.map((row, index) => {
-              const template = row.step;
-              const done = profile
-                ? Boolean(template) &&
-                  stepsCompleted >= index + 1
-                : false;
-              return (
-                <li key={String(row.id)} className="flex items-center gap-2 text-[13px]">
-                  <span
-                    className={
-                      done
-                        ? "flex size-6 items-center justify-center rounded-full bg-success/15 text-xs text-success"
-                        : "flex size-6 items-center justify-center rounded-full bg-surface-hover text-xs text-muted-foreground"
-                    }
-                    aria-hidden="true"
-                  >
-                    {done ? "✓" : index + 1}
-                  </span>
-                  <span className="font-medium">{template?.name ?? "Step"}</span>
-                  {template?.description ? (
-                    <span className="text-muted-foreground">— {template.description}</span>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
-
-      <article className="prose-dense flex flex-col gap-4">
-        <h2 className="text-lg font-medium tracking-[-0.01em]">About the project</h2>
-        <div className="[&_h2]:text-base [&_h2]:font-medium [&_li]:marker:text-muted-foreground">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {String(opportunity.description_md ?? "")}
-          </ReactMarkdown>
-        </div>
-        {opportunity.requirements_md ? (
-          <>
-            <h2 className="mt-2 text-lg font-medium tracking-[-0.01em]">Requirements</h2>
-            <div className="[&_h2]:text-base [&_h2]:font-medium [&_li]:marker:text-muted-foreground">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {String(opportunity.requirements_md)}
-              </ReactMarkdown>
-            </div>
-          </>
-        ) : null}
-      </article>
-
       {similar.length > 0 ? (
-        <section aria-label="Similar opportunities" className="flex flex-col gap-3">
-          <h2 className="text-lg font-medium tracking-[-0.01em]">Similar opportunities</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <section
+          aria-label="Similar opportunities"
+          className="flex flex-col gap-3"
+        >
+          <h2 className="text-lg font-medium tracking-[-0.01em]">
+            Similar opportunities
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {similar.map((item) => (
               <Link
                 key={item.id}

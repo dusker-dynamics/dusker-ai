@@ -1,13 +1,15 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ApplyWizard } from "@/components/apply/apply-wizard";
 import { getCurrentProfile } from "@/services/auth.service";
 import {
-  getApplicationForOpportunity,
   getOpportunitySteps,
   startApplication,
 } from "@/services/applications.service";
 import { getOpportunityById } from "@/services/explore.service";
 import { getProfileBundle } from "@/services/profile.service";
+import { EmptyState } from "@/components/ui/primitives";
+import { buttonClass } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -25,9 +27,26 @@ export default async function ApplyPage({
 
   // Idempotent: creates the application on first visit if absent.
   const started = await startApplication(opportunityId);
-  if (!started.ok) notFound();
-  const application = await getApplicationForOpportunity(opportunityId);
-  if (!application) notFound();
+  if (!started.ok) {
+    // A recoverable failure is not a missing page — show the reason and let
+    // the user retry instead of dropping them on a 404.
+    return (
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-5 py-16 sm:px-8">
+        <EmptyState
+          title="We couldn't start this application"
+          description={started.error}
+          action={
+            <Link
+              href={`/apply/${opportunityId}`}
+              className={buttonClass("primary", "sm")}
+            >
+              Try again
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
 
   const [{ steps, completions }, bundle] = await Promise.all([
     getOpportunitySteps(opportunityId),
@@ -63,7 +82,7 @@ export default async function ApplyPage({
         pay_unit: String(opportunity.pay_unit),
         location_label: String(opportunity.location_label ?? ""),
       }}
-      applicationId={String(application.id)}
+      applicationId={started.applicationId}
       steps={steps.map((step) => ({
         rowId: String(step.id),
         sort: Number(step.sort),

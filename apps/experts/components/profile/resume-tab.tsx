@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import {
   awardSchema,
@@ -16,7 +17,7 @@ import {
 } from "@repo/experts-shared/schemas";
 import { formResolver } from "@/lib/forms";
 import { formatShortDate } from "@repo/experts-shared/format";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FormSection } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/inputs";
@@ -39,6 +40,7 @@ import {
   saveCodingProfilesAction,
   savePersonalInfoAction,
   saveSummaryAction,
+  setActiveResumeAction,
   uploadResumeAction,
 } from "@/app/(user)/profile/actions";
 import { ChipInput } from "@/components/ui/chip-input";
@@ -71,9 +73,9 @@ export const RESUME_SECTIONS = [
 
 export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[180px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[180px_minmax(0,1fr)]">
       <ScrollSpy items={RESUME_SECTIONS} />
-      <div className="flex min-w-0 flex-col gap-10">
+      <div className="flex min-w-0 flex-col gap-8">
         <PersonalInfoForm profile={bundle.profile} />
         <ResumeSection resumes={bundle.resumes} />
         <SummaryForm initial={bundle.profile.summary ?? ""} />
@@ -494,10 +496,32 @@ function PersonalInfoForm({ profile }: { profile: ProfileRow }) {
   );
 }
 
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
-  const active = resumes.find((resume) => resume.is_active);
+  const router = useRouter();
   const { pending, run } = useServerAction();
   const inputId = "resume-file-input";
+  const [rows, setRows] = useState<ResumeRow[]>(resumes);
+  const [serverRows, setServerRows] = useState<ResumeRow[]>(resumes);
+
+  // Adopt refreshed server data after router.refresh() without an effect.
+  if (resumes !== serverRows) {
+    setServerRows(resumes);
+    setRows(resumes);
+  }
+
+  const ordered = [...rows].sort(
+    (a, b) => Date.parse(b.uploaded_at) - Date.parse(a.uploaded_at),
+  );
+  const active = ordered.find((resume) => resume.is_active) ?? null;
+  const previous = active
+    ? ordered.filter((resume) => resume.id !== active.id)
+    : ordered;
 
   const onFile = async (fileList: FileList | null) => {
     const file = fileList?.[0];
@@ -507,43 +531,94 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
     const result = await run(() => uploadResumeAction(formData), {
       errorTitle: "Upload failed",
     });
-    if (result?.ok) toastSuccess("Resume uploaded");
+    if (result?.ok && result.resume) {
+      const uploaded = result.resume;
+      setRows((prev) => [
+        uploaded,
+        ...prev.map((row) => ({ ...row, is_active: false })),
+      ]);
+      toastSuccess("Resume uploaded");
+      router.refresh();
+    }
+  };
+
+  const remove = async (resume: ResumeRow) => {
+    const result = await run(() => removeResumeAction(resume.id), {
+      errorTitle: "Remove failed",
+    });
+    if (!result?.ok) return;
+    setRows((prev) => {
+      const remaining = prev.filter((row) => row.id !== resume.id);
+      if (remaining.some((row) => row.is_active) || remaining.length === 0) {
+        return remaining;
+      }
+      const latest = [...remaining].sort(
+        (a, b) => Date.parse(b.uploaded_at) - Date.parse(a.uploaded_at),
+      )[0];
+      return remaining.map((row) => ({
+        ...row,
+        is_active: row.id === latest?.id,
+      }));
+    });
+    toastSuccess("Resume removed");
+    router.refresh();
+  };
+
+  const activate = async (resume: ResumeRow) => {
+    const result = await run(() => setActiveResumeAction(resume.id), {
+      errorTitle: "Could not switch resume",
+    });
+    if (!result?.ok) return;
+    setRows((prev) =>
+      prev.map((row) => ({ ...row, is_active: row.id === resume.id })),
+    );
+    toastSuccess("Active resume updated");
+    router.refresh();
   };
 
   return (
     <FormSection
       title="Resume"
-      description="PDF, up to 5MB. One active resume is used for every application."
+      description="PDF, up to 5MB. The active resume is attached to every application."
     >
       <div id="section-resume" className="flex scroll-mt-20 flex-col gap-3">
         {active ? (
-          <div className="flex items-center justify-between rounded-control border border-border px-3.5 py-3">
-            <div>
-              <p className="text-sm font-medium">{active.original_name}</p>
-              <p className="text-[13px] text-muted-foreground">
+          <div className="flex flex-col gap-3 rounded-panel border border-border bg-surface-raised px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="truncate text-sm font-medium">
+                  {active.original_name}
+                </p>
+                <span className="rounded-[4px] bg-success/10 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-success">
+                  Active
+                </span>
+              </div>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">
                 Uploaded on {formatShortDate(active.uploaded_at)} ·{" "}
-                {(active.size_bytes / (1024 * 1024)).toFixed(2)}MB
+                {formatFileSize(active.size_bytes)}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <a
+                href={`/api/resumes/${active.id}`}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonClass("secondary", "sm")}
+              >
+                View
+              </a>
               <label
                 htmlFor={inputId}
-                className="inline-flex h-9 cursor-pointer items-center rounded-control border border-border-strong px-3 text-[13px] font-medium hover:bg-surface-hover"
+                className={buttonClass("secondary", "sm", "cursor-pointer")}
               >
-                Update
+                Replace
               </label>
               <Button
                 variant="ghost"
                 size="sm"
                 className="text-destructive"
                 disabled={pending}
-                onClick={async () => {
-                  const result = await run(
-                    () => removeResumeAction(active.id),
-                    { errorTitle: "Remove failed" },
-                  );
-                  if (result?.ok) toastSuccess("Resume removed");
-                }}
+                onClick={() => void remove(active)}
               >
                 Remove
               </Button>
@@ -557,6 +632,58 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
             {pending ? <Spinner /> : "Upload resume (PDF)"}
           </label>
         )}
+
+        {previous.length > 0 ? (
+          <div className="flex flex-col gap-2 rounded-panel border border-border px-4 py-3.5">
+            <p className="text-[13px] font-medium">Previous versions</p>
+            <ul className="flex flex-col divide-y divide-border">
+              {previous.map((resume) => (
+                <li
+                  key={resume.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-medium">
+                      {resume.original_name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatShortDate(resume.uploaded_at)} ·{" "}
+                      {formatFileSize(resume.size_bytes)}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <a
+                      href={`/api/resumes/${resume.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={buttonClass("ghost", "sm")}
+                    >
+                      View
+                    </a>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={pending}
+                      onClick={() => void activate(resume)}
+                    >
+                      Use this version
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive"
+                      disabled={pending}
+                      onClick={() => void remove(resume)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
         <input
           id={inputId}
           type="file"

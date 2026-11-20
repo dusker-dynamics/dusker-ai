@@ -3,6 +3,9 @@ import { formatShortDate } from "@repo/experts-shared/format";
 import { listApplications } from "@/services/applications.service";
 import { Badge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/inputs";
+import { ListPagination, labelFor } from "@/components/ui/admin-list";
+import { RecordLink } from "@/components/ui/record-link";
+import { buttonClass } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -33,25 +36,21 @@ export default async function ApplicationsPage({
     page,
   });
 
-  const baseQuery = (nextPage: number) =>
-    `/applications?status=${status}&opportunity=${opportunityId}&page=${nextPage}`;
-
   return (
-    <div className="flex flex-col gap-6 px-5 py-6 sm:px-8">
-      <header>
-        <h1 className="text-2xl font-medium tracking-[-0.02em]">Applications</h1>
-        <p className="text-sm text-muted-foreground">{total} in the pipeline</p>
+    <div className="admin-page">
+      <header><h1 className="admin-page-title">Applications</h1>
+        <p className="admin-page-description">Review candidates and manage hiring decisions. {total} matching applications.</p>
       </header>
 
-      <form method="get" className="flex flex-wrap items-end gap-3">
+      <form method="get" className="admin-toolbar">
         <div>
-          <label htmlFor="status" className="mb-1 block text-[13px] font-medium">
+          <label htmlFor="status" className="mb-2 block text-sm font-medium">
             Status
           </label>
           <Select id="status" name="status" defaultValue={status}>
             {FILTERS.map((filter) => (
               <option key={filter} value={filter}>
-                {filter.replace("_", " ")}
+                {filter === "all" ? "All statuses" : labelFor(filter)}
               </option>
             ))}
           </Select>
@@ -65,6 +64,8 @@ export default async function ApplicationsPage({
         >
           Apply
         </button>
+        {status !== "all" || opportunityId ? <Link href="/applications" className={buttonClass("ghost","sm")}>Clear filters</Link> : null}
+        {opportunityId ? <Link href={`/opportunities/${opportunityId}`} className="self-center text-sm underline underline-offset-4">View filtered opportunity</Link> : null}
       </form>
 
       {items.length === 0 ? (
@@ -72,8 +73,8 @@ export default async function ApplicationsPage({
           No applications match.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-panel border border-border bg-surface-raised">
-          <table className="w-full text-left text-sm">
+        <div className="admin-table-frame" role="region" aria-label="Applications table" tabIndex={0}>
+          <table className="admin-table">
             <thead>
               <tr className="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
                 <th className="px-4 py-2.5 font-medium">Candidate</th>
@@ -88,7 +89,7 @@ export default async function ApplicationsPage({
               {items.map((application) => (
                 <tr key={application.id} className="hover:bg-surface-hover">
                   <td className="px-4 py-3">
-                    <span className="font-medium">{application.user?.full_name || "Unknown"}</span>
+                    <RecordLink href={`/applications/${application.id}`} className="font-medium">{application.user?.full_name || "Unknown candidate"}</RecordLink>
                     <span className="block text-xs text-subtle-foreground">
                       {application.user?.email}
                     </span>
@@ -106,12 +107,12 @@ export default async function ApplicationsPage({
                     {formatShortDate(application.updated_at)}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Link
+                    <RecordLink
                       href={`/applications/${application.id}`}
                       className="text-[13px] underline-offset-2 hover:underline"
                     >
                       Review
-                    </Link>
+                    </RecordLink>
                   </td>
                 </tr>
               ))}
@@ -120,31 +121,7 @@ export default async function ApplicationsPage({
         </div>
       )}
 
-      {total > items.length ? (
-        <div className="flex items-center justify-between text-[13px] text-muted-foreground">
-          <span>
-            Page {page} — showing {items.length} of {total}
-          </span>
-          <div className="flex gap-2">
-            {page > 1 ? (
-              <Link
-                href={baseQuery(page - 1)}
-                className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-hover"
-              >
-                Previous
-              </Link>
-            ) : null}
-            {page * 24 < total ? (
-              <Link
-                href={baseQuery(page + 1)}
-                className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-hover"
-              >
-                Next
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <ListPagination path="/applications" page={page} total={total} params={{status,opportunity:opportunityId}} />
     </div>
   );
 }

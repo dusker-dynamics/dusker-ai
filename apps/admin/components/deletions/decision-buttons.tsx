@@ -11,6 +11,7 @@ import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/inputs";
 import { toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
+import { FormError } from "@/components/ui/form-error";
 import {
   processDeletionRequestAction,
   rejectDeletionRequestAction,
@@ -22,7 +23,7 @@ const rejectSchema = z.object({
 
 export function DeletionDecisionButtons({ requestId }: { requestId: string }) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
   const [rejecting, setRejecting] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -65,7 +66,8 @@ export function DeletionDecisionButtons({ requestId }: { requestId: string }) {
         </Button>
       </div>
 
-      <Dialog open={confirming} onClose={() => setConfirming(false)} title="Permanently delete this account?">
+      <Dialog busy={pending} open={confirming} onClose={() => setConfirming(false)} title="Permanently delete this account?">
+        <FormError message={error} />
         <p className="text-sm text-muted-foreground">
           This removes the auth user and every linked row (profile, applications, answers,
           notifications). This cannot be undone.
@@ -80,8 +82,9 @@ export function DeletionDecisionButtons({ requestId }: { requestId: string }) {
         </div>
       </Dialog>
 
-      <Dialog open={rejecting} onClose={() => setRejecting(false)} title="Reject the deletion request">
+      <Dialog busy={pending} open={rejecting} onClose={() => setRejecting(false)} title="Reject the deletion request">
         <form onSubmit={onReject} noValidate className="flex flex-col gap-4">
+          <FormError message={error} />
           <Field
             label="Note to the user (emailed with the decision)"
             required

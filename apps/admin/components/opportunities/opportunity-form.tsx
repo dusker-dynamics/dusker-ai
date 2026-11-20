@@ -15,8 +15,10 @@ import { slugify } from "@repo/experts-shared/format";
 import { Button } from "@/components/ui/button";
 import { ChipInput } from "@/components/ui/chip-input";
 import { Field } from "@/components/ui/field";
-import { Input, Select, Textarea } from "@/components/ui/inputs";
-import { formResolver } from "@/lib/forms";
+import { Input, Select } from "@/components/ui/inputs";
+import { MarkdownEditor } from "@/components/ui/markdown-editor";
+import { FormError } from "@/components/ui/form-error";
+import { toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import {
   createOpportunityAction,
@@ -31,7 +33,7 @@ const COUNTRY_NAMES = COUNTRIES.map((country) => country.name);
 
 export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
   const editing = Boolean(defaults?.id);
 
   const form = useForm<Values>({
@@ -62,6 +64,7 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
         },
       );
       if (result?.ok) {
+        toastSuccess("Opportunity saved");
         router.push(`/opportunities/${defaults.id}`);
         router.refresh();
       }
@@ -73,6 +76,7 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
     });
     const newId = result?.ok ? (result.id ?? null) : null;
     if (newId) {
+      toastSuccess("Opportunity created");
       router.push(`/opportunities/${newId}`);
       router.refresh();
     }
@@ -86,7 +90,9 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8">
+    <form onSubmit={onSubmit} noValidate aria-busy={pending} className="flex min-w-0 flex-col gap-6">
+      <FormError message={error} />
+      <section className="form-section"><h3 className="form-section-title">Basics</h3>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Title" required error={form.formState.errors.title?.message} htmlFor="title">
           <Input
@@ -101,7 +107,7 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
         </Field>
         <Field
           label="URL slug (optional)"
-          hint="Auto-generated from the title. Shown in /explore/slug."
+          hint="Auto-generated from the title. Used in the public listing URL."
           error={form.formState.errors.slug?.message}
           htmlFor="slug"
         >
@@ -117,6 +123,8 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
             ))}
           </Select>
         </Field>
+      </div></section>
+      <section className="form-section"><h3 className="form-section-title">Compensation</h3><div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Currency" required htmlFor="currency">
           <Select id="currency" {...form.register("currency")}>
             {CURRENCIES.map((option) => (
@@ -152,12 +160,14 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
           <Input id="contractLabel" {...form.register("contractLabel")} />
         </Field>
 
+      </div></section>
+      <section className="form-section"><h3 className="form-section-title">Location and eligibility</h3><div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Location label" error={form.formState.errors.locationLabel?.message} htmlFor="locationLabel">
           <Input id="locationLabel" placeholder="Remote" {...form.register("locationLabel")} />
         </Field>
         <Field
-          label="Country gating"
-          hint="Empty = worldwide. Pick countries eligible to apply."
+          label="Eligible countries"
+          hint="Leave empty to accept applicants worldwide."
         >
           <ChipInput
             value={(form.watch("countryGating") as string[]) ?? []}
@@ -167,8 +177,9 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
             placeholder="Add a country"
           />
         </Field>
-      </div>
+      </div></section>
 
+      <section className="form-section"><h3 className="form-section-title">Public listing content</h3>
       <Field
         label="Description (markdown)"
         required
@@ -176,7 +187,8 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
         error={form.formState.errors.descriptionMd?.message}
         htmlFor="descriptionMd"
       >
-        <Textarea
+        <MarkdownEditor
+          value={form.watch("descriptionMd") ?? ""}
           id="descriptionMd"
           rows={10}
           className="font-mono text-[13px]"
@@ -191,7 +203,8 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
         error={form.formState.errors.requirementsMd?.message}
         htmlFor="requirementsMd"
       >
-        <Textarea
+        <MarkdownEditor
+          value={form.watch("requirementsMd") ?? ""}
           id="requirementsMd"
           rows={6}
           className="font-mono text-[13px]"
@@ -199,12 +212,13 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
           {...form.register("requirementsMd")}
         />
       </Field>
+      </section>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : editing ? "Save changes" : "Create opportunity"}
         </Button>
-        <Button variant="ghost" onClick={() => router.push("/opportunities")}>
+        <Button variant="ghost" disabled={pending} onClick={() => router.push("/opportunities")}>
           Cancel
         </Button>
       </div>

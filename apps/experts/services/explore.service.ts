@@ -213,9 +213,8 @@ export async function getOpportunityBySlug(slug: string) {
     supabase
       .from("opportunity_steps")
       .select(
-        `id, sort,
-         step:step_templates ( id, name, kind, description ),
-         questions:quiz_questions ( id, sort )`,
+        `id, sort, step_id,
+         step:step_templates ( id, name, kind, description )`,
       )
       .eq("opportunity_id", opportunity.id)
       .order("sort"),
@@ -237,6 +236,34 @@ export async function getOpportunityBySlug(slug: string) {
       : Promise.resolve({ data: null }),
   ]);
 
+  const stepRows = steps.data ?? [];
+  const stepIds = stepRows
+    .map((row) => row.step_id as string)
+    .filter(Boolean);
+
+  // quiz_questions references step_templates, not opportunity_steps, so an
+  // embedded select on opportunity_steps fails. Fetch counts separately.
+  const questionCounts = new Map<string, number>();
+  if (stepIds.length > 0) {
+    const { data: questionRows } = await supabase
+      .from("quiz_questions")
+      .select("id, step_id")
+      .in("step_id", stepIds);
+
+    for (const question of questionRows ?? []) {
+      const key = String(question.step_id);
+      questionCounts.set(key, (questionCounts.get(key) ?? 0) + 1);
+    }
+  }
+
+  const hydratedSteps = stepRows.map((row) => ({
+    ...row,
+    questions: Array.from(
+      { length: questionCounts.get(String(row.step_id)) ?? 0 },
+      () => ({}),
+    ),
+  }));
+
   const completions = user
     ? await supabase
         .from("user_step_completions")
@@ -247,7 +274,6 @@ export async function getOpportunityBySlug(slug: string) {
   const completedSet = new Set(
     (completions.data ?? []).map((row) => row.step_id as string),
   );
-  const stepRows = steps.data ?? [];
 
   const existingApplication = single<{ id: string; status: string }>(
     application.data,
@@ -255,8 +281,8 @@ export async function getOpportunityBySlug(slug: string) {
 
   return {
     ...opportunity,
-    steps: stepRows,
-    steps_completed: stepRows.filter((row) => {
+    steps: hydratedSteps,
+    steps_completed: hydratedSteps.filter((row) => {
       const step = single<{ id: string }>(row.step);
       return step ? completedSet.has(step.id) : false;
     }).length,

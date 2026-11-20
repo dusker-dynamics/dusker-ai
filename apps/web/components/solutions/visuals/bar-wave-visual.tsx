@@ -1,61 +1,125 @@
 "use client";
 
-import { WindowChrome } from "./window-chrome";
+import { SvgScene, type VisualProps } from "./svg-scene";
+import s from "./svg-scenes.module.css";
 
-export function BarWaveVisual({ reduced }: { reduced: boolean | null }) {
-  void reduced;
-
+export function BarWaveVisual({ reduced }: VisualProps) {
   return (
-    <div className="flex h-[480px] w-full min-w-0 flex-col bg-surface p-5 text-foreground sm:p-8">
-      <WindowChrome title="Motion → learning" badge="Example" />
-
-      <figure className="mt-5 flex min-h-0 flex-1 flex-col rounded-control bg-surface-raised p-4">
-        <figcaption className="text-sm font-medium">Teleoperated pick &amp; place</figcaption>
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs">
-          <span className="flex items-center gap-2">
-            <span aria-hidden="true" className="h-0.5 w-5 bg-primary-ink" />
-            Shoulder
-          </span>
-          <span className="flex items-center gap-2">
-            <span aria-hidden="true" className="w-5 border-t-2 border-dashed border-foreground" />
-            Wrist
-          </span>
-          <span className="text-muted-foreground">Joint position</span>
-        </div>
-        <svg
-          viewBox="0 0 600 220"
-          preserveAspectRatio="none"
-          className="mt-5 min-h-0 w-full flex-1"
-          fill="none"
-          role="img"
-          aria-label="Illustrative shoulder and wrist traces through reach, grasp, transfer, and release. Dotted boundaries mark the selected episode."
-        >
-          <path d="M24 10H576V210H24Z" className="fill-surface" />
-          {[30, 110, 190].map((y) => (
-            <path key={y} d={`M0 ${y}H600`} className="stroke-border" vectorEffect="non-scaling-stroke" />
-          ))}
-          {[150, 300, 450].map((x) => (
-            <path key={x} d={`M${x} 10V210`} className="stroke-border" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
-          ))}
-          <path d="M24 10V210M576 10V210" className="stroke-primary-ink" strokeDasharray="4 5" vectorEffect="non-scaling-stroke" />
-          <path d="M0 183H24C64 183 88 86 132 81S186 79 225 79H272C318 79 344 36 384 36H434C482 36 514 118 548 118H600" className="stroke-primary-ink" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-          <path d="M0 145H24C76 145 91 127 130 127H165C194 127 190 171 222 171H274C320 171 345 94 385 94H450C491 94 504 155 546 155H600" className="stroke-foreground" strokeWidth="2" strokeDasharray="6 5" vectorEffect="non-scaling-stroke" />
-          <circle cx="24" cy="183" r="5" className="fill-primary-ink" />
-          <circle cx="576" cy="118" r="5" className="fill-primary-ink" />
-        </svg>
-        <div className="mt-3 grid grid-cols-4 gap-2 text-center text-xs text-muted-foreground">
-          <span>Reach</span>
-          <span>Grasp</span>
-          <span>Transfer</span>
-          <span>Release</span>
-        </div>
-      </figure>
-
-      <ol className="mt-5 grid grid-cols-3 gap-3 text-sm">
-        <li><span className="block text-xs text-primary-ink">01 / Capture</span><span className="mt-1 block">Teleoperate</span></li>
-        <li><span className="block text-xs text-primary-ink">02 / Curate</span><span className="mt-1 block">Verify episode</span></li>
-        <li><span className="block text-xs text-primary-ink">03 / Learn</span><span className="mt-1 block">Train + evaluate</span></li>
-      </ol>
-    </div>
+    <SvgScene
+      title="Human demonstrations → robot policies"
+      reduced={reduced}
+      description="Illustrative robotic pick-and-place workspace. A robot arm follows a demonstrated trajectory between an object and a target. Aligned motion signals below represent an episode captured, curated, and evaluated for learning."
+      caption="Capture the motion. Verify the episode. Train and evaluate."
+    >
+      <text x="24" y="34" className={s.label}>
+        PICK & PLACE / DEMONSTRATION
+      </text>
+      <path d="m52 208 179-76 202 81-178 79Z" className={s.softBlue} />
+      <path
+        d="m52 208 179-76 202 81-178 79Zm60-25 203 81m-144-106 203 81M112 232l179-76m-119 101 179-76"
+        className={s.rule}
+      />
+      <ellipse
+        cx="184"
+        cy="230"
+        rx="40"
+        ry="16"
+        fill="var(--background)"
+        stroke="var(--border-strong)"
+      />
+      <path
+        d="M160 227v-14c0-12 48-12 48 0v14"
+        fill="var(--background)"
+        stroke="var(--border-strong)"
+      />
+      <g className={s.robot}>
+        <path
+          d="m184 218 35-94 91 20"
+          stroke="var(--background)"
+          strokeWidth="23"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="m184 218 35-94 91 20"
+          stroke="var(--scene-blue)"
+          strokeWidth="14"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="184"
+          cy="218"
+          r="11"
+          fill="var(--background)"
+          stroke="var(--scene-blue)"
+          strokeWidth="3"
+        />
+        <circle
+          cx="219"
+          cy="124"
+          r="12"
+          fill="var(--background)"
+          stroke="var(--scene-blue)"
+          strokeWidth="3"
+        />
+        <circle
+          cx="310"
+          cy="144"
+          r="9"
+          fill="var(--background)"
+          stroke="var(--scene-blue)"
+          strokeWidth="3"
+        />
+        <path
+          d="M310 154v15m-11 0v13h5m17-13v13h-5m-17-13h22"
+          className={s.blueLine}
+        />
+      </g>
+      <path
+        d="M290 213Q338 125 391 203"
+        className={s.orangeLine}
+        strokeDasharray="4 5"
+      />
+      <path d="m384 201 8 4 2-9" className={s.orangeLine} />
+      <path
+        d="m276 208 15-7 15 7v19l-15 7-15-7Zm0 0 15 7 15-7m-15 7v19"
+        fill="var(--scene-orange-soft)"
+        stroke="var(--scene-orange)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <ellipse
+        cx="391"
+        cy="220"
+        rx="22"
+        ry="9"
+        stroke="var(--scene-orange)"
+        strokeDasharray="3 3"
+      />
+      <text x="332" y="102" className={s.meta}>
+        Trajectory
+      </text>
+      <path d="M24 280H456" className={s.rule} />
+      <text x="24" y="305" className={s.meta}>
+        EPISODE
+      </text>
+      <path
+        d="M108 300h24c16 0 16-12 32-12s16 24 32 24 16-24 32-24 16 12 32 12h24c16 0 16-12 32-12s16 24 32 24h24"
+        className={`${s.blueLine} ${s.signal}`}
+      />
+      <text x="24" y="329" className={s.meta}>
+        Reach
+      </text>
+      <text x="160" y="329" className={s.meta}>
+        Grasp
+      </text>
+      <text x="282" y="329" className={s.meta}>
+        Transfer
+      </text>
+      <text x="412" y="329" textAnchor="end" className={s.meta}>
+        Release
+      </text>
+    </SvgScene>
   );
 }

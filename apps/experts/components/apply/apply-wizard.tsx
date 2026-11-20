@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { formatRelativeTime } from "@repo/experts-shared/format";
+import { Markdown } from "@/components/ui/markdown";
 import { Badge, EmptyState, Progress } from "@/components/ui/primitives";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -60,11 +60,13 @@ export type WizardProps = {
 
 export function ApplyWizard(props: WizardProps) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error: actionError } = useServerAction();
+  const [savedCompletions, setSavedCompletions] = useState<Record<string, Record<string, unknown>>>({});
+  const completions = useMemo(() => ({ ...props.completions, ...savedCompletions }), [props.completions, savedCompletions]);
 
   const completedIds = useMemo(
-    () => new Set(Object.keys(props.completions)),
-    [props.completions],
+    () => new Set(Object.keys(completions)),
+    [completions],
   );
   const allDone = props.steps.every(
     (step) => step.step && completedIds.has(step.step.id),
@@ -87,6 +89,7 @@ export function ApplyWizard(props: WizardProps) {
       { errorTitle: "Could not save this step" },
     );
     if (result?.ok) {
+      setSavedCompletions(previous => ({ ...previous, [currentTemplate.id]: payload }));
       toastSuccess("Step saved", "It stays complete for future applications too.");
       router.refresh();
       if (index < props.steps.length - 1) setIndex(index + 1);
@@ -100,8 +103,8 @@ export function ApplyWizard(props: WizardProps) {
     });
     setSubmitting(false);
     if (result?.ok) {
-      toastSuccess("Application submitted 🎉");
-      router.push(`/applications/${props.applicationId}`);
+      toastSuccess("Application submitted");
+      router.replace(`/applications/${props.applicationId}`);
       router.refresh();
     }
   };
@@ -123,15 +126,15 @@ export function ApplyWizard(props: WizardProps) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 py-8 sm:px-8">
+    <div className="page-container max-w-3xl">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[13px] text-muted-foreground">Applying to</p>
             <h1 className="text-xl font-medium tracking-[-0.02em]">{props.opportunity.title}</h1>
           </div>
-          <Button variant="ghost" size="sm" onClick={() => router.push("/home")}>
-            Save & exit
+          <Button variant="ghost" size="sm" disabled={pending || submitting} onClick={() => router.push("/home")}>
+            Exit application
           </Button>
         </div>
         <Progress value={(completedIds.size / Math.max(1, props.steps.length)) * 100} />
@@ -144,12 +147,14 @@ export function ApplyWizard(props: WizardProps) {
       {!props.phoneVerified ? (
         <p className="rounded-control border border-warning/50 bg-warning/5 px-3.5 py-3 text-[13px] text-muted-foreground">
           Your phone isn't verified yet — you can complete steps now, but{" "}
-          <Link href="/verify-phone" className="underline underline-offset-2">
+          <Link href={`/onboarding/phone?${new URLSearchParams({ next: `/apply/${props.opportunity.id}` })}`} className="underline underline-offset-2">
             verify your phone
           </Link>{" "}
           before submitting.
         </p>
       ) : null}
+
+      {actionError ? <p role="alert" className="rounded-control border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{actionError}</p> : null}
 
       {/* Step rail */}
       <ol className="flex flex-wrap gap-2" aria-label="Application steps">
@@ -159,14 +164,15 @@ export function ApplyWizard(props: WizardProps) {
             <li key={step.rowId}>
               <button
                 type="button"
+                disabled={pending || submitting}
                 onClick={() => setIndex(i)}
-                aria-current={i === index}
+                aria-current={i === index ? "step" : undefined}
                 className={
                   i === index
-                    ? "flex items-center gap-2 rounded-full border border-border-strong bg-surface-hover px-3 py-1.5 text-[13px] font-medium"
+                    ? "flex min-h-11 items-center gap-2 rounded-control border border-border-strong bg-surface-hover px-3 py-2 text-sm font-medium"
                     : done
-                      ? "flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[13px] text-muted-foreground hover:bg-surface-hover"
-                      : "flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[13px] text-muted-foreground hover:bg-surface-hover"
+                      ? "flex min-h-11 items-center gap-2 rounded-control border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-surface-hover"
+                      : "flex min-h-11 items-center gap-2 rounded-control border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-surface-hover"
                 }
               >
                 <span aria-hidden="true">{done ? "✓" : i + 1}</span>
@@ -177,7 +183,7 @@ export function ApplyWizard(props: WizardProps) {
         })}
       </ol>
 
-      <section className="rounded-panel border border-border bg-surface-raised px-5 py-5">
+      <section className="rounded-panel border border-border bg-surface-raised p-4 sm:p-6">
         <div className="mb-4">
           <div className="flex items-center gap-2">
             <Badge tone="neutral">Step {index + 1}</Badge>
@@ -195,8 +201,9 @@ export function ApplyWizard(props: WizardProps) {
               <span className="text-muted-foreground">Already saved — you can redo it below.</span>
             </p>
             <StepBody
+              key={currentTemplate.id}
               step={current}
-              existingPayload={props.completions[currentTemplate.id] ?? {}}
+              existingPayload={completions[currentTemplate.id] ?? {}}
               props={props}
               onComplete={onComplete}
               pending={pending}
@@ -205,8 +212,9 @@ export function ApplyWizard(props: WizardProps) {
           </div>
         ) : (
           <StepBody
+            key={currentTemplate.id}
             step={current}
-            existingPayload={props.completions[currentTemplate.id] ?? {}}
+            existingPayload={completions[currentTemplate.id] ?? {}}
             props={props}
             onComplete={onComplete}
             pending={pending}
@@ -225,7 +233,7 @@ export function ApplyWizard(props: WizardProps) {
         {allDone ? (
           <Button
             size="lg"
-            disabled={submitting || pending}
+            disabled={submitting || pending || !props.phoneVerified}
             onClick={() => void onSubmit()}
           >
             {submitting ? "Submitting…" : "Submit application"}
@@ -242,8 +250,7 @@ export function ApplyWizard(props: WizardProps) {
       </div>
 
       <p className="text-xs text-subtle-foreground">
-        Started {formatRelativeTime(new Date().toISOString())} · One reusable profile, reused across
-        every Dusker application.
+        Confirm each step to save your changes. Completed steps are reused across your applications.
       </p>
     </div>
   );
@@ -363,16 +370,26 @@ function ResumeStep({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-control border border-border bg-surface px-3.5 py-3">
-        <p className="text-sm font-medium">{activeResume.original_name}</p>
-        <p className="text-[13px] text-muted-foreground">Your active resume — reused as-is.</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border bg-surface px-3.5 py-3">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">{activeResume.original_name}</p>
+          <p className="text-[13px] text-muted-foreground">Your active resume — reused as-is.</p>
+        </div>
+        <a
+          href={`/api/resumes/${activeResume.id}`}
+          target="_blank"
+          rel="noreferrer"
+          className={buttonClass("secondary", "sm")}
+        >
+          View
+        </a>
       </div>
       <Checkbox
         label="This resume is current and I confirm it for this application"
         checked={confirmed}
         onChange={(event) => setConfirmed(event.target.checked)}
       />
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           disabled={pending || !confirmed}
           onClick={() =>
@@ -496,16 +513,17 @@ function QuizStep({
         const multi = value ? value.split("\u0000") : [];
         return (
           <div key={question.id} className="flex flex-col gap-2">
-            <p className="text-sm font-medium">
+            <label htmlFor={`question-${question.id}`} id={`question-label-${question.id}`} className="text-sm font-medium">
               {qIndex + 1}. {question.prompt}
               {question.required ? <span className="text-destructive"> *</span> : null}
-            </p>
+            </label>
             {question.helperText ? (
               <p className="text-[13px] text-muted-foreground">{question.helperText}</p>
             ) : null}
 
             {question.type === "short_text" ? (
               <Input
+                id={`question-${question.id}`}
                 value={value}
                 placeholder="Your answer"
                 onChange={(event) => setValue(question.id, event.target.value)}
@@ -514,6 +532,7 @@ function QuizStep({
 
             {question.type === "long_text" ? (
               <Textarea
+                id={`question-${question.id}`}
                 rows={4}
                 value={value}
                 maxLength={question.maxLength ?? 5000}
@@ -524,6 +543,7 @@ function QuizStep({
 
             {question.type === "number" ? (
               <Input
+                id={`question-${question.id}`}
                 type="number"
                 value={value}
                 placeholder="0"
@@ -533,6 +553,7 @@ function QuizStep({
 
             {question.type === "date" ? (
               <Input
+                id={`question-${question.id}`}
                 type="date"
                 value={value}
                 onChange={(event) => setValue(question.id, event.target.value)}
@@ -542,6 +563,7 @@ function QuizStep({
             {question.type === "single_choice" || question.type === "dropdown" ? (
               question.type === "dropdown" ? (
                 <Select
+                  id={`question-${question.id}`}
                   value={value}
                   onChange={(event) => setValue(question.id, event.target.value)}
                 >
@@ -636,7 +658,7 @@ function ConfirmStep({
   return (
     <div className="flex flex-col gap-4">
       {instructionsMd ? (
-        <Markdownish text={instructionsMd} />
+        <Markdown>{instructionsMd}</Markdown>
       ) : (
         <p className="text-sm text-muted-foreground">{description || `Complete the ${title.toLowerCase()} and confirm below.`}</p>
       )}
@@ -653,41 +675,6 @@ function ConfirmStep({
       <Button disabled={pending || !confirmed} onClick={() => void onComplete({ confirmed: true })}>
         {pending ? "Saving…" : redo ? "Re-confirm" : "Confirm & continue"}
       </Button>
-    </div>
-  );
-}
-
-/** Minimal markdown renderer (headings, lists, bold) — no HTML passthrough. */
-function Markdownish({ text }: { text: string }) {
-  const lines = text.split("\n");
-  return (
-    <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
-      {lines.map((line, i) => {
-        if (line.startsWith("### ")) {
-          return (
-            <p key={i} className="mt-2 text-sm font-medium text-foreground">
-              {line.slice(4)}
-            </p>
-          );
-        }
-        if (line.startsWith("## ")) {
-          return (
-            <p key={i} className="mt-2 text-base font-medium text-foreground">
-              {line.slice(3)}
-            </p>
-          );
-        }
-        if (line.startsWith("- ")) {
-          return (
-            <p key={i} className="flex gap-2">
-              <span aria-hidden="true">•</span>
-              <span>{line.slice(2)}</span>
-            </p>
-          );
-        }
-        if (!line.trim()) return <span key={i} className="h-1" />;
-        return <p key={i}>{line}</p>;
-      })}
     </div>
   );
 }

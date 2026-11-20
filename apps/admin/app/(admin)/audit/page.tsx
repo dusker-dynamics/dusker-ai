@@ -1,6 +1,7 @@
 import { formatRelativeTime } from "@repo/experts-shared/format";
 import { listAuditEntries } from "@/services/audit.service";
 import { Badge } from "@/components/ui/badge";
+import { ListPagination, labelFor } from "@/components/ui/admin-list";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +15,10 @@ export default async function AuditPage({
   const { items, total } = await listAuditEntries(page);
 
   return (
-    <div className="flex flex-col gap-6 px-5 py-6 sm:px-8">
+    <div className="admin-page">
       <header>
-        <h1 className="text-2xl font-medium tracking-[-0.02em]">Audit log</h1>
-        <p className="text-sm text-muted-foreground">{total} recorded actions</p>
+        <h1 className="admin-page-title">Audit log</h1>
+        <p className="admin-page-description">An accountable history of admin changes. {total} recorded actions.</p>
       </header>
 
       {items.length === 0 ? (
@@ -25,8 +26,8 @@ export default async function AuditPage({
           No admin actions recorded yet.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-panel border border-border bg-surface-raised">
-          <table className="w-full text-left text-sm">
+        <div className="admin-table-frame" role="region" aria-label="Audit entries" tabIndex={0}>
+          <table className="admin-table">
             <thead>
               <tr className="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
                 <th className="px-4 py-2.5 font-medium">When</th>
@@ -49,7 +50,7 @@ export default async function AuditPage({
                     <Badge tone="neutral">{entry.action}</Badge>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
-                    {entry.target_type}
+                    {labelFor(entry.target_type)}
                     {entry.target_id ? (
                       <span className="block text-xs text-subtle-foreground">
                         {entry.target_id.slice(0, 8)}…
@@ -57,9 +58,7 @@ export default async function AuditPage({
                     ) : null}
                   </td>
                   <td className="max-w-72 px-4 py-3 text-xs break-words text-subtle-foreground">
-                    {Object.keys(entry.details ?? {}).length > 0
-                      ? JSON.stringify(entry.details)
-                      : "—"}
+                    {Object.keys(entry.details ?? {}).length > 0 ? <details><summary className="cursor-pointer text-sm text-foreground">View details</summary><pre className="mt-2 max-w-72 overflow-x-auto rounded-control bg-surface p-3 text-xs leading-5">{JSON.stringify(entry.details,null,2)}</pre></details> : "—"}
                   </td>
                 </tr>
               ))}
@@ -68,31 +67,7 @@ export default async function AuditPage({
         </div>
       )}
 
-      {total > items.length ? (
-        <div className="flex items-center justify-between text-[13px] text-muted-foreground">
-          <span>
-            Page {page} — showing {items.length} of {total}
-          </span>
-          <div className="flex gap-2">
-            {page > 1 ? (
-              <a
-                href={`/audit?page=${page - 1}`}
-                className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-hover"
-              >
-                Previous
-              </a>
-            ) : null}
-            {page * 24 < total ? (
-              <a
-                href={`/audit?page=${page + 1}`}
-                className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-hover"
-              >
-                Next
-              </a>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <ListPagination path="/audit" page={page} total={total} />
     </div>
   );
 }

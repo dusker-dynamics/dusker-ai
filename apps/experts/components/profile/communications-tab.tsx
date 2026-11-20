@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { communicationsSchema } from "@repo/experts-shared/schemas";
@@ -15,7 +14,11 @@ import type { CommunicationPrefsRow } from "@/types/profile";
 
 type Values = z.input<typeof communicationsSchema>;
 
-export function CommunicationsTab({ prefs }: { prefs: CommunicationPrefsRow | null }) {
+export function CommunicationsTab({
+  prefs,
+}: {
+  prefs: CommunicationPrefsRow | null;
+}) {
   const { pending, run } = useServerAction();
 
   const form = useForm<Values>({
@@ -35,7 +38,9 @@ export function CommunicationsTab({ prefs }: { prefs: CommunicationPrefsRow | nu
   });
 
   const onSubmit = form.handleSubmit(async (values) => {
-    const result = await run(() => saveCommunicationsAction(values), { errorTitle: "Save failed" });
+    const result = await run(() => saveCommunicationsAction(values), {
+      errorTitle: "Save failed",
+    });
     if (result?.ok) toastSuccess("Communication settings saved");
   });
 
@@ -44,29 +49,59 @@ export function CommunicationsTab({ prefs }: { prefs: CommunicationPrefsRow | nu
       title="Communications"
       description="Choose what we may contact you about and through which channels."
     >
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="flex max-w-2xl flex-col gap-8"
+      >
         <Checkbox
           label="I'm currently looking for work"
           {...form.register("lookingForWork")}
         />
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-sm font-medium">Channels</legend>
-          <Checkbox label="Email" {...form.register("channelEmail")} />
-          <Checkbox label="SMS (requires a verified +91 phone number)" {...form.register("channelSms")} />
+        <fieldset className="min-w-0">
+          <legend className="mb-2 text-sm font-medium">Channels</legend>
+          <div className="flex flex-col">
+            <Checkbox label="Email" {...form.register("channelEmail")} />
+            <Checkbox
+              label="SMS (requires a verified +91 phone number)"
+              {...form.register("channelSms")}
+            />
+          </div>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-sm font-medium">Opportunity types</legend>
-          <Checkbox label="Full-time roles" {...form.register("typeFullTime")} />
-          <Checkbox label="Part-time / project work" {...form.register("typePartTime")} />
-          <Checkbox label="Referral programs" {...form.register("typeReferral")} />
+        <fieldset className="min-w-0">
+          <legend className="mb-2 text-sm font-medium">
+            Opportunity types
+          </legend>
+          <div className="flex flex-col">
+            <Checkbox
+              label="Full-time roles"
+              {...form.register("typeFullTime")}
+            />
+            <Checkbox
+              label="Part-time / project work"
+              {...form.register("typePartTime")}
+            />
+            <Checkbox
+              label="Referral programs"
+              {...form.register("typeReferral")}
+            />
+          </div>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-sm font-medium">Notifications</legend>
-          <Checkbox label="New jobs matching my profile" {...form.register("notifyJobs")} />
-          <Checkbox label="Updates about my applications" {...form.register("notifyUpdates")} />
+        <fieldset className="min-w-0">
+          <legend className="mb-2 text-sm font-medium">Notifications</legend>
+          <div className="flex flex-col">
+            <Checkbox
+              label="New jobs matching my profile"
+              {...form.register("notifyJobs")}
+            />
+            <Checkbox
+              label="Updates about my applications"
+              {...form.register("notifyUpdates")}
+            />
+          </div>
         </fieldset>
 
         <Checkbox

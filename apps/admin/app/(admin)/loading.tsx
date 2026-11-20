@@ -1,0 +1,3 @@
+export default function AdminLoading() {
+  return <div role="status" aria-live="polite" className="admin-page"><span className="sr-only">Loading admin records…</span><div aria-hidden="true" className="flex flex-col gap-6"><div className="h-7 w-48 rounded-control bg-muted" /><div className="h-20 rounded-panel border border-border bg-surface-raised" /><div className="overflow-hidden rounded-panel border border-border bg-surface-raised"><div className="h-11 border-b border-border bg-muted" />{Array.from({length:6},(_,index) => <div key={index} className="flex h-16 items-center gap-6 border-b border-border px-4 last:border-0"><div className="h-4 w-1/3 rounded-control bg-muted" /><div className="h-4 w-1/4 rounded-control bg-muted" /></div>)}</div></div></div>;
+}

@@ -1,13 +1,14 @@
 import { createPageMetadata } from "@/lib/seo";
 import {
-    ArrowDown01Icon,
-    ArrowUpRight01Icon,
+  ArrowDown01Icon,
+  ArrowUpRight01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { FaqAccordion, type FaqItem } from "@/components/experts/faq-accordion";
 import { HowItWorks } from "@/components/experts/how-it-works";
 import { OpportunitiesBoard } from "@/components/experts/opportunities-board";
 import { ContactPanel } from "@/components/contact/contact-panel";
+import catalogStyles from "@/components/datasets/datasets.module.css";
 
 export const metadata = createPageMetadata({
   path: "/experts",
@@ -46,27 +47,29 @@ const faqs: FaqItem[] = [
 
 export default function ExpertsPage() {
   return (
-    <div className="bg-background text-foreground">
-      <div className="mx-auto w-full max-w-[1480px] px-5 pb-8 pt-12 sm:px-8 sm:pt-16 lg:px-10">
-        <header className="grid gap-8 border-b border-border pb-12 sm:pb-16 lg:grid-cols-[1fr_0.58fr] lg:items-end lg:gap-16">
+    <div
+      className={`${catalogStyles.page} overflow-x-clip bg-background text-foreground`}
+    >
+      <div className="mx-auto w-full max-w-[1320px] px-5 pb-16 sm:px-8 lg:px-10">
+        <header className="grid gap-8 py-16 sm:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16 lg:py-24">
           <div>
-            <p className="text-sm font-medium text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               Dusker expert network
             </p>
-            <h1 className="mt-5 max-w-[680px] text-balance text-[40px] font-medium leading-[1.08] tracking-[-0.04em] sm:text-[56px]">
+            <h1 className="mt-5 max-w-[680px] text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
               Turn your expertise into better AI.
             </h1>
           </div>
 
-          <div>
-            <p className="max-w-xl text-lg leading-7 text-muted-foreground">
+          <div className="max-w-lg lg:pb-1">
+            <p className="text-base leading-7 text-muted-foreground">
               Join flexible, paid projects across AI evaluation, engineering,
               language, multimodal data, and safety.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
               <a
                 href="#opportunities"
-                className="action-button inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="action-button inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
               >
                 View opportunities
                 <HugeiconsIcon
@@ -79,7 +82,7 @@ export default function ExpertsPage() {
                 href="https://experts.dusker.ai"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-5 py-2.5 text-sm font-medium transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="inline-flex min-h-11 items-center gap-2 rounded-control font-mono text-xs text-primary-ink hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 Expert portal
                 <HugeiconsIcon
@@ -96,13 +99,14 @@ export default function ExpertsPage() {
 
         <HowItWorks />
 
-        <section className="border-b border-border py-12 sm:py-16">
+        <section aria-labelledby="faq-heading" className="pb-16 sm:pb-24">
           <div className="grid gap-8 lg:grid-cols-[0.42fr_1fr] lg:gap-16">
             <div>
-              <p className="text-sm font-medium text-muted-foreground">
-                FAQ
-              </p>
-              <h2 className="mt-3 text-[32px] font-medium leading-tight tracking-[-0.035em] sm:text-4xl">
+              <p className="font-mono text-xs text-muted-foreground">FAQ</p>
+              <h2
+                id="faq-heading"
+                className="mt-3 text-[30px] font-medium leading-tight tracking-[-0.035em] sm:text-[32px]"
+              >
                 Before you apply.
               </h2>
             </div>
@@ -111,7 +115,10 @@ export default function ExpertsPage() {
           </div>
         </section>
 
-        <section aria-labelledby="contact-heading" className="py-16 sm:py-20">
+        <section
+          aria-labelledby="contact-heading"
+          className="border-t border-border pt-12 sm:pt-16"
+        >
           <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-24">
             <ContactPanel
               headingId="contact-heading"
@@ -121,13 +128,17 @@ export default function ExpertsPage() {
             />
             <div className="max-w-sm lg:mx-auto">
               <div className="border-b border-border pb-6">
-                <h3 className="text-xl font-medium tracking-[-0.02em]">Managed teams</h3>
+                <h3 className="text-xl font-medium tracking-[-0.02em]">
+                  Managed teams
+                </h3>
                 <p className="mt-3 text-base leading-7 text-muted-foreground">
                   Specialists for your AI program.
                 </p>
               </div>
               <div className="pt-6">
-                <h3 className="text-xl font-medium tracking-[-0.02em]">End-to-end delivery</h3>
+                <h3 className="text-xl font-medium tracking-[-0.02em]">
+                  End-to-end delivery
+                </h3>
                 <p className="mt-3 text-base leading-7 text-muted-foreground">
                   From project design to quality control.
                 </p>

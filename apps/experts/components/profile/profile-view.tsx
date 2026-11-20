@@ -1,7 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/components/ui/shadcn/tabs";
 import { ResumeTab, type ProfileBundleInput } from "./resume-tab";
 import { LocationTab } from "./location-tab";
 import { AvailabilityTab } from "./availability-tab";
@@ -23,7 +28,8 @@ export function ProfileView({
   initialTab?: ProfileTab;
   justVerified?: boolean;
 }) {
-  const [tab, setTab] = useState<ProfileTab>(initialTab);
+  const router = useRouter();
+  const tab = initialTab;
 
   const resumeBundle: ProfileBundleInput = {
     profile: bundle.profile,
@@ -42,92 +48,67 @@ export function ProfileView({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-5 py-8 sm:px-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-medium tracking-[-0.02em]">
-          Your profile
-        </h1>
+    <div className="page-container max-w-5xl">
+      <header className="flex flex-col gap-2">
+        <h1 className="page-heading">Your profile</h1>
         <p className="text-sm text-muted-foreground">
           One reusable profile for every application. Complete it once, apply
           everywhere.
         </p>
       </header>
 
-      <div
-        role="tablist"
-        aria-label="Profile sections"
-        className="flex gap-1 overflow-x-auto border-b border-border"
+      <Tabs
+        value={tab}
+        onValueChange={(value) =>
+          router.push(`/profile?tab=${value}`, { scroll: false })
+        }
+        className="w-full min-w-0 flex-col gap-8"
       >
-        {PROFILE_TABS.map((item, index) => (
-          <button
-            key={item.value}
-            id={`profile-tab-${item.value}`}
-            role="tab"
-            type="button"
-            aria-selected={tab === item.value}
-            aria-controls={`profile-panel-${item.value}`}
-            tabIndex={tab === item.value ? 0 : -1}
-            onClick={() => setTab(item.value)}
-            onKeyDown={(event) => {
-              let nextIndex: number | null = null;
-              if (event.key === "ArrowRight")
-                nextIndex = (index + 1) % PROFILE_TABS.length;
-              if (event.key === "ArrowLeft")
-                nextIndex =
-                  (index - 1 + PROFILE_TABS.length) % PROFILE_TABS.length;
-              if (event.key === "Home") nextIndex = 0;
-              if (event.key === "End") nextIndex = PROFILE_TABS.length - 1;
-              if (nextIndex == null) return;
-              event.preventDefault();
-              const next = PROFILE_TABS[nextIndex];
-              if (!next) return;
-              setTab(next.value);
-              document.getElementById(`profile-tab-${next.value}`)?.focus();
-            }}
-            className={cn(
-              "whitespace-nowrap border-b-2 px-3 pb-2.5 pt-1.5 text-sm transition-colors",
-              tab === item.value
-                ? "border-foreground font-medium text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
+        <div className="max-w-full overflow-x-auto border-b border-border pb-2">
+          <TabsList
+            variant="line"
+            aria-label="Profile sections"
+            activateOnFocus={false}
+            className="h-auto! gap-2 p-0"
           >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      <div
-        id={`profile-panel-${tab}`}
-        role="tabpanel"
-        aria-labelledby={`profile-tab-${tab}`}
-        tabIndex={0}
-        className="min-w-0 outline-none"
-      >
-        {tab === "resume" ? <ResumeTab bundle={resumeBundle} /> : null}
-        {tab === "location" ? (
-          <LocationTab location={bundle.location_details} />
-        ) : null}
-        {tab === "availability" ? (
-          <AvailabilityTab
-            availability={bundle.availability}
-            weeklyHours={bundle.availability_hours}
-            exceptions={bundle.availability_exceptions}
-          />
-        ) : null}
-        {tab === "work-preferences" ? (
-          <PreferencesTab preferences={bundle.work_preferences} />
-        ) : null}
-        {tab === "communications" ? (
-          <CommunicationsTab prefs={bundle.communication_prefs} />
-        ) : null}
-        {tab === "account" ? (
-          <AccountTab
-            profile={bundle.profile}
-            pendingDeletion={bundle.deletion_request}
-            justVerified={justVerified}
-          />
-        ) : null}
-      </div>
+            {PROFILE_TABS.map((item) => (
+              <TabsTrigger
+                key={item.value}
+                value={item.value}
+                className="min-h-11 shrink-0 px-3 text-sm"
+              >
+                {item.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        <TabsContent key={tab} value={tab} className="w-full min-w-0 text-sm">
+          {tab === "resume" ? <ResumeTab bundle={resumeBundle} /> : null}
+          {tab === "location" ? (
+            <LocationTab location={bundle.location_details} />
+          ) : null}
+          {tab === "availability" ? (
+            <AvailabilityTab
+              availability={bundle.availability}
+              weeklyHours={bundle.availability_hours}
+              exceptions={bundle.availability_exceptions}
+            />
+          ) : null}
+          {tab === "work-preferences" ? (
+            <PreferencesTab preferences={bundle.work_preferences} />
+          ) : null}
+          {tab === "communications" ? (
+            <CommunicationsTab prefs={bundle.communication_prefs} />
+          ) : null}
+          {tab === "account" ? (
+            <AccountTab
+              profile={bundle.profile}
+              pendingDeletion={bundle.deletion_request}
+              justVerified={justVerified}
+            />
+          ) : null}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

@@ -359,7 +359,7 @@ export async function removeResume(resumeId: string) {
   const { supabase, userId } = await client();
   const { data } = await supabase
     .from("resumes")
-    .select("path")
+    .select("path, is_active")
     .eq("id", resumeId)
     .eq("user_id", userId)
     .single();
@@ -371,6 +371,25 @@ export async function removeResume(resumeId: string) {
   if (error) throw new Error(error.message);
   if (data?.path) {
     await supabase.storage.from("resumes").remove([data.path]);
+  }
+
+  // Removing the active version should not leave the user without one while
+  // older uploads still exist — promote the most recent remaining resume.
+  if (data?.is_active) {
+    const { data: remaining } = await supabase
+      .from("resumes")
+      .select("id")
+      .eq("user_id", userId)
+      .order("uploaded_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (remaining) {
+      await supabase
+        .from("resumes")
+        .update({ is_active: true })
+        .eq("id", remaining.id)
+        .eq("user_id", userId);
+    }
   }
 }
 

@@ -1,5 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import catalogStyles from "@/components/datasets/datasets.module.css";
 
 const EXPERTS_PORTAL_URL = "https://experts.dusker.ai";
 
@@ -43,25 +47,41 @@ const opportunities = [
 ] as const;
 
 export function OpportunitiesBoard() {
+  const [category, setCategory] = useState("All opportunities");
+  const categories = [
+    "All opportunities",
+    ...new Set(opportunities.map((opportunity) => opportunity.category)),
+  ];
+  const visible =
+    category === "All opportunities"
+      ? opportunities
+      : opportunities.filter(
+          (opportunity) => opportunity.category === category,
+        );
+
   return (
     <section
       id="opportunities"
-      className="scroll-mt-24 border-b border-border py-12 sm:py-16"
+      aria-labelledby="opportunities-heading"
+      className="scroll-mt-24 pb-16 pt-4 sm:pb-24"
     >
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-medium text-muted-foreground">
-            Open opportunities
-          </p>
-          <h2 className="mt-3 text-[32px] font-medium leading-tight tracking-[-0.035em] sm:text-4xl">
+          <h2
+            id="opportunities-heading"
+            className="text-[30px] font-medium tracking-[-0.035em] sm:text-[32px]"
+          >
             Find your next project.
           </h2>
+          <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+            Explore paid opportunities that match your skills and experience.
+          </p>
         </div>
         <a
           href={EXPERTS_PORTAL_URL}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-border-strong px-4 py-2.5 text-sm font-medium transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control font-mono text-xs text-primary-ink hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           View all
           <HugeiconsIcon
@@ -72,41 +92,61 @@ export function OpportunitiesBoard() {
         </a>
       </div>
 
-      <p className="sr-only" aria-live="polite">
-        Showing all {opportunities.length} opportunities
+      <div
+        role="group"
+        aria-label="Filter opportunities by domain"
+        className="mt-8 flex flex-wrap gap-x-6 gap-y-1 border-b border-border sm:mt-10"
+      >
+        {categories.map((item) => (
+          <button
+            key={item}
+            type="button"
+            aria-pressed={category === item}
+            aria-controls="opportunity-results"
+            onClick={() => setCategory(item)}
+            className={`-mb-px min-h-11 cursor-pointer border-b-2 px-0.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none ${category === item ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:border-border-strong hover:text-foreground"}`}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+      <p className="sr-only" role="status">
+        {visible.length} opportunities in {category}
       </p>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {opportunities.map((opportunity) => (
+      <div id="opportunity-results" className="mt-6 grid gap-4 md:grid-cols-2">
+        {visible.map((opportunity) => (
           <article
             key={opportunity.name}
-            className="flex flex-col rounded-panel border border-border bg-surface-raised p-6 lg:p-7"
+            className={`${catalogStyles.libraryCard} flex flex-col overflow-hidden rounded-panel border border-dashed border-border-strong bg-surface-raised p-5 sm:p-6`}
           >
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="font-mono text-xs text-primary-ink">
               {opportunity.category}
             </span>
 
-            <h3 className="mt-3 text-xl font-medium leading-7 tracking-[-0.02em]">
+            <h3 className="mt-5 text-[22px] font-medium leading-snug tracking-[-0.025em]">
               {opportunity.name}
             </h3>
 
             <ul
-              className="mt-4 flex flex-wrap gap-2 pb-5"
+              className="mb-6 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs leading-5 text-muted-foreground"
               aria-label="Required skills"
             >
-              {opportunity.skills.map((skill) => (
-                <li
-                  key={skill}
-                  className="rounded-control bg-surface px-2.5 py-1 text-xs leading-5 text-muted-foreground"
-                >
+              {opportunity.skills.map((skill, index) => (
+                <li key={skill} className="inline-flex items-center gap-3">
+                  {index > 0 && (
+                    <span aria-hidden="true" className="text-border-strong">
+                      /
+                    </span>
+                  )}
                   {skill}
                 </li>
               ))}
             </ul>
 
-            <div className="mt-auto flex items-end justify-between gap-4 border-t border-border pt-4">
+            <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t border-border pt-4">
               <div>
-                <p className="text-xs text-muted-foreground">
+                <p className="font-mono text-xs text-muted-foreground">
                   Estimated pay
                 </p>
                 <p className="mt-1 text-base font-medium">{opportunity.pay}</p>
@@ -116,12 +156,13 @@ export function OpportunitiesBoard() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Apply for ${opportunity.name}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong bg-background/80 px-3 font-mono text-xs font-medium text-primary-ink transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:border-primary focus-visible:bg-primary focus-visible:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
               >
                 Apply
                 <HugeiconsIcon
                   icon={ArrowUpRight01Icon}
                   size={16}
+                  className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
                   aria-hidden="true"
                 />
               </a>

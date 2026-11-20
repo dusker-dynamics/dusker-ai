@@ -4,10 +4,10 @@ type BadgeTone = "neutral" | "success" | "warning" | "destructive" | "info";
 
 const toneClasses: Record<BadgeTone, string> = {
   neutral: "bg-muted text-muted-foreground",
-  success: "bg-[#e7f5ec] text-[#15803d]",
-  warning: "bg-[#fdf3e2] text-[#b45309]",
-  destructive: "bg-[#fdeceb] text-[#dc2626]",
-  info: "bg-[#ecf3fd] text-[#1d4ed8]",
+  success: "bg-success/10 text-success",
+  warning: "bg-warning/10 text-warning",
+  destructive: "bg-destructive/10 text-destructive",
+  info: "bg-muted text-foreground",
 };
 
 export function Badge({
@@ -22,12 +22,12 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-control px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex max-w-full items-center gap-1 rounded-control px-2 py-1 text-xs font-medium whitespace-nowrap",
         toneClasses[tone],
         className,
       )}
     >
-      {children}
+      {typeof children === "string" ? children.replace(/[_.]/g, " ").replace(/^./, letter => letter.toUpperCase()) : children}
     </span>
   );
 }
@@ -68,7 +68,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-panel border border-dashed border-border-strong px-6 py-14 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-panel border border-border bg-surface-raised px-4 py-8 text-center">
       <p className="text-sm font-medium text-foreground">{title}</p>
       {description ? (
         <p className="max-w-sm text-[13px] text-muted-foreground">{description}</p>

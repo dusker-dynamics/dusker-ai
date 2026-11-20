@@ -4,6 +4,9 @@ import { listUsers } from "@/services/users.service";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/inputs";
+import { ListPagination } from "@/components/ui/admin-list";
+import { EmptyState } from "@/components/ui/primitives";
+import { RecordLink } from "@/components/ui/record-link";
 
 export const dynamic = "force-dynamic";
 
@@ -25,15 +28,15 @@ export default async function UsersPage({
   const { items, total } = await listUsers({ search, status, page });
 
   return (
-    <div className="flex flex-col gap-6 px-5 py-6 sm:px-8">
-      <header>
-        <h1 className="text-2xl font-medium tracking-[-0.02em]">Users</h1>
-        <p className="text-sm text-muted-foreground">{total} accounts</p>
+    <div className="admin-page">
+      <header className="admin-page-header"><div>
+        <h1 className="admin-page-title">Users</h1>
+        <p className="admin-page-description">Find expert profiles, review activity, and manage account access. {total} accounts.</p></div>
       </header>
 
-      <form method="get" className="flex flex-wrap items-end gap-3">
+      <form method="get" className="admin-toolbar">
         <div className="w-full max-w-xs">
-          <label htmlFor="q" className="mb-1 block text-[13px] font-medium">
+          <label htmlFor="q" className="mb-2 block text-sm font-medium">
             Search
           </label>
           <Input
@@ -45,7 +48,7 @@ export default async function UsersPage({
           />
         </div>
         <div>
-          <label htmlFor="status" className="mb-1 block text-[13px] font-medium">
+          <label htmlFor="status" className="mb-2 block text-sm font-medium">
             Status
           </label>
           <Select id="status" name="status" defaultValue={status}>
@@ -57,15 +60,14 @@ export default async function UsersPage({
         <button type="submit" className={buttonClass("secondary", "sm")}>
           Search
         </button>
+        {search || status !== "all" ? <Link href="/users" className={buttonClass("ghost", "sm")}>Clear filters</Link> : null}
       </form>
 
       {items.length === 0 ? (
-        <p className="rounded-panel border border-border bg-surface-raised px-4 py-8 text-center text-sm text-muted-foreground">
-          No users match.
-        </p>
+        <EmptyState title="No users match" description="Try a different name, email, phone number, or account status." action={<Link href="/users" className={buttonClass("secondary","sm")}>Clear filters</Link>} />
       ) : (
-        <div className="overflow-x-auto rounded-panel border border-border bg-surface-raised">
-          <table className="w-full text-left text-sm">
+        <div className="admin-table-frame" role="region" aria-label="Users table" tabIndex={0}>
+          <table className="admin-table">
             <thead>
               <tr className="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
                 <th className="px-4 py-2.5 font-medium">Name</th>
@@ -81,7 +83,7 @@ export default async function UsersPage({
               {items.map((user) => (
                 <tr key={user.id} className="hover:bg-surface-hover">
                   <td className="px-4 py-3 font-medium">
-                    {user.full_name || "—"}
+                    <RecordLink href={`/users/${user.id}`}>{user.full_name || "Unnamed user"}</RecordLink>
                     {user.role === "admin" ? <Badge tone="info">admin</Badge> : null}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{user.email || "—"}</td>
@@ -95,12 +97,12 @@ export default async function UsersPage({
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{formatShortDate(user.created_at)}</td>
                   <td className="px-4 py-3 text-right">
-                    <Link
+                    <RecordLink
                       href={`/users/${user.id}`}
                       className="text-[13px] underline-offset-2 hover:underline"
                     >
-                      Open
-                    </Link>
+                      View user
+                    </RecordLink>
                   </td>
                 </tr>
               ))}
@@ -109,31 +111,7 @@ export default async function UsersPage({
         </div>
       )}
 
-      {total > items.length ? (
-        <div className="flex items-center justify-between text-[13px] text-muted-foreground">
-          <span>
-            Page {page} — showing {items.length} of {total}
-          </span>
-          <div className="flex gap-2">
-            {page > 1 ? (
-              <Link
-                href={`/users?q=${encodeURIComponent(search)}&status=${status}&page=${page - 1}`}
-                className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-hover"
-              >
-                Previous
-              </Link>
-            ) : null}
-            {page * 24 < total ? (
-              <Link
-                href={`/users?q=${encodeURIComponent(search)}&status=${status}&page=${page + 1}`}
-                className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-hover"
-              >
-                Next
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <ListPagination path="/users" page={page} total={total} params={{q:search,status}} />
     </div>
   );
 }

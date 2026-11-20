@@ -42,6 +42,18 @@
   --radius-menu: var(--shape-menu);
   --radius-panel: var(--shape-panel);
   --shadow-menu: var(--elevation-menu);
+  --radius-sm: var(--shape-control);
+  --radius-md: var(--shape-control);
+  --radius-lg: var(--shape-panel);
+  --radius-xl: var(--shape-panel);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 :root {
@@ -100,6 +112,19 @@
     @apply bg-background font-sans text-foreground antialiased;
   }
 
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  :where(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+
+  :where(button):disabled {
+    cursor: not-allowed;
+  }
+
   button,
   [role="button"] {
     cursor: pointer;
@@ -111,6 +136,101 @@
 }
 
 @layer components {
+  .page-container {
+    @apply mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8;
+  }
+  .page-heading {
+    @apply text-2xl font-medium tracking-tight sm:text-[28px];
+  }
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-control focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground;
+  }
+  .markdown {
+    overflow-wrap: anywhere;
+  }
+  .markdown > :first-child {
+    margin-top: 0;
+  }
+  .markdown > :last-child {
+    margin-bottom: 0;
+  }
+  .markdown p {
+    @apply my-4;
+  }
+  .markdown-heading {
+    @apply mb-4 mt-8 font-medium leading-snug tracking-tight;
+  }
+  .markdown ul {
+    @apply my-4 list-disc space-y-2 pl-6;
+  }
+  .markdown ol {
+    @apply my-4 list-decimal space-y-2 pl-6;
+  }
+  .markdown li > p {
+    @apply my-2;
+  }
+  .markdown li::marker {
+    color: var(--muted-foreground);
+  }
+  .markdown blockquote {
+    @apply my-6 border-l-2 border-border-strong pl-4 text-muted-foreground;
+  }
+  .markdown hr {
+    @apply my-8 border-border;
+  }
+  .markdown :not(pre) > code {
+    @apply rounded-control bg-muted px-1 py-0.5 font-mono text-sm;
+  }
+  .markdown table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .markdown th {
+    @apply border-b border-border bg-surface px-4 py-3 font-medium;
+  }
+  .markdown td {
+    @apply border-b border-border px-4 py-3 align-top;
+  }
+  .markdown tr:last-child td {
+    border-bottom: 0;
+  }
+  .markdown .contains-task-list {
+    @apply list-none pl-0;
+  }
+  .markdown input[type="checkbox"] {
+    @apply mr-2 accent-primary;
+  }
+
+  /* Lyra's compact defaults adapted to the Experts control/radius scale. */
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="native-select"],
+  [data-slot="select-trigger"] {
+    @apply rounded-control bg-surface-raised text-base md:text-sm;
+  }
+  [data-slot="input"],
+  [data-slot="native-select"],
+  [data-slot="select-trigger"] {
+    @apply min-h-11;
+  }
+  [data-slot="button"] {
+    @apply rounded-control;
+  }
+  [data-slot="dropdown-menu-content"],
+  [data-slot="popover-content"],
+  [data-slot="select-content"] {
+    @apply rounded-menu;
+  }
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"] {
+    @apply rounded-panel;
+  }
+  [data-slot="field-label"] {
+    @apply text-sm;
+  }
+  [data-slot="dropdown-menu-item"] {
+    @apply min-h-11 text-sm;
+  }
+
   /* Flat primary action per design.md: fine signal line + terminal square. */
   .action-button {
     --action-progress: 0;
@@ -188,6 +308,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   html {
     scroll-behavior: auto;
   }

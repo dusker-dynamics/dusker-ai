@@ -19,7 +19,20 @@ type PhoneInputProps = {
   "autoComplete" | "autoFocus"
 >;
 
-function nationalDigits(input: string): string {
+/** Digits to show inside the national field for a stored E.164 value. */
+function displayDigits(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed.startsWith("+91")) {
+    return trimmed.slice(3).replace(/\D/g, "").slice(0, 10);
+  }
+  const digits = trimmed.replace(/\D/g, "");
+  return digits.length > 10 && digits.startsWith("91")
+    ? digits.slice(2, 12)
+    : digits.slice(0, 10);
+}
+
+/** Normalize whatever the national field received into 10 local digits. */
+function digitsFromInput(input: string): string {
   const digits = input.replace(/\D/g, "");
   return digits.length > 10 && digits.startsWith("91")
     ? digits.slice(2, 12)
@@ -46,7 +59,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
     }: PhoneInputProps,
     ref,
   ) {
-    const digits = nationalDigits(value);
+    const digits = displayDigits(value);
 
     return (
       <div
@@ -80,7 +93,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
           disabled={disabled}
           onBlur={onBlur}
           onChange={(event) => {
-            const next = nationalDigits(event.target.value);
+            const next = digitsFromInput(event.target.value);
             onValueChange(next ? `+91${next}` : "");
           }}
           {...rest}

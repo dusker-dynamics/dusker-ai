@@ -88,6 +88,7 @@ export async function attachStepAction(
   const result = await attachStep(auth.adminId, opportunityId, stepTemplateId);
   if (!result.ok) return { ok: false, error: result.error };
 
+  revalidatePath("/opportunities");
   revalidatePath(`/opportunities/${opportunityId}`);
   return { ok: true };
 }
@@ -102,6 +103,7 @@ export async function detachStepAction(
   const result = await detachStep(auth.adminId, opportunityId, stepRowId);
   if (!result.ok) return { ok: false, error: result.error };
 
+  revalidatePath("/opportunities");
   revalidatePath(`/opportunities/${opportunityId}`);
   return { ok: true };
 }
@@ -116,6 +118,7 @@ export async function reorderStepsAction(
   const result = await reorderSteps(auth.adminId, opportunityId, orderedStepRowIds);
   if (!result.ok) return { ok: false, error: result.error };
 
+  revalidatePath("/opportunities");
   revalidatePath(`/opportunities/${opportunityId}`);
   return { ok: true };
 }

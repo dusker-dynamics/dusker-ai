@@ -1,8 +1,16 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { single } from "@/lib/supabase/embed";
+import { createLogger } from "@/lib/logger";
 import { createNotification } from "./notifications.service";
+
+const logger = createLogger("applications");
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export type ApplicationListItem = {
   id: string;
@@ -109,12 +117,9 @@ export async function getOpportunitySteps(opportunityId: string) {
     supabase
       .from("opportunity_steps")
       .select(
-        `id, sort,
+        `id, sort, step_id,
          step:step_templates (
            id, name, kind, description, instructions_md, link_url
-         ),
-         questions:quiz_questions (
-           id, type, prompt, helper_text, image_path, options, max_length, required, sort
          )`,
       )
       .eq("opportunity_id", opportunityId)
@@ -124,13 +129,36 @@ export async function getOpportunitySteps(opportunityId: string) {
       .select("step_id, payload, completed_at"),
   ]);
 
-  const steps = (stepsResult.data ?? []).map((row) => ({
+  const stepRows = stepsResult.data ?? [];
+  const stepIds = stepRows
+    .map((row) => row.step_id as string)
+    .filter(Boolean);
+
+  // quiz_questions references step_templates, not opportunity_steps, so an
+  // embedded select on opportunity_steps fails. Fetch and group separately.
+  const questionsByStep = new Map<string, Array<Record<string, unknown>>>();
+  if (stepIds.length > 0) {
+    const { data: questionRows } = await supabase
+      .from("quiz_questions")
+      .select(
+        "id, step_id, type, prompt, helper_text, image_path, options, max_length, required, sort",
+      )
+      .in("step_id", stepIds)
+      .order("sort", { ascending: true });
+
+    for (const question of questionRows ?? []) {
+      const key = String(question.step_id);
+      const bucket = questionsByStep.get(key) ?? [];
+      bucket.push(question as Record<string, unknown>);
+      questionsByStep.set(key, bucket);
+    }
+  }
+
+  const steps = stepRows.map((row) => ({
     id: row.id,
     sort: row.sort,
     step: single<Record<string, unknown>>(row.step),
-    questions: (single<Record<string, unknown>[]>(row.questions) ?? []).sort(
-      (a, b) => Number(a.sort) - Number(b.sort),
-    ),
+    questions: questionsByStep.get(String(row.step_id)) ?? [],
   }));
 
   const completions = completionsResult.data ?? [];
@@ -145,13 +173,44 @@ export async function getApplicationForOpportunity(opportunityId: string) {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data } = await supabase
-    .from("applications")
-    .select("*")
-    .eq("user_id", user.id)
-    .eq("opportunity_id", opportunityId)
-    .maybeSingle();
-  return data ?? null;
+  // Supabase occasionally fails a PostgREST read (network-class error) while
+  // the next request succeeds. Treating that as "no application" used to cause
+  // a duplicate insert and a misleading 404, so retry before falling back.
+  let lastError: unknown = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const { data, error } = await supabase
+      .from("applications")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("opportunity_id", opportunityId)
+      .maybeSingle();
+
+    if (!error) return data ?? null;
+    lastError = error;
+    if (attempt === 1) await sleep(300);
+  }
+
+  // Trusted fallback: still filtered by the authenticated caller's id and the
+  // unique (user_id, opportunity_id) key, so it cannot expose another user's
+  // application. Service role bypasses the flaky RLS path.
+  const admin = createAdminClient();
+  if (admin) {
+    const { data, error } = await admin
+      .from("applications")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("opportunity_id", opportunityId)
+      .maybeSingle();
+    if (!error) return data ?? null;
+    lastError = error;
+  }
+
+  logger.warn("Could not read application state", {
+    opportunityId,
+    userId: user.id,
+    error: lastError,
+  });
+  return null;
 }
 
 /** Start (or resume) an application to a published listing. */
@@ -173,14 +232,56 @@ export async function startApplication(
     return { ok: true, applicationId: existing.id };
   }
 
-  const { data, error } = await supabase
-    .from("applications")
-    .insert({ user_id: user.id, opportunity_id: opportunityId })
-    .select("id")
-    .single();
+  // The insert is idempotent thanks to unique (user_id, opportunity_id).
+  // A transient network failure can still leave the row committed, so a retry
+  // that hits 23505 recovers the existing application instead of failing.
+  let lastError: unknown = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const { data, error } = await supabase
+      .from("applications")
+      .insert({ user_id: user.id, opportunity_id: opportunityId })
+      .select("id")
+      .single();
 
-  if (error) return { ok: false, error: "Could not start the application." };
-  return { ok: true, applicationId: data.id };
+    if (!error && data) {
+      if (attempt > 1) {
+        logger.info("Application insert recovered after retry", {
+          opportunityId,
+          userId: user.id,
+        });
+      }
+      return { ok: true, applicationId: data.id };
+    }
+
+    lastError = error;
+
+    if (error?.code === "23505") {
+      for (let read = 0; read < 3; read += 1) {
+        const raced = await getApplicationForOpportunity(opportunityId);
+        if (raced) {
+          if (raced.status !== "in_progress" && raced.status !== "submitted") {
+            return { ok: false, error: "You already applied to this opportunity." };
+          }
+          return { ok: true, applicationId: raced.id };
+        }
+        await sleep(300);
+      }
+    }
+
+    if (attempt === 1) {
+      await sleep(400);
+    }
+  }
+
+  logger.error("Could not start application", {
+    opportunityId,
+    userId: user.id,
+    error: lastError,
+  });
+  return {
+    ok: false,
+    error: "We couldn't start your application. Please try again.",
+  };
 }
 
 /**

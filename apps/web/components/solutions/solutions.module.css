@@ -1,0 +1,142 @@
+.page {
+  --solution-blue: color-mix(
+    in srgb,
+    var(--ambient-blue) 36%,
+    var(--surface-raised)
+  );
+  --solution-blue-dark: color-mix(
+    in srgb,
+    var(--ambient-deep-blue) 25%,
+    var(--foreground)
+  );
+  --solution-orange: color-mix(
+    in srgb,
+    var(--ambient-orange) 36%,
+    var(--surface-raised)
+  );
+  --solution-peach: color-mix(
+    in srgb,
+    var(--ambient-peach) 40%,
+    var(--surface-raised)
+  );
+}
+
+.serviceRow {
+  position: relative;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.serviceRow[aria-pressed="true"] {
+  border-color: var(--ambient-blue);
+  border-style: solid;
+  box-shadow: inset 3px 0 0 var(--ambient-blue);
+}
+
+.serviceRow[aria-pressed="true"] .serviceNumber {
+  color: var(--solution-blue-dark);
+}
+
+.serviceRow[aria-pressed="true"] .serviceArrow {
+  color: var(--solution-blue-dark);
+  transform: translateX(3px);
+}
+
+.serviceArrow {
+  transition:
+    transform 180ms ease,
+    color 180ms ease;
+}
+
+.visual {
+  --primary-ink: var(--solution-blue-dark);
+  position: relative;
+}
+
+.visualCanvas > div {
+  background-color: var(--background);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ambient-blue) 16%, transparent) 0.7px,
+    transparent 0.7px
+  );
+  background-size: 8px 8px;
+}
+
+.previewFooter {
+  background: var(--surface-raised);
+}
+
+.step {
+  position: relative;
+  isolation: isolate;
+}
+
+.step::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  border-top: 1px solid var(--solution-blue);
+  border-right: 1px solid var(--solution-blue);
+}
+
+.stepNumber {
+  color: var(--muted-foreground);
+}
+
+.step:nth-child(even) .stepNumber {
+  color: var(--muted-foreground);
+}
+
+.step:nth-child(even)::before {
+  border-color: var(--solution-orange);
+}
+
+.proofCard {
+  border-top: 1px solid var(--border-strong);
+}
+
+.proofValue {
+  color: var(--foreground);
+}
+
+.baselineBar {
+  background: var(--solution-orange);
+}
+
+.trainedBar {
+  background: var(--solution-blue);
+}
+
+.cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: url("/images/datasets/grain-field.svg") right bottom / auto 180%
+    no-repeat;
+  opacity: 0.07;
+  mask-image: linear-gradient(90deg, transparent 20%, black);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serviceRow,
+  .serviceArrow {
+    transition: none;
+  }
+
+  .serviceRow[aria-pressed="true"] .serviceArrow {
+    transform: none;
+  }
+}

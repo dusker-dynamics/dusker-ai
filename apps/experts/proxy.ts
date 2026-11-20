@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { createLogger } from "@/lib/logger";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { safeReturnPath } from "@/lib/navigation";
 
 const logger = createLogger("proxy");
 
@@ -41,9 +42,7 @@ function isFlowPath(pathname: string): boolean {
 }
 
 function isAuthPage(pathname: string): boolean {
-  return ["/login", "/signup", "/forgot-password", "/reset-password"].includes(
-    pathname,
-  );
+  return ["/login", "/signup", "/forgot-password"].includes(pathname);
 }
 
 export async function proxy(request: NextRequest) {
@@ -108,13 +107,18 @@ export async function proxy(request: NextRequest) {
   if (!user) {
     if (isPublic(pathname)) return response;
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
     return NextResponse.redirect(loginUrl);
   }
 
   // Signed-in users skip auth pages (they land on the first gate or home).
   if (isAuthPage(pathname)) {
-    return NextResponse.redirect(new URL("/home", request.url));
+    return NextResponse.redirect(
+      new URL(
+        safeReturnPath(request.nextUrl.searchParams.get("next")),
+        request.url,
+      ),
+    );
   }
 
   // Public listing pages need no profile checks.
@@ -145,8 +149,8 @@ export async function proxy(request: NextRequest) {
 
   // After onboarding, an unverified phone still blocks the product.
   if (!profile.phone_verified_at) {
-    const verifyUrl = new URL("/verify-phone", request.url);
-    verifyUrl.searchParams.set("next", pathname);
+    const verifyUrl = new URL("/onboarding/phone", request.url);
+    verifyUrl.searchParams.set("next", pathname + request.nextUrl.search);
     return NextResponse.redirect(verifyUrl);
   }
 

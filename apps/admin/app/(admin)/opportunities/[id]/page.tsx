@@ -8,6 +8,8 @@ import { listApplications } from "@/services/applications.service";
 import { OpportunityForm } from "@/components/opportunities/opportunity-form";
 import { OpportunityStatusControls } from "@/components/opportunities/status-controls";
 import { StepsBuilder } from "@/components/opportunities/steps-builder";
+import { BackLink } from "@/components/ui/back-link";
+import { DetailTabs } from "@/components/ui/detail-tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -30,11 +32,12 @@ export default async function OpportunityDetailPage({
   const applications = await listApplications({ opportunityId: id, page: 1 });
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-5 py-6 sm:px-8">
+    <div className="admin-page">
+      <BackLink fallback="/opportunities" label="Back to opportunities" />
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-medium tracking-[-0.02em]">{opportunity.title}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="admin-page-title">{opportunity.title}</h1>
             <Badge tone={TONES[opportunity.status] ?? "neutral"}>{opportunity.status}</Badge>
           </div>
           <p className="mt-1 text-[13px] text-muted-foreground">
@@ -44,7 +47,7 @@ export default async function OpportunityDetailPage({
         <OpportunityStatusControls id={opportunity.id} status={opportunity.status} />
       </header>
 
-      <section aria-label="Listing details" className="rounded-panel border border-border bg-surface-raised px-5 py-5">
+      <DetailTabs sections={[{ value: "details", label: "Listing details", content: <section aria-label="Listing details" className="max-w-4xl rounded-panel border border-border bg-surface-raised p-4 sm:p-6">
         <h2 className="mb-4 text-sm font-medium">Listing details</h2>
         <OpportunityForm
           defaults={{
@@ -63,14 +66,14 @@ export default async function OpportunityDetailPage({
             requirementsMd: opportunity.requirements_md,
           }}
         />
-      </section>
+      </section> }, { value: "steps", label: `Application steps (${steps.length})`, content:
 
       <StepsBuilder
         opportunityId={opportunity.id}
         status={opportunity.status}
         steps={steps}
         templates={templates}
-      />
+      /> }, { value: "applications", label: `Applications (${applications.total})`, content:
 
       <section aria-label="Applications" className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
@@ -104,7 +107,7 @@ export default async function OpportunityDetailPage({
             ))}
           </div>
         )}
-      </section>
+      </section> }]} />
     </div>
   );
 }

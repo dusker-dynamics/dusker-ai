@@ -3,6 +3,8 @@ import { formatPay, formatShortDate } from "@repo/experts-shared/format";
 import { listOpportunities } from "@/services/opportunities.service";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
+import { ListPagination, StatusFilters } from "@/components/ui/admin-list";
+import { RecordLink } from "@/components/ui/record-link";
 
 export const dynamic = "force-dynamic";
 
@@ -27,40 +29,26 @@ export default async function OpportunitiesPage({
   const { items, total } = await listOpportunities({ status, page });
 
   return (
-    <div className="flex flex-col gap-6 px-5 py-6 sm:px-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="admin-page">
+      <header className="admin-page-header">
         <div>
-          <h1 className="text-2xl font-medium tracking-[-0.02em]">Opportunities</h1>
-          <p className="text-sm text-muted-foreground">{total} total</p>
+          <h1 className="admin-page-title">Opportunities</h1>
+          <p className="admin-page-description">Manage listings, eligibility, and application steps. {total} {status === "all" ? "total" : status}.</p>
         </div>
         <Link href="/opportunities/new" className={buttonClass("primary", "sm")}>
           New opportunity
         </Link>
       </header>
 
-      <nav aria-label="Status filter" className="flex gap-1">
-        {STATUS_FILTERS.map((filter) => (
-          <Link
-            key={filter}
-            href={`/opportunities?status=${filter}`}
-            className={
-              filter === status
-                ? "rounded-full border border-border-strong bg-surface-hover px-3 py-1.5 text-[13px] font-medium"
-                : "rounded-full border border-border px-3 py-1.5 text-[13px] text-muted-foreground hover:bg-surface-hover"
-            }
-          >
-            {filter}
-          </Link>
-        ))}
-      </nav>
+      <StatusFilters path="/opportunities" current={status} options={STATUS_FILTERS} />
 
       {items.length === 0 ? (
         <p className="rounded-panel border border-border bg-surface-raised px-4 py-8 text-center text-sm text-muted-foreground">
           No opportunities with this status yet.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-panel border border-border bg-surface-raised">
-          <table className="w-full text-left text-sm">
+        <div className="admin-table-frame" role="region" aria-label="Opportunities table" tabIndex={0}>
+          <table className="admin-table">
             <thead>
               <tr className="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
                 <th className="px-4 py-2.5 font-medium">Title</th>
@@ -76,7 +64,7 @@ export default async function OpportunitiesPage({
             <tbody className="divide-y divide-border">
               {items.map((row) => (
                 <tr key={row.id} className="hover:bg-surface-hover">
-                  <td className="max-w-64 truncate px-4 py-3 font-medium">{row.title}</td>
+                  <td className="min-w-48 max-w-80 px-4 py-3 font-medium"><RecordLink href={`/opportunities/${row.id}`}>{row.title}</RecordLink></td>
                   <td className="px-4 py-3 text-muted-foreground">{row.type.replace("_", " ")}</td>
                   <td className="px-4 py-3 tabular-nums">
                     {formatPay(
@@ -93,12 +81,12 @@ export default async function OpportunitiesPage({
                   <td className="px-4 py-3 tabular-nums">{row.applications_count}</td>
                   <td className="px-4 py-3 text-muted-foreground">{formatShortDate(row.created_at)}</td>
                   <td className="px-4 py-3 text-right">
-                    <Link
+                    <RecordLink
                       href={`/opportunities/${row.id}`}
                       className="text-[13px] underline-offset-2 hover:underline"
                     >
-                      Open
-                    </Link>
+                      Manage
+                    </RecordLink>
                   </td>
                 </tr>
               ))}
@@ -107,31 +95,7 @@ export default async function OpportunitiesPage({
         </div>
       )}
 
-      {total > items.length ? (
-        <div className="flex items-center justify-between text-[13px] text-muted-foreground">
-          <span>
-            Page {page} — showing {items.length} of {total}
-          </span>
-          <div className="flex gap-2">
-            {page > 1 ? (
-              <Link
-                href={`/opportunities?status=${status}&page=${page - 1}`}
-                className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-hover"
-              >
-                Previous
-              </Link>
-            ) : null}
-            {page * 24 < total ? (
-              <Link
-                href={`/opportunities?status=${status}&page=${page + 1}`}
-                className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-hover"
-              >
-                Next
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <ListPagination path="/opportunities" page={page} total={total} params={{status}} />
     </div>
   );
 }

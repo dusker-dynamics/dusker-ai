@@ -42,6 +42,12 @@
   --radius-menu: var(--shape-menu);
   --radius-panel: var(--shape-panel);
   --shadow-menu: var(--elevation-menu);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 :root {
@@ -100,6 +106,9 @@
     @apply bg-background font-sans text-foreground antialiased;
   }
 
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  :where(input, textarea, select)[aria-invalid="true"] { border-color: var(--destructive); }
+
   button,
   [role="button"] {
     cursor: pointer;
@@ -111,6 +120,32 @@
 }
 
 @layer components {
+  .admin-markdown > * + * { margin-top: 16px; }
+  .admin-markdown :is(h1,h2,h3,h4) { font-weight: 600; line-height: 1.5; }
+  .admin-markdown :is(h1,h2) { font-size: 18px; }
+  .admin-markdown ul { list-style: disc; padding-left: 24px; }
+  .admin-markdown ol { list-style: decimal; padding-left: 24px; }
+  .admin-markdown a { text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .admin-markdown pre { overflow-x: auto; background: var(--muted); padding: 16px; }
+  .admin-markdown :is(td,th) { padding: 8px; border: 1px solid var(--border); }
+  .admin-page { @apply mx-auto flex w-full max-w-[1600px] min-w-0 flex-col gap-6 p-4 sm:p-6; }
+  .admin-page-header { @apply flex flex-wrap items-start justify-between gap-4; }
+  .admin-page-title { @apply text-xl font-medium leading-7 tracking-tight; }
+  .admin-page-description { @apply mt-1 text-sm leading-6 text-muted-foreground; }
+  .admin-toolbar { @apply flex flex-wrap items-end gap-4 rounded-panel border border-border bg-surface-raised p-4; }
+  .admin-table-frame { @apply max-w-full overflow-x-auto rounded-panel border border-border bg-surface-raised; }
+  .admin-table { @apply w-full text-left text-sm; }
+  .admin-table thead { @apply bg-surface; }
+  .admin-table thead tr { @apply border-b border-border text-xs normal-case tracking-normal text-muted-foreground; }
+  .admin-table th { @apply whitespace-nowrap px-4 py-3 font-medium; }
+  .admin-table td { @apply px-4 py-3; }
+  .admin-table tbody tr { @apply border-b border-border last:border-0; }
+  .admin-table tbody tr:hover { @apply bg-muted/50; }
+  .admin-table td:last-child { @apply whitespace-nowrap; }
+  .admin-skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-control focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground; }
+  .form-section { @apply flex min-w-0 flex-col gap-4 border-b border-border pb-6 last:border-0 last:pb-0; }
+  .form-section-title { @apply text-sm font-medium; }
+
   /* Flat primary action per design.md: fine signal line + terminal square. */
   .action-button {
     --action-progress: 0;

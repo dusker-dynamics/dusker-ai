@@ -8,7 +8,12 @@ import { z } from "zod";
 import { otpInputSchema, phoneInputSchema } from "@repo/experts-shared/schemas";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/inputs";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/shadcn/input-otp";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { toastError, toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
@@ -29,10 +34,8 @@ export function VerifyPhoneForm({
   advanceStepTo?: 2 | 3;
 }) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
-  const [step, setStep] = useState<"phone" | "code">(
-    initialPhone ? "phone" : "phone",
-  );
+  const { pending, run, error } = useServerAction();
+  const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState(initialPhone);
   const [cooldown, setCooldown] = useState(0);
   const [devCode, setDevCode] = useState<string | null>(null);
@@ -103,13 +106,17 @@ export function VerifyPhoneForm({
       { errorTitle: "Verification failed" },
     );
     if (result?.ok) {
-      if (advanceStepTo)
-        await run(() => advanceOnboardingStepAction(advanceStepTo));
+      if (advanceStepTo) {
+        const advance = await run(() =>
+          advanceOnboardingStepAction(advanceStepTo),
+        );
+        if (!advance?.ok) return;
+      }
       toastSuccess(
         "Phone verified",
         "You're all set to apply to opportunities.",
       );
-      router.push(nextPath);
+      router.replace(nextPath);
       router.refresh();
     }
   });
@@ -149,6 +156,14 @@ export function VerifyPhoneForm({
 
   return (
     <div className="flex flex-col gap-4">
+      {error ? (
+        <p
+          role="alert"
+          className="rounded-control border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {error}
+        </p>
+      ) : null}
       {step === "code" && devCode ? (
         <p className="rounded-control border border-warning/50 bg-warning/5 px-3.5 py-2.5 text-[13px] text-muted-foreground">
           <span className="font-medium text-foreground">Dev mode</span> — no
@@ -207,6 +222,7 @@ export function VerifyPhoneForm({
             {" · "}
             <button
               type="button"
+              disabled={pending}
               onClick={() => setStep("phone")}
               className="underline underline-offset-2 hover:text-foreground"
             >
@@ -219,13 +235,41 @@ export function VerifyPhoneForm({
             error={codeForm.formState.errors.code?.message}
             htmlFor="code"
           >
-            <Input
-              id="code"
-              inputMode="numeric"
-              maxLength={6}
-              placeholder="6-digit code"
-              className="text-center text-lg tracking-[0.4em]"
-              {...codeForm.register("code")}
+            <Controller
+              control={codeForm.control}
+              name="code"
+              render={({ field }) => (
+                <InputOTP
+                  id="code"
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  maxLength={6}
+                  pattern={REGEXP_ONLY_DIGITS}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  disabled={pending}
+                  aria-invalid={Boolean(codeForm.formState.errors.code)}
+                  aria-describedby={
+                    codeForm.formState.errors.code
+                      ? "code-description"
+                      : undefined
+                  }
+                  containerClassName="w-full"
+                >
+                  <InputOTPGroup className="w-full gap-2">
+                    {[0, 1, 2, 3, 4, 5].map((index) => (
+                      <InputOTPSlot
+                        key={index}
+                        index={index}
+                        className="h-12 min-w-0 flex-1 rounded-control border text-lg first:rounded-control last:rounded-control"
+                      />
+                    ))}
+                  </InputOTPGroup>
+                </InputOTP>
+              )}
             />
           </Field>
           <Button type="submit" size="lg" disabled={pending}>

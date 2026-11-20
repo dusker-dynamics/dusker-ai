@@ -1,43 +1,86 @@
-"use client";
+import s from "./home-visuals.module.css";
 
-import { motion } from "motion/react";
+const experts = [
+  { x: 104, y: 89 },
+  { x: 210, y: 48 },
+  { x: 316, y: 89 },
+  { x: 104, y: 191 },
+  { x: 210, y: 232 },
+  { x: 316, y: 191 },
+];
 
-const NODES = [
-  { x: 80, y: 70 },
-  { x: 80, y: 210 },
-  { x: 210, y: 40 },
-  { x: 210, y: 240 },
-  { x: 340, y: 70 },
-  { x: 340, y: 210 },
-] as const;
-
-export function NetworkVisual({ reduced }: { reduced: boolean | null }) {
+export function NetworkVisual() {
   return (
-    <div className="flex h-full items-center justify-center px-6">
-      <motion.svg
-        viewBox="0 0 420 280"
-        className="h-full w-full max-w-[420px]"
-        fill="none"
-        role="img"
-        aria-label="A network of experts connected to Dusker"
-        initial={reduced ? false : { opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.4 }}
-      >
-        {NODES.map((node) => (
-          <g key={`${node.x}-${node.y}`}>
-            <path d={`M ${node.x} ${node.y} L 210 140`} className="stroke-border-strong" />
-            <circle cx={node.x} cy={node.y} r={21} className="fill-background stroke-border-strong" />
-            <g transform={`translate(${node.x} ${node.y})`} className="stroke-primary-ink" strokeWidth={1.5}>
-              <circle cy={-5} r={5} />
-              <path d="M -9 10 C -9 -1 9 -1 9 10" />
-            </g>
-          </g>
-        ))}
-        <rect x={178} y={108} width={64} height={64} rx={4} className="fill-foreground" />
-        <image href="/brand/dusker-logo.png" x={193} y={123} width={34} height={33} />
-      </motion.svg>
-    </div>
+    <svg viewBox="0 0 420 280" fill="none" aria-hidden="true" className={s.svg}>
+      <ellipse
+        cx="210"
+        cy="140"
+        rx="128"
+        ry="91"
+        className={s.rule}
+        strokeDasharray="3 5"
+      />
+      <circle cx="210" cy="140" r="76" className={s.blueWash} />
+      {experts.map((expert, index) => (
+        <g key={index}>
+          <path
+            d={`M${expert.x} ${expert.y} 210 140`}
+            className={s.blueStroke}
+            opacity="0.25"
+            strokeDasharray="3 4"
+          />
+          <circle cx={expert.x} cy={expert.y} r="22" className={s.paper} />
+          <circle
+            cx={expert.x}
+            cy={expert.y - 5}
+            r="5"
+            className={
+              index === 2 || index === 3 ? s.coralStroke : s.blueStroke
+            }
+          />
+          <path
+            d={`M${expert.x - 9} ${expert.y + 11}v-2a9 9 0 0 1 18 0v2`}
+            className={
+              index === 2 || index === 3 ? s.coralStroke : s.blueStroke
+            }
+          />
+          <circle
+            cx={expert.x + 16}
+            cy={expert.y + 15}
+            r="4"
+            className={index === 2 || index === 3 ? s.coralFill : s.blueFill}
+            stroke="var(--background)"
+            strokeWidth="2"
+          />
+        </g>
+      ))}
+      <g className={s.lift}>
+        <circle
+          cx="210"
+          cy="140"
+          r="45"
+          fill="var(--background)"
+          stroke="var(--ambient-blue)"
+          strokeOpacity="0.5"
+        />
+        <ellipse cx="210" cy="140" rx="19" ry="35" className={s.blueStroke} />
+        <ellipse cx="210" cy="140" rx="35" ry="14" className={s.blueStroke} />
+        <path d="M175 140h70m-35-35v70" className={s.blueStroke} />
+        <circle cx="210" cy="140" r="35" className={s.blueStroke} />
+      </g>
+      <rect
+        x="245"
+        y="169"
+        width="74"
+        height="29"
+        rx="14.5"
+        fill="var(--background)"
+        stroke="var(--border)"
+      />
+      <path d="m257 184 4 4 7-9" className={s.blueStroke} />
+      <text x="274" y="188" className={s.smallText}>
+        Expert
+      </text>
+    </svg>
   );
 }

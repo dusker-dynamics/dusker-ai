@@ -4,7 +4,7 @@ import { formatRelativeTime } from "@repo/experts-shared/format";
 import { getCurrentProfile } from "@/services/auth.service";
 import { listNotifications } from "@/services/notifications.service";
 import { Badge } from "@/components/ui/primitives";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { markAllReadAction, markReadAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -17,19 +17,19 @@ export default async function NotificationsPage() {
   const unread = notifications.filter((item) => !item.read_at);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 py-8 sm:px-8">
+    <div className="page-container max-w-3xl">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-medium tracking-[-0.02em]">Notifications</h1>
+          <h1 className="page-heading">Notifications</h1>
           <p className="text-sm text-muted-foreground">
             {unread.length > 0 ? `${unread.length} unread` : "You're all caught up."}
           </p>
         </div>
         {unread.length > 0 ? (
           <form action={markAllReadAction}>
-            <Button type="submit" variant="secondary" size="sm">
+            <SubmitButton>
               Mark all read
-            </Button>
+            </SubmitButton>
           </form>
         ) : null}
       </header>
@@ -39,7 +39,7 @@ export default async function NotificationsPage() {
           Nothing here yet — apply to your first project and updates land here.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-4">
           {notifications.map((item) => (
             <li
               key={item.id}
@@ -61,12 +61,9 @@ export default async function NotificationsPage() {
                 </p>
                 {!item.read_at ? (
                   <form action={markReadAction.bind(null, item.id)}>
-                    <button
-                      type="submit"
-                      className="text-xs text-muted-foreground underline-offset-2 hover:underline"
-                    >
+                    <SubmitButton>
                       Mark read
-                    </button>
+                    </SubmitButton>
                   </form>
                 ) : (
                   <Badge tone="neutral">read</Badge>

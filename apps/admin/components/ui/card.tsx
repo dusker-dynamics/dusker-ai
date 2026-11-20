@@ -22,7 +22,7 @@ export function CardTitle({ className, children }: { className?: string; childre
 }
 
 export function CardContent({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("flex flex-col gap-3 px-4 py-4", className)}>{children}</div>;
+  return <div className={cn("flex min-w-0 flex-col gap-4 p-4", className)}>{children}</div>;
 }
 
 export function CardFooter({ className, children }: { className?: string; children: React.ReactNode }) {

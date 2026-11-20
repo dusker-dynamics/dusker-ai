@@ -4,6 +4,111 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+.site-shell {
+  --ambient-orange: #f66c53;
+  --ambient-peach: #f9c4a1;
+  --ambient-blue: #395ac9;
+  --ambient-deep-blue: #294aab;
+  position: relative;
+  isolation: isolate;
+}
+
+.site-shell::before,
+.site-shell::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: min(1100px, 100%);
+  height: 680px;
+  pointer-events: none;
+}
+
+.site-shell::before {
+  background: radial-gradient(
+    circle at 100% 0%,
+    color-mix(in srgb, var(--ambient-deep-blue) 34%, transparent),
+    color-mix(in srgb, var(--ambient-blue) 22%, transparent) 22%,
+    color-mix(in srgb, var(--ambient-orange) 17%, transparent) 43%,
+    color-mix(in srgb, var(--ambient-peach) 13%, transparent) 55%,
+    transparent 72%
+  );
+  mask-image: linear-gradient(to bottom, black 25%, transparent);
+}
+
+.site-shell::after {
+  background: radial-gradient(circle, var(--ambient-blue) 0.55px, transparent 0.8px) 0 0 / 4px 4px;
+  mask-image:
+    radial-gradient(circle at 100% 0%, black, transparent 67%),
+    linear-gradient(to bottom, black 25%, transparent);
+  mask-composite: intersect;
+  opacity: 0.3;
+}
+
+/* Keep page-level canvases clear; nested cards and section surfaces stay opaque. */
+.site-main > :is(div, article).bg-background {
+  background-color: transparent;
+}
+
+.site-header-blur {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -20px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--background) 72%, transparent),
+    color-mix(in srgb, var(--background) 40%, transparent) 48%,
+    transparent
+  );
+}
+
+header[data-scrolled="true"] > .site-header-blur {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header-blur {
+    transition: none;
+  }
+}
+
+.site-header-blur > span {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--header-blur));
+  backdrop-filter: blur(var(--header-blur));
+  -webkit-mask-image: linear-gradient(to bottom, black var(--header-blur-start), transparent var(--header-blur-end));
+  mask-image: linear-gradient(to bottom, black var(--header-blur-start), transparent var(--header-blur-end));
+}
+
+.site-header-blur > span:nth-child(1) {
+  --header-blur: 2px;
+  --header-blur-start: 64%;
+  --header-blur-end: 100%;
+}
+
+.site-header-blur > span:nth-child(2) {
+  --header-blur: 4px;
+  --header-blur-start: 44%;
+  --header-blur-end: 80%;
+}
+
+.site-header-blur > span:nth-child(3) {
+  --header-blur: 8px;
+  --header-blur-start: 24%;
+  --header-blur-end: 64%;
+}
+
+.site-header-blur > span:nth-child(4) {
+  --header-blur: 16px;
+  --header-blur-start: 8%;
+  --header-blur-end: 48%;
+}
+
 @theme inline {
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -65,7 +170,7 @@
 
 :root {
   color-scheme: light;
-  --background: #fafaf8;
+  --background: #ffffff;
   --foreground: #242422;
   --surface: #f0f0ec;
   --surface-raised: #ffffff;

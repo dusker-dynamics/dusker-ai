@@ -15,14 +15,15 @@ export function Checkbox({ label, hint, error, className, id, ...props }: Checkb
       <label
         htmlFor={inputId}
         className={cn(
-          "flex min-h-11 items-start gap-3 text-sm text-foreground cursor-pointer",
+          "flex min-h-11 items-center gap-2 text-sm text-foreground cursor-pointer md:min-h-8",
           className,
         )}
       >
         <input
           id={inputId}
           type="checkbox"
-          className="mt-0.5 size-4 shrink-0 rounded-[4px] border border-border-strong accent-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          aria-invalid={Boolean(error) || undefined}
+          className="size-4 shrink-0 rounded-control border border-border-strong accent-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           {...props}
         />
         <span className="leading-snug">{label}</span>

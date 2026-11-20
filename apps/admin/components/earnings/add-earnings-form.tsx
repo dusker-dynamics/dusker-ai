@@ -14,12 +14,13 @@ import { Input, Select } from "@/components/ui/inputs";
 import { toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import { addEarningsRecordAction } from "@/app/(admin)/earnings/actions";
+import { FormError } from "@/components/ui/form-error";
 
 type Values = z.input<typeof earningsRecordSchema>;
 
 export function AddEarningsForm() {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
   const [open, setOpen] = useState(false);
 
   const form = useForm<Values>({
@@ -64,8 +65,9 @@ export function AddEarningsForm() {
         + Add earnings record
       </Button>
 
-      <Dialog open={open} onClose={() => setOpen(false)} title="Add earnings record">
+      <Dialog busy={pending} open={open} onClose={() => setOpen(false)} title="Add earnings record">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <FormError message={error} />
           <Field
             label="User ID (UUID from their profile URL)"
             required

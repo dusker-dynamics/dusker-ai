@@ -1,0 +1,122 @@
+.canvas,
+.sampleCanvas {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-color: var(--background);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ambient-blue) 16%, transparent) 0.65px,
+    transparent 0.65px
+  );
+  background-size: 8px 8px;
+}
+
+.canvas {
+  height: 250px;
+  border-bottom: 1px solid var(--border);
+}
+.sampleCanvas {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.svg {
+  width: 100%;
+  height: 100%;
+  max-width: 420px;
+}
+.sampleSvg {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 1024px) {
+  .featuredCanvas {
+    flex: 1;
+    min-height: 260px;
+    height: auto;
+  }
+
+  .canvas.featuredCanvas {
+    min-height: 300px;
+  }
+
+  .compactCanvas {
+    flex-shrink: 0;
+    width: 150px;
+    height: auto;
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+  }
+
+  .canvas.compactCanvas {
+    width: 200px;
+  }
+}
+.paper {
+  fill: var(--background);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.blueWash {
+  fill: color-mix(in srgb, var(--ambient-blue) 8%, var(--background));
+}
+.coralWash {
+  fill: color-mix(in srgb, var(--ambient-orange) 10%, var(--background));
+}
+.blueFill {
+  fill: var(--ambient-blue);
+}
+.coralFill {
+  fill: var(--ambient-orange);
+}
+.blueStroke {
+  stroke: var(--ambient-blue);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.coralStroke {
+  stroke: var(--ambient-orange);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rule {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.text {
+  fill: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+.smallText {
+  fill: var(--muted-foreground);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+}
+.lift {
+  transition: transform 350ms ease;
+}
+.visualCard:is(:hover, :focus-within) .lift {
+  transform: translateY(-5px);
+}
+.visualCard .sampleSvg {
+  transition: transform 350ms ease;
+}
+.visualCard:is(:hover, :focus-within) .sampleSvg {
+  transform: translateY(-3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .visualCard .sampleSvg {
+    transition: none;
+  }
+  .visualCard:is(:hover, :focus-within) .lift,
+  .visualCard:is(:hover, :focus-within) .sampleSvg {
+    transform: none;
+  }
+}

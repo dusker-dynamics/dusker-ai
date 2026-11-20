@@ -19,37 +19,28 @@ import {
 } from "@/services/auth.service";
 import { sendEmailVerification } from "@/services/email-verification.service";
 import { createLogger } from "@/lib/logger";
+import { safeReturnPath } from "@/lib/navigation";
 
 const logger = createLogger("auth-actions");
-
-function safeNext(next: string | undefined): string {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/home";
-}
 
 export async function signUpAction(input: unknown) {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Check the form" };
+    return {
+      ok: false as const,
+      error: parsed.error.issues[0]?.message ?? "Check the form",
+    };
   }
   const result = await signUp(parsed.data);
   if (!result.ok) return { ok: false as const, error: result.error };
 
-  // Non-blocking: never fail signup because the verification email failed.
-  let emailSent = false;
-  if (result.userId) {
-    try {
-      emailSent = (await sendEmailVerification(result.userId, parsed.data.email)).ok;
-    } catch (error) {
-      emailSent = false;
-      logger.error("Post-signup verification email threw", { userId: result.userId, error });
-    }
-  }
-  logger.info("Signed up", { userId: result.userId, emailSent });
+  // Email verification is requested explicitly from Profile → Account.
+  logger.info("Signed up", { userId: result.userId });
+  revalidatePath("/", "layout");
   return {
     ok: true as const,
     hasSession: result.hasSession ?? false,
     email: parsed.data.email,
-    emailSent,
   };
 }
 
@@ -66,15 +57,19 @@ export async function resendEmailVerificationAction() {
 export async function signInAction(input: unknown, next?: string) {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Check the form" };
+    return {
+      ok: false as const,
+      error: parsed.error.issues[0]?.message ?? "Check the form",
+    };
   }
   const result = await signIn(parsed.data);
   if (!result.ok) return { ok: false as const, error: result.error };
-  redirect(safeNext(next));
+  revalidatePath("/", "layout");
+  redirect(safeReturnPath(next));
 }
 
 export async function googleAction(next?: string) {
-  const result = await startGoogleOAuth(safeNext(next));
+  const result = await startGoogleOAuth(safeReturnPath(next));
   return result.ok
     ? { ok: true as const, url: result.url }
     : { ok: false as const, error: result.error };
@@ -93,15 +88,21 @@ export async function forgotPasswordAction(input: unknown) {
     return { ok: false as const, error: "Enter a valid email address" };
   }
   const result = await requestPasswordReset(parsed.data.email);
-  return result.ok ? { ok: true as const } : { ok: false as const, error: result.error };
+  return result.ok
+    ? { ok: true as const }
+    : { ok: false as const, error: result.error };
 }
 
 export async function resetPasswordAction(input: unknown) {
   const parsed = resetPasswordSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Check the form" };
+    return {
+      ok: false as const,
+      error: parsed.error.issues[0]?.message ?? "Check the form",
+    };
   }
   const result = await updatePassword(parsed.data.password);
   if (!result.ok) return { ok: false as const, error: result.error };
+  revalidatePath("/", "layout");
   redirect("/home");
 }

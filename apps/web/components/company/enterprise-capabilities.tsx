@@ -202,7 +202,7 @@ function WorkflowVisual() {
         strokeWidth="1.5"
         strokeDasharray="5 5"
       />
-      <rect x="98" y="18" width="124" height="24" className="fill-surface" />
+      <rect x="98" y="18" width="124" height="24" className="fill-background" />
       <text
         x="160"
         y="35"
@@ -269,9 +269,11 @@ function WorkflowVisual() {
 
 export function EnterpriseCapabilities() {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <article className="overflow-hidden rounded-xl border border-border bg-surface-raised">
-        <div className="border-b border-border bg-surface">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <article
+        className={`${catalogStyles.libraryCard} overflow-hidden rounded-panel border border-dashed border-border-strong bg-background`}
+      >
+        <div className="border-b border-border">
           <EvaluationVisual />
         </div>
         <div className="p-6">
@@ -284,8 +286,10 @@ export function EnterpriseCapabilities() {
         </div>
       </article>
 
-      <article className="overflow-hidden rounded-xl border border-border bg-surface-raised">
-        <div className="border-b border-border bg-surface">
+      <article
+        className={`${catalogStyles.libraryCard} overflow-hidden rounded-panel border border-dashed border-border-strong bg-background`}
+      >
+        <div className="border-b border-border">
           <LanguageVisual />
         </div>
         <div className="p-6">
@@ -298,8 +302,10 @@ export function EnterpriseCapabilities() {
         </div>
       </article>
 
-      <article className="overflow-hidden rounded-xl border border-border bg-surface-raised">
-        <div className="border-b border-border bg-surface">
+      <article
+        className={`${catalogStyles.libraryCard} overflow-hidden rounded-panel border border-dashed border-border-strong bg-background`}
+      >
+        <div className="border-b border-border">
           <WorkflowVisual />
         </div>
         <div className="p-6">
@@ -314,3 +320,4 @@ export function EnterpriseCapabilities() {
     </div>
   );
 }
+import catalogStyles from "@/components/datasets/datasets.module.css";

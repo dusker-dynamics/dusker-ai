@@ -1,7 +1,12 @@
-import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import DitherWaveBackground from "@/components/pixel-perfect/dither-wave-background";
-import LiquidPauseAnimation from "@/components/pixel-perfect/liquid-pause-animation";
+import {
+  ArrowRight01Icon,
+  FileSearchIcon,
+  ChartHistogramIcon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { createPageMetadata } from "@/lib/seo";
+import styles from "@/components/datasets/datasets.module.css";
 
 export const metadata = createPageMetadata({
   path: "/research",
@@ -10,128 +15,171 @@ export const metadata = createPageMetadata({
     "Dusker AI research notes and benchmark studies on evaluating, training, and shipping dependable AI systems.",
 });
 
-function ResearchNotice() {
-  return (
-    <div className="h-[420px] sm:h-[490px]">
-      <DitherWaveBackground
-        color="#242124"
-        paperColor="#ffffff"
-        pixelSize={3}
-        density={0.88}
-        className="rounded-md border border-[#dedede]"
-      >
-        <div className="relative flex h-full flex-col items-center justify-center px-6 py-16 text-center">
-          <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side,rgba(36,33,36,0.82),transparent)]"
-            aria-hidden="true"
-          />
-          <LiquidPauseAnimation className="h-44 w-48 drop-shadow-[0_0_48px_rgba(154,203,255,0.28)] sm:h-56 sm:w-60" />
-          <p className="relative mt-8 font-mono text-sm font-semibold uppercase tracking-[0.14em] text-white sm:text-base">
-            Paper under review
-          </p>
-          <h2 className="relative mt-3 text-balance text-4xl font-medium leading-[1.1] tracking-[-0.03em] text-white sm:text-5xl">
-            Adding soon
-          </h2>
-        </div>
-      </DitherWaveBackground>
-    </div>
-  );
-}
+const textLinkClass =
+  "group inline-flex min-h-11 items-center gap-2 rounded-control font-mono text-xs text-primary-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
-function BenchmarksNotice() {
-  return (
-    <div className="h-64 sm:h-80">
-      <DitherWaveBackground
-        color="#242124"
-        paperColor="#b8dcff"
-        pixelSize={3}
-        density={0.88}
-        className="rounded-md border border-[#dedede]"
-      >
-        <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
-          <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side,rgba(36,33,36,0.82),transparent)]"
-            aria-hidden="true"
-          />
-          <p className="relative font-mono text-[11px] uppercase tracking-[0.14em] text-white/75">
-            Benchmarks
-          </p>
-          <h2 className="relative mt-3 text-balance text-4xl font-medium leading-[1.1] tracking-[-0.03em] text-white sm:text-5xl">
-            Coming soon
-          </h2>
-        </div>
-      </DitherWaveBackground>
-    </div>
-  );
-}
+const updates = [
+  {
+    id: "papers",
+    label: "Research papers",
+    status: "Under review",
+    title: "Evidence before conclusions.",
+    description:
+      "Our first papers are under review. Published work and technical notes will appear here.",
+    icon: FileSearchIcon,
+    topics: ["Methodology", "Evaluation"],
+  },
+  {
+    id: "benchmarks",
+    label: "Benchmarks",
+    status: "Coming soon",
+    title: "Measurement you can build on.",
+    description:
+      "Benchmark suites and live leaderboards are coming, with versioned scores and reproducible results.",
+    icon: ChartHistogramIcon,
+    topics: ["Leaderboards", "Reproducibility"],
+  },
+] as const;
 
 export default function ResearchPage() {
   return (
-    <div className="bg-white text-[#242124]">
-      <div className="mx-auto w-full max-w-[1480px] px-5 pb-24 pt-20 sm:px-8 sm:pb-32 sm:pt-28 lg:px-10">
-        {/* Research — sticky intro column + under-review notice */}
-        <section
+    <div
+      className={`${styles.page} overflow-x-clip bg-background text-foreground`}
+    >
+      <div className="mx-auto w-full max-w-[1320px] px-5 pb-16 sm:px-8 lg:px-10">
+        <header
           id="research"
-          className="scroll-mt-28 grid gap-10 border-b border-[#dedede] pb-20 sm:pb-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20"
+          className="grid scroll-mt-24 gap-8 py-16 sm:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16 lg:py-24"
         >
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <h1 className="text-5xl font-medium leading-[1.02] tracking-[-0.055em] sm:text-7xl">
-              Research
+          <div>
+            <p className="font-mono text-xs text-muted-foreground">
+              Research & benchmarks
+            </p>
+            <h1 className="mt-5 max-w-2xl text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
+              Better questions.
+              <br />
+              More dependable AI.
             </h1>
-            <p className="mt-7 max-w-md text-lg leading-8 text-[#686466]">
-              The methodology behind our measurement work: how benchmarks are
-              built and how results hold up in production.
-            </p>
-            <p className="mt-5 max-w-md text-lg leading-8 text-[#686466]">
-              Papers, technical notes, and collaborations with teams who care
-              about evidence.
-            </p>
-            <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.12em] text-[#817b7e]">
-              First papers in review
-            </p>
           </div>
+          <div className="max-w-lg lg:pb-1">
+            <p className="text-base leading-7 text-muted-foreground">
+              How we evaluate models, build benchmarks, and turn research into
+              reliable systems. Grounded in evidence, built to be reproduced.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+              <Link
+                href="/blogs"
+                className="action-button inline-flex min-h-11 items-center rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
+              >
+                Read our insights
+              </Link>
+              <a href="#benchmarks" className={textLinkClass}>
+                Explore benchmarks
+                <HugeiconsIcon
+                  icon={ArrowRight01Icon}
+                  size={16}
+                  aria-hidden="true"
+                  className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                />
+              </a>
+            </div>
+          </div>
+        </header>
 
-          <ResearchNotice />
+        <section
+          aria-labelledby="updates-heading"
+          className="pb-16 pt-4 sm:pb-24"
+        >
+          <h2
+            id="updates-heading"
+            className="text-[30px] font-medium tracking-[-0.035em] sm:text-[32px]"
+          >
+            In the works
+          </h2>
+          <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+            A first look at what’s next. Publications and results will be shared
+            here.
+          </p>
+
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            {updates.map((item) => (
+              <article
+                key={item.id}
+                id={item.id}
+                aria-labelledby={`${item.id}-heading`}
+                className={`${styles.comingSoonCard} flex scroll-mt-24 flex-col overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-6 sm:p-8`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted-foreground">
+                  <p>{item.label}</p>
+                  <p className="inline-flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={styles.developmentMark}
+                    />
+                    {item.status}
+                  </p>
+                </div>
+                <HugeiconsIcon
+                  icon={item.icon}
+                  size={32}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                  className="mt-10 text-primary-ink"
+                />
+                <h3
+                  id={`${item.id}-heading`}
+                  className="mt-6 max-w-sm text-balance text-2xl font-medium leading-snug tracking-[-0.025em]"
+                >
+                  {item.title}
+                </h3>
+                <p className="mb-8 mt-3 max-w-lg text-[15px] leading-7 text-muted-foreground">
+                  {item.description}
+                </p>
+                <ul
+                  aria-label={`${item.label} topics`}
+                  className="mt-auto flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 font-mono text-xs text-muted-foreground"
+                >
+                  {item.topics.map((topic) => (
+                    <li key={topic}>{topic}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
         </section>
 
-        {/* Benchmarks — coming soon notice */}
         <section
-          id="benchmarks"
-          className="scroll-mt-28 border-b border-[#dedede] py-20 sm:py-24"
+          aria-labelledby="insights-heading"
+          className="border-t border-border pt-12 sm:pt-16"
         >
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div
+            className={`${styles.sampleCard} grid gap-6 overflow-hidden rounded-panel border border-border p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center lg:p-10`}
+          >
             <div>
-              <h2 className="text-3xl font-medium tracking-[-0.035em] sm:text-4xl">
-                Benchmarks
+              <p className="font-mono text-xs text-muted-foreground">
+                From the blog
+              </p>
+              <h2
+                id="insights-heading"
+                className="mt-4 text-balance text-[30px] font-medium leading-tight tracking-[-0.035em] sm:text-[32px]"
+              >
+                Ideas you can explore today.
               </h2>
-              <p className="mt-3 max-w-xl text-base leading-7 text-[#686466]">
-                Live leaderboards for our benchmark suites: scored, versioned,
-                and reproducible.
+              <p className="mt-3 text-[15px] leading-6 text-muted-foreground">
+                Notes on AI evaluation, data, and engineering.
               </p>
             </div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#817b7e]">
-              Coming soon
-            </p>
-          </div>
-
-          <div className="mt-10">
-            <BenchmarksNotice />
-          </div>
-        </section>
-
-        <div className="pt-14 sm:pt-20">
-          <div className="rounded-md border border-[#dedede] bg-white px-6 py-20 text-center sm:py-28">
-            <h2 className="mx-auto max-w-3xl text-balance text-4xl font-medium leading-[1.08] tracking-[-0.045em] sm:text-6xl">
-              Explore more articles
-            </h2>
-            <Link
-              href="/blogs"
-              className="action-button mt-10 inline-flex min-h-12 items-center rounded-md bg-[#242124] px-7 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
+            <Link href="/blogs" className={`${textLinkClass} w-fit`}>
               Browse the blog
+              <HugeiconsIcon
+                icon={ArrowRight01Icon}
+                size={16}
+                aria-hidden="true"
+                className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+              />
             </Link>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

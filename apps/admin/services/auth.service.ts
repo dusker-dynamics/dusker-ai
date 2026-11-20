@@ -105,19 +105,49 @@ async function maybePromoteAdmin(userId: string, email: string): Promise<void> {
 export const getAdminProfile = cache(async function getAdminProfile() {
   const supabase = await createClient();
   if (!supabase) return null;
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+  // A transient auth/network failure must not look like a signed-out session,
+  // otherwise the admin layout bounces an authenticated admin to /login.
+  let user: { id: string; email?: string } | null = null;
+  let userError: { name?: string; status?: number } | null = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const result = await supabase.auth.getUser();
+    user = result.data.user;
+    userError = result.error;
+    if (!userError) break;
+    if (
+      (userError.name !== "AuthRetryableFetchError" && userError.status !== 0) ||
+      attempt === 2
+    ) {
+      break;
+    }
+    logger.warn("Admin auth fetch failed — retrying", { attempt, error: userError });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
 
-  if (!profile) return null;
-  return { ...profile, email: user.email ?? "" };
+  if (!user) {
+    if (userError && userError.name !== "AuthSessionMissingError") {
+      logger.warn("Admin auth fetch failed", { error: userError });
+    }
+    return null;
+  }
+
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    if (!error && profile) return { ...profile, email: user.email ?? "" };
+
+    if (attempt === 2) {
+      logger.error("Admin profile fetch failed", { userId: user.id, error });
+      return null;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return null;
 });
 
 /** Data-access-layer guard for service-role reads. */

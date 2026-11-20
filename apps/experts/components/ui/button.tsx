@@ -1,19 +1,20 @@
 import { cn } from "@/lib/utils";
+import { Button as ShadcnButton } from "./shadcn/button";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "action-button bg-primary text-primary-foreground hover:bg-primary-hover disabled:hover:bg-primary",
+    "bg-primary text-primary-foreground hover:bg-primary-hover disabled:hover:bg-primary",
   secondary:
     "border border-border-strong bg-transparent text-foreground hover:bg-surface-hover",
-  ghost: "text-foreground hover:bg-surface-hover",
+  ghost: "bg-transparent text-foreground hover:bg-surface-hover",
   destructive: "bg-destructive text-white hover:bg-destructive/90",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-[13px]",
+  sm: "h-11 px-3 text-sm",
   md: "h-11 px-4 text-sm",
   lg: "h-12 px-6 text-[15px]",
 };
@@ -24,7 +25,7 @@ export function buttonClass(
   extra?: string,
 ): string {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-control font-medium",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium",
     "transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     "disabled:cursor-not-allowed disabled:opacity-60",
     variantClasses[variant],
@@ -38,11 +39,32 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: ButtonSize;
 };
 
-export function Button({ variant = "primary", size = "md", className, type, ...props }: ButtonProps) {
+export function Button({
+  variant = "primary",
+  size = "md",
+  className,
+  type,
+  ...props
+}: ButtonProps) {
   return (
-    <button
+    <ShadcnButton
       type={type ?? "button"}
-      className={buttonClass(variant, size, className)}
+      variant={
+        variant === "primary"
+          ? "default"
+          : variant === "secondary"
+            ? "outline"
+            : variant
+      }
+      size={size === "md" ? "default" : size}
+      className={buttonClass(
+        variant,
+        size,
+        cn(
+          "whitespace-normal transition-colors active:translate-y-0",
+          className,
+        ),
+      )}
       {...props}
     />
   );

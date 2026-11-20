@@ -6,6 +6,13 @@ import { Badge, EmptyState } from "@/components/ui/primitives";
 import { buttonClass } from "@/components/ui/button";
 import { FilterBar } from "@/components/explore/filter-bar";
 import { SaveButton } from "@/components/explore/save-button";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/shadcn/pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -32,51 +39,71 @@ export default async function ExplorePage({
   };
 
   const { items, total, page } = await listOpportunities(filters);
+  const hasFilters = Boolean(
+    params.q ||
+    params.pay ||
+    params.domain ||
+    params.location ||
+    params.eligible === "1" ||
+    params.remaining === "1" ||
+    (params.tab && params.tab !== "all"),
+  );
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-medium tracking-[-0.02em]">Explore opportunities</h1>
-        <p className="text-sm text-muted-foreground">
+    <div className="page-container">
+      <header className="flex flex-col gap-2">
+        <h1 className="page-heading">Explore opportunities</h1>
+        <p className="text-sm leading-6 text-muted-foreground">
           Project-based and one-time work, matched to your reusable profile.
         </p>
       </header>
 
       <FilterBar current={params} />
+      <p aria-live="polite" className="text-sm text-muted-foreground">
+        {total} {total === 1 ? "opportunity" : "opportunities"}
+        {hasFilters ? " matching your filters" : " available"}
+      </p>
 
       {items.length === 0 ? (
         <EmptyState
-          title={total === 0 ? "No open opportunities" : "No matches for these filters"}
+          title={
+            hasFilters
+              ? "No matches for these filters"
+              : "No open opportunities"
+          }
           description={
-            total === 0
-              ? "New projects are added regularly — check back soon."
-              : "Try clearing a filter or two."
+            hasFilters
+              ? "Try a different search or clear your filters."
+              : "New projects are added regularly — check back soon."
           }
           action={
-            <Link href="/explore" className={buttonClass("secondary", "sm")}>
-              Clear filters
-            </Link>
+            hasFilters ? (
+              <Link href="/explore" className={buttonClass("secondary", "sm")}>
+                Clear filters
+              </Link>
+            ) : null
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {items.map((item) => {
             const badges = computeBadges(item);
-            const done = item.steps_total > 0 && item.steps_completed >= item.steps_total;
+            const done =
+              item.steps_total > 0 && item.steps_completed >= item.steps_total;
             return (
               <article
                 key={item.id}
-                className="flex flex-col gap-3 rounded-panel border border-border bg-surface-raised px-4 py-4 transition-colors hover:border-border-strong"
+                className="flex min-w-0 flex-col gap-4 rounded-panel border border-border bg-surface-raised p-6"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <Link
                       href={`/jobs/${item.slug}`}
-                      className="line-clamp-2 text-sm font-medium underline-offset-2 hover:underline"
+                      className="text-base font-medium leading-6 underline-offset-4 hover:underline"
                     >
                       {item.title}
                     </Link>
-                    <p className="mt-1 text-[13px] text-muted-foreground">
+                    <p className="mt-2 text-sm font-medium">
                       {formatPay(
                         item.pay_min,
                         item.pay_max,
@@ -84,15 +111,22 @@ export default async function ExplorePage({
                         item.pay_unit as "hour" | "task" | "year",
                       )}
                     </p>
-                    <p className="text-xs text-subtle-foreground">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       {item.contract_label} · {item.location_label}
                     </p>
                   </div>
-                  <SaveButton opportunityId={item.id} initialSaved={item.is_saved} signedIn={Boolean(profile)} />
+                  <SaveButton
+                    opportunityId={item.id}
+                    slug={item.slug}
+                    initialSaved={item.is_saved}
+                    signedIn={Boolean(profile)}
+                  />
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  {badges.includes("new") ? <Badge tone="info">New</Badge> : null}
+                <div className="flex flex-wrap gap-2">
+                  {badges.includes("new") ? (
+                    <Badge tone="info">New</Badge>
+                  ) : null}
                   {done ? <Badge tone="success">1-click apply</Badge> : null}
                   {item.steps_total > 0 ? (
                     <Badge tone="neutral">
@@ -104,7 +138,7 @@ export default async function ExplorePage({
                   ) : null}
                 </div>
 
-                <div className="mt-auto flex items-center justify-between pt-1">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
                   <span className="text-xs text-subtle-foreground">
                     {item.published_at
                       ? `Opened ${formatRelativeTime(item.published_at)}`
@@ -112,9 +146,13 @@ export default async function ExplorePage({
                   </span>
                   <Link
                     href={done ? `/apply/${item.id}` : `/jobs/${item.slug}`}
-                    className={done ? buttonClass("primary", "sm") : buttonClass("secondary", "sm")}
+                    className={
+                      done
+                        ? buttonClass("primary", "sm")
+                        : buttonClass("secondary", "sm")
+                    }
                   >
-                    {done ? "Apply in 1 click" : "View"}
+                    {done ? "Apply in 1 click" : "View opportunity"}
                   </Link>
                 </div>
               </article>
@@ -124,35 +162,46 @@ export default async function ExplorePage({
       )}
 
       {total > PAGE_SIZE ? (
-        <div className="flex items-center justify-between text-[13px] text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
           <span>
-            Page {page} — {items.length} of {total} shown
+            Showing {(page - 1) * PAGE_SIZE + 1}–
+            {Math.min(page * PAGE_SIZE, total)} of {total}
           </span>
-          <div className="flex gap-2">
-            {page > 1 ? (
-              <Link
-                href={`/explore?${buildQuery(params, page - 1)}`}
-                className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-hover"
-              >
-                Previous
-              </Link>
-            ) : null}
-            {page * PAGE_SIZE < total ? (
-              <Link
-                href={`/explore?${buildQuery(params, page + 1)}`}
-                className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-hover"
-              >
-                Next
-              </Link>
-            ) : null}
-          </div>
+          <Pagination className="mx-0 w-auto">
+            <PaginationContent>
+              {page > 1 ? (
+                <PaginationItem>
+                  <PaginationPrevious
+                    className="min-h-11 px-3 text-sm"
+                    href={`/explore?${buildQuery(params, page - 1)}`}
+                  />
+                </PaginationItem>
+              ) : null}
+              <PaginationItem>
+                <span aria-current="page" className="px-3">
+                  Page {page}
+                </span>
+              </PaginationItem>
+              {page * PAGE_SIZE < total ? (
+                <PaginationItem>
+                  <PaginationNext
+                    className="min-h-11 px-3 text-sm"
+                    href={`/explore?${buildQuery(params, page + 1)}`}
+                  />
+                </PaginationItem>
+              ) : null}
+            </PaginationContent>
+          </Pagination>
         </div>
       ) : null}
     </div>
   );
 }
 
-function buildQuery(params: Record<string, string | undefined>, page: number): string {
+function buildQuery(
+  params: Record<string, string | undefined>,
+  page: number,
+): string {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value && key !== "page") query.set(key, value);

@@ -98,7 +98,7 @@ export function AvailabilityTab({
   };
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <FormSection
         title="General availability"
         description="When can you start, how many hours per week, and in which timezone?"

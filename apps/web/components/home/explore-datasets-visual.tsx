@@ -1,41 +1,93 @@
-"use client";
+import s from "./home-visuals.module.css";
 
-import { motion } from "motion/react";
-
-const RECORDS = [
-  [60, 80, 110, 65, 90],
-  [95, 55, 130, 90, 60],
-  [75, 110, 65, 120, 85],
-] as const;
-
-export function DatasetsVisual({ reduced }: { reduced: boolean | null }) {
+export function DatasetsVisual() {
   return (
-    <div className="flex h-full items-center justify-center px-6">
-      <motion.svg
-        viewBox="0 0 420 280"
-        className="h-full w-full max-w-[420px]"
-        fill="none"
-        role="img"
-        aria-label="Structured dataset records arranged in three layers"
-        initial={reduced ? false : { opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.4 }}
-      >
-        {RECORDS.map((widths, index) => (
-          <g key={index} transform={`translate(${55 + index * 22} ${40 + index * 37})`}>
-            <rect width={265} height={130} rx={3} className="fill-background stroke-border-strong" />
-            <path d="M 0 31 H 265" className="stroke-border" />
-            <rect x={17} y={13} width={47} height={5} className="fill-primary-ink" />
-            {widths.map((width, row) => (
-              <g key={row}>
-                <rect x={17} y={45 + row * 15} width={5} height={5} className="fill-primary-ink" />
-                <path d={`M 34 ${48 + row * 15} H ${34 + width}`} className="stroke-border-strong" strokeWidth={3} />
-              </g>
-            ))}
+    <svg viewBox="0 0 420 280" fill="none" aria-hidden="true" className={s.svg}>
+      <ellipse cx="210" cy="150" rx="110" ry="90" className={s.blueWash} />
+      <rect
+        x="88"
+        y="58"
+        width="209"
+        height="146"
+        rx="9"
+        className={s.paper}
+        transform="rotate(-8 192 130)"
+      />
+      <rect
+        x="106"
+        y="50"
+        width="209"
+        height="146"
+        rx="9"
+        className={s.paper}
+        transform="rotate(5 210 123)"
+      />
+      <g className={s.lift}>
+        <rect
+          x="101"
+          y="69"
+          width="218"
+          height="150"
+          rx="9"
+          className={s.paper}
+        />
+        <path d="M101 103h218" className={s.rule} />
+        <rect
+          x="115"
+          y="80"
+          width="20"
+          height="13"
+          rx="3"
+          className={s.blueWash}
+        />
+        <path
+          d="m123 83-3 3 3 3m4-6 3 3-3 3"
+          className={s.blueStroke}
+          strokeWidth="1"
+        />
+        <text x="145" y="90" className={s.smallText}>
+          dataset / schema
+        </text>
+        {[
+          { label: "task_id", type: "string", y: 127 },
+          { label: "input", type: "context", y: 157 },
+          { label: "reference", type: "verified", y: 187 },
+        ].map((row) => (
+          <g key={row.label}>
+            <rect
+              x="115"
+              y={row.y - 8}
+              width="5"
+              height="5"
+              rx="1"
+              className={s.blueFill}
+              opacity="0.6"
+            />
+            <text x="130" y={row.y} className={s.text}>
+              {row.label}
+            </text>
+            <text x="300" y={row.y} textAnchor="end" className={s.smallText}>
+              {row.type}
+            </text>
+            <path d={`M115 ${row.y + 10}H305`} className={s.rule} />
           </g>
         ))}
-      </motion.svg>
-    </div>
+      </g>
+      <circle
+        cx="310"
+        cy="210"
+        r="24"
+        className={s.blueWash}
+        stroke="var(--ambient-blue)"
+        strokeOpacity="0.4"
+      />
+      <path d="m300 210 7 7 13-15" className={s.blueStroke} strokeWidth="2" />
+      <circle cx="91" cy="64" r="4" className={s.coralFill} />
+      <path
+        d="M70 196h14m-7-7v14m264-91h12m-6-6v12"
+        className={s.coralStroke}
+        opacity="0.6"
+      />
+    </svg>
   );
 }

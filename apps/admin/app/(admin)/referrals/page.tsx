@@ -3,6 +3,8 @@ import { listReferrals } from "@/services/referrals.service";
 import { Badge } from "@/components/ui/badge";
 import { AddReferralForm } from "@/components/referrals/add-referral-form";
 import { ReferralStatusButtons } from "@/components/referrals/status-buttons";
+import { ListPagination, StatusFilters } from "@/components/ui/admin-list";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -15,47 +17,34 @@ const TONES: Record<string, "neutral" | "success" | "warning" | "destructive"> =
 export default async function ReferralsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string }>;
 }) {
   const params = await searchParams;
   const status = params.status ?? "all";
-  const { items } = await listReferrals({ status, page: 1 });
+  const page = Math.max(1,Number(params.page) || 1);
+  const { items, total } = await listReferrals({ status, page });
 
   return (
-    <div className="flex flex-col gap-6 px-5 py-6 sm:px-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="admin-page">
+      <header className="admin-page-header">
         <div>
-          <h1 className="text-2xl font-medium tracking-[-0.02em]">Referrals</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="admin-page-title">Referrals</h1>
+          <p className="admin-page-description">
             Manual ledger — admins record and settle referral bonuses.
           </p>
         </div>
         <AddReferralForm />
       </header>
 
-      <nav aria-label="Status filter" className="flex gap-1">
-        {["all", "pending", "completed", "rejected"].map((filter) => (
-          <a
-            key={filter}
-            href={`/referrals?status=${filter}`}
-            className={
-              filter === status
-                ? "rounded-full border border-border-strong bg-surface-hover px-3 py-1.5 text-[13px] font-medium"
-                : "rounded-full border border-border px-3 py-1.5 text-[13px] text-muted-foreground hover:bg-surface-hover"
-            }
-          >
-            {filter}
-          </a>
-        ))}
-      </nav>
+      <StatusFilters path="/referrals" current={status} options={["all","pending","completed","rejected"]} />
 
       {items.length === 0 ? (
         <p className="rounded-panel border border-border bg-surface-raised px-4 py-8 text-center text-sm text-muted-foreground">
           No referral records.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-panel border border-border bg-surface-raised">
-          <table className="w-full text-left text-sm">
+        <div className="admin-table-frame" role="region" aria-label="Referrals table" tabIndex={0}>
+          <table className="admin-table">
             <thead>
               <tr className="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
                 <th className="px-4 py-2.5 font-medium">Referrer</th>
@@ -69,7 +58,7 @@ export default async function ReferralsPage({
             <tbody className="divide-y divide-border">
               {items.map((record) => (
                 <tr key={record.id} className="hover:bg-surface-hover">
-                  <td className="px-4 py-3 font-medium">{record.referrer_name || record.referrer_id.slice(0, 8) + "…"}</td>
+                  <td className="px-4 py-3 font-medium"><Link href={`/users/${record.referrer_id}`} className="underline-offset-4 hover:underline">{record.referrer_name || record.referrer_id.slice(0, 8) + "…"}</Link></td>
                   <td className="px-4 py-3">
                     {record.referred_name}
                     <span className="block text-xs text-subtle-foreground">{record.referred_email}</span>
@@ -92,6 +81,7 @@ export default async function ReferralsPage({
           </table>
         </div>
       )}
+      <ListPagination path="/referrals" page={page} total={total} params={{status}} />
     </div>
   );
 }

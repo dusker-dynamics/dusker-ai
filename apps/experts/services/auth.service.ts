@@ -243,10 +243,23 @@ export const getCurrentProfile = cache(async function getCurrentProfile() {
   const supabase = await createClient();
   if (!supabase) return null;
 
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
+  // A transient network failure must not look like "signed out": pages redirect
+  // to /login when this returns null, which would bounce a signed-in user.
+  let user: { id: string; email?: string } | null = null;
+  let userError: { name?: string; status?: number } | null = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const result = await supabase.auth.getUser();
+    user = result.data.user;
+    userError = result.error;
+    if (!userError) break;
+    const transient =
+      userError.name === "AuthRetryableFetchError" ||
+      userError.status === 0;
+    if (!transient || attempt === 2) break;
+    logger.warn("Auth user fetch failed — retrying", { attempt, error: userError });
+    await sleep(300);
+  }
+
   if (userError && userError.name !== "AuthSessionMissingError") {
     logger.warn("Auth user fetch failed in getCurrentProfile", {
       error: userError,
@@ -254,15 +267,22 @@ export const getCurrentProfile = cache(async function getCurrentProfile() {
   }
   if (!user) return null;
 
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
 
-  if (error || !profile) {
-    logger.error("Profile fetch failed", { userId: user.id, error });
-    return null;
+    if (!error && profile) {
+      return { ...profile, email: user.email ?? "" };
+    }
+
+    if (attempt === 2) {
+      logger.error("Profile fetch failed", { userId: user.id, error });
+      return null;
+    }
+    await sleep(250);
   }
-  return { ...profile, email: user.email ?? "" };
+  return null;
 });

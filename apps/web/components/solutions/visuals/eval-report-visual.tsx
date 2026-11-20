@@ -1,51 +1,95 @@
 "use client";
 
-import { WindowChrome } from "./window-chrome";
+import { SvgScene, CheckMark, type VisualProps } from "./svg-scene";
+import s from "./svg-scenes.module.css";
 
-const criteria = [
-  { name: "Order eligible", evidence: "E1", result: "Pass" },
-  { name: "Address saved", evidence: "E2", result: "Pass" },
-  { name: "Order number in reply", evidence: "Reply", result: "Review" },
-] as const;
-
-export function EvalReportVisual({ reduced }: { reduced: boolean | null }) {
-  void reduced;
-
+export function EvalReportVisual({ reduced }: VisualProps) {
   return (
-    <div className="flex h-[480px] w-full min-w-0 flex-col bg-surface p-5 text-foreground sm:p-8">
-      <WindowChrome title="Evidence → verdict" badge="Example" />
-
-      <div className="mt-5 rounded-control bg-surface-raised p-4">
-        <p className="text-xs text-muted-foreground">Task · update delivery address</p>
-        <p className="mt-2 text-base font-medium">#1042 → 18 Cedar Lane</p>
-        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-3 text-xs">
-          <p><span className="font-mono text-primary-ink">E1 · order.get</span><br /><span className="mt-1 inline-block text-muted-foreground">Not dispatched</span></p>
-          <p><span className="font-mono text-primary-ink">E2 · order.update</span><br /><span className="mt-1 inline-block text-muted-foreground">Address saved</span></p>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2 py-3 text-xs text-muted-foreground">
-        <span aria-hidden="true" className="text-primary-ink">↓</span>
-        Evidence-linked rubric
-      </div>
-      <dl className="divide-y divide-border">
-        {criteria.map((criterion) => (
-          <div key={criterion.name} className="flex items-center justify-between gap-3 py-3">
-            <dt className="text-sm">{criterion.name}</dt>
-            <dd className="flex shrink-0 items-center gap-3 text-xs">
-              <span className="text-muted-foreground">{criterion.evidence}</span>
-              <span className="min-w-12 text-right font-medium text-primary-ink">
-                {criterion.result === "Pass" ? "✓ Pass" : "○ Review"}
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="mt-auto border-l-2 border-primary-ink pl-3">
-        <p className="text-xs text-primary-ink">Human review</p>
-        <p className="mt-1 text-sm">Reply omits #1042.</p>
-      </div>
-    </div>
+    <SvgScene
+      title="From trace to explanation"
+      reduced={reduced}
+      description="An illustrative delivery-address task is reviewed against evidence-linked criteria. The tool call and saved address pass; an incomplete response is flagged for human review."
+      caption="See what failed, the evidence, and where to intervene."
+    >
+      <rect x="24" y="28" width="432" height="58" rx="8" className={s.panel} />
+      <text x="40" y="51" className={s.meta}>
+        TASK / UPDATE DELIVERY ADDRESS
+      </text>
+      <text x="40" y="73" className={s.nodeTitle}>
+        Order #1042 → 18 Cedar Lane
+      </text>
+      <path d="M240 86V108H124V128M240 108H350V128" className={s.flow} />
+      <rect
+        x="24"
+        y="128"
+        width="196"
+        height="148"
+        rx="8"
+        className={s.panel}
+      />
+      <text x="40" y="154" className={s.label}>
+        AGENT TRACE
+      </text>
+      <path d="M48 180V242" className={s.wire} />
+      {[
+        { y: 184, title: "order.get", sub: "E1 · not dispatched" },
+        { y: 236, title: "order.update", sub: "E2 · address saved" },
+      ].map((row) => (
+        <g key={row.title}>
+          <circle cx="48" cy={row.y} r="4" className={s.blueFill} />
+          <text x="62" y={row.y + 4} className={s.nodeTitle}>
+            {row.title}
+          </text>
+          <text x="62" y={row.y + 23} className={s.meta}>
+            {row.sub}
+          </text>
+        </g>
+      ))}
+      <rect
+        x="244"
+        y="128"
+        width="212"
+        height="148"
+        rx="8"
+        className={s.panel}
+      />
+      <text x="260" y="154" className={s.label}>
+        REVIEW RUBRIC
+      </text>
+      {["Eligible order", "Address saved", "Complete reply"].map((label, i) => (
+        <g key={label}>
+          {i === 2 && (
+            <rect
+              x="252"
+              y="236"
+              width="196"
+              height="32"
+              rx="5"
+              className={s.softOrange}
+            />
+          )}
+          <text x="260" y={187 + i * 34} fontSize="14">
+            {label}
+          </text>
+          <CheckMark x={432} y={182 + i * 34} warning={i === 2} />
+        </g>
+      ))}
+      <path
+        d="M256 167H444"
+        className={`${s.blueLine} ${s.scan}`}
+        opacity="0.18"
+      />
+      <rect
+        x="100"
+        y="296"
+        width="280"
+        height="30"
+        rx="15"
+        className={s.softOrange}
+      />
+      <text x="240" y="316" textAnchor="middle" className={s.meta}>
+        Human review · missing order reference
+      </text>
+    </SvgScene>
   );
 }

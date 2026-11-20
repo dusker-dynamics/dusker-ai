@@ -33,9 +33,9 @@ export default function RootLayout({
       <body>
         <SiteStructuredData />
         <RootProvider search={{ enabled: false }} theme={{ enabled: false }}>
-          <div className="flex min-h-svh flex-col">
+          <div className="site-shell flex min-h-svh flex-col">
             <SiteHeader />
-            <main className="flex-1">{children}</main>
+            <main className="site-main flex-1">{children}</main>
             <SiteFooter />
           </div>
         </RootProvider>

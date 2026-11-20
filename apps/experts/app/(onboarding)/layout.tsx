@@ -20,9 +20,11 @@ export default async function OnboardingLayout({
 }) {
   const profile = await getCurrentProfile();
   const step = Math.min(Math.max(profile?.onboarding_step ?? 1, 1), 3);
+  const onboardingComplete = Boolean(profile?.onboarding_completed_at);
 
-  const backHref =
-    step >= 3
+  const backHref = onboardingComplete
+    ? "/home"
+    : step >= 3
       ? "/onboarding/phone"
       : step === 2
         ? "/onboarding/profile"
@@ -30,45 +32,45 @@ export default async function OnboardingLayout({
 
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <header className="grid h-16 grid-cols-[1fr_auto_1fr] items-center px-5">
+      <header className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-border px-4 sm:px-8">
         <div>
           {backHref ? (
             <Link
               href={backHref}
               aria-label="Back"
-              className="inline-flex size-9 items-center justify-center rounded-control text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+              className="inline-flex size-11 items-center justify-center rounded-control text-muted-foreground hover:bg-surface-hover hover:text-foreground"
             >
               ←
             </Link>
           ) : null}
         </div>
-        <Link
-          href="/"
-          aria-label="Dusker home"
-          className="inline-flex"
-        >
+        <Link href="/" aria-label="Dusker home" className="inline-flex">
           <DuskerBrand />
         </Link>
         <span className="justify-self-end text-[13px] text-subtle-foreground">
-          Step {step} of 3
+          {onboardingComplete ? "Account verification" : `Step ${step} of 3`}
         </span>
       </header>
 
-      <div className="mx-auto w-full max-w-xl px-5">
-        <div aria-hidden="true" className="flex items-center gap-2">
-          {[1, 2, 3].map((index) => (
-            <span
-              key={index}
-              className={`h-1.5 flex-1 rounded-full ${
-                index <= step ? "bg-primary" : "bg-muted"
-              }`}
-            />
-          ))}
+      {!onboardingComplete ? (
+        <div className="mx-auto mt-8 w-full max-w-2xl px-4 sm:px-8">
+          <div aria-hidden="true" className="flex items-center gap-2">
+            {[1, 2, 3].map((index) => (
+              <span
+                key={index}
+                className={`h-1.5 flex-1 rounded-full ${
+                  index <= step ? "bg-primary" : "bg-muted"
+                }`}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      <main className="flex flex-1 justify-center px-5 pb-16 pt-10">
-        <div className="w-full max-w-xl">{children}</div>
+      <main className="flex flex-1 justify-center px-4 py-8 sm:px-8">
+        <div className="w-full max-w-2xl rounded-panel border border-border bg-surface-raised p-4 sm:p-8">
+          {children}
+        </div>
       </main>
 
       <footer className="px-5 pb-5">

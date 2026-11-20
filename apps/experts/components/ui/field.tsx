@@ -1,6 +1,21 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { createContext, useContext, useId } from "react";
+import {
+  Field as ShadcnField,
+  FieldLabel,
+  FieldDescription,
+  FieldError,
+} from "@/components/ui/shadcn/field";
+
+const FieldContext = createContext<{
+  id?: string;
+  describedBy?: string;
+  invalid?: boolean;
+  required?: boolean;
+}>({});
+export const useFieldControl = () => useContext(FieldContext);
 
 type FieldProps = {
   label: string;
@@ -25,24 +40,50 @@ export function Field({
   className,
   children,
 }: FieldProps) {
+  const generatedId = useId();
+  const id = htmlFor ?? generatedId;
+  const descriptionId = `${id}-description`;
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      <label
-        htmlFor={htmlFor}
-        className="text-sm font-medium text-foreground"
-      >
+    <ShadcnField
+      data-invalid={Boolean(error)}
+      className={cn("gap-2", className)}
+    >
+      <FieldLabel htmlFor={id} className="text-sm font-medium text-foreground">
         {label}
-        {required ? <span aria-hidden="true" className="text-destructive"> *</span> : null}
-      </label>
-      {children}
+        {required ? (
+          <span aria-hidden="true" className="text-destructive">
+            {" "}
+            *
+          </span>
+        ) : null}
+      </FieldLabel>
+      <FieldContext.Provider
+        value={{
+          id,
+          describedBy: error || hint ? descriptionId : undefined,
+          invalid: Boolean(error),
+          required,
+        }}
+      >
+        {children}
+      </FieldContext.Provider>
       {error ? (
-        <p role="alert" className="text-[13px] text-destructive">
+        <FieldError
+          id={descriptionId}
+          role="alert"
+          className="text-sm text-destructive"
+        >
           {error}
-        </p>
+        </FieldError>
       ) : hint ? (
-        <p className="text-[13px] text-subtle-foreground">{hint}</p>
+        <FieldDescription
+          id={descriptionId}
+          className="text-sm text-muted-foreground"
+        >
+          {hint}
+        </FieldDescription>
       ) : null}
-    </div>
+    </ShadcnField>
   );
 }
 
@@ -59,11 +100,13 @@ export function FormSection({
 }) {
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
           <h2 className="text-lg font-medium tracking-[-0.01em]">{title}</h2>
           {description ? (
-            <p className="max-w-prose text-sm text-muted-foreground">{description}</p>
+            <p className="max-w-prose text-sm text-muted-foreground">
+              {description}
+            </p>
           ) : null}
         </div>
         {actions}

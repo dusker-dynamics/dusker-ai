@@ -17,10 +17,10 @@ export default async function DeletionsPage() {
   const processed = items.filter((item) => item.status !== "pending");
 
   return (
-    <div className="flex flex-col gap-6 px-5 py-6 sm:px-8">
+    <div className="admin-page">
       <header>
-        <h1 className="text-2xl font-medium tracking-[-0.02em]">Deletion requests</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="admin-page-title">Deletion requests</h1>
+        <p className="admin-page-description">
           Processing hard-deletes the account and all of its data via cascades.
         </p>
       </header>
@@ -29,10 +29,10 @@ export default async function DeletionsPage() {
         <h2 className="text-lg font-medium tracking-[-0.01em]">Pending ({pending.length})</h2>
         {pending.length === 0 ? (
           <p className="rounded-panel border border-border bg-surface-raised px-4 py-6 text-center text-sm text-muted-foreground">
-            Nothing waiting. 🎉
+            No pending deletion requests.
           </p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             {pending.map((request) => (
               <li key={request.id} className="rounded-panel border border-border bg-surface-raised px-4 py-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">

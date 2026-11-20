@@ -6,7 +6,7 @@ import { signInSchema } from "@repo/experts-shared/schemas";
 import { signIn, signOut } from "@/services/auth.service";
 
 function safeNext(next: string | undefined): string {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  return next && next.startsWith("/") && !next.startsWith("//") && !/[\\\u0000-\u001f]/.test(next) ? next : "/";
 }
 
 export async function adminSignInAction(input: unknown, next?: string) {

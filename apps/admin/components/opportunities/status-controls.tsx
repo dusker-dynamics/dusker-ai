@@ -52,6 +52,7 @@ export function OpportunityStatusControls({
       </div>
 
       <Dialog
+        busy={pending}
         open={confirming === "close"}
         onClose={() => setConfirming(null)}
         title="Close this opportunity?"

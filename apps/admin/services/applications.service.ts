@@ -113,7 +113,8 @@ export async function getApplicationDetail(applicationId: string) {
     .from("applications")
     .select(
       `id, status, submitted_at, started_at, updated_at, review_note, user_id, opportunity_id,
-       user:profiles ( id, full_name, phone, linkedin_url, summary ),
+       user:profiles ( id, full_name, phone, phone_verified_at, email_verified_at, linkedin_url,
+                       summary, status, role ),
        opportunity:opportunities ( id, slug, title, type, currency, pay_min, pay_max, pay_unit )`,
     )
     .eq("id", applicationId)
@@ -121,7 +122,7 @@ export async function getApplicationDetail(applicationId: string) {
 
   if (!application) return null;
 
-  const [answers, authUser, resume, completions] = await Promise.all([
+  const [answers, authUser, resume, completions, applicationCount] = await Promise.all([
     admin
       .from("application_answers")
       .select(
@@ -139,9 +140,24 @@ export async function getApplicationDetail(applicationId: string) {
       .from("user_step_completions")
       .select("step_id, payload, completed_at")
       .eq("user_id", application.user_id as string),
+    admin
+      .from("applications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", application.user_id as string),
   ]);
 
   const email = authUser?.data?.user?.email ?? "";
+  const profile = single<{
+    id: string;
+    full_name: string;
+    phone: string | null;
+    phone_verified_at: string | null;
+    email_verified_at: string | null;
+    linkedin_url: string | null;
+    summary: string | null;
+    status: string;
+    role: string;
+  }>(application.user);
 
   return {
     id: application.id as string,
@@ -152,21 +168,17 @@ export async function getApplicationDetail(applicationId: string) {
     review_note: (application.review_note as string) ?? "",
     user: {
       id: String(application.user_id),
-      full_name: String(
-        single<{ full_name: string }>(application.user)?.full_name ?? "",
-      ),
+      full_name: String(profile?.full_name ?? ""),
       email,
-      phone: String(
-        single<{ phone: string | null }>(application.user)?.phone ?? "",
-      ),
-      linkedin_url: String(
-        single<{ linkedin_url: string | null }>(application.user)
-          ?.linkedin_url ?? "",
-      ),
-      summary: String(
-        single<{ summary: string | null }>(application.user)?.summary ?? "",
-      ),
+      phone: String(profile?.phone ?? ""),
+      phone_verified_at: profile?.phone_verified_at ?? null,
+      email_verified_at: profile?.email_verified_at ?? null,
+      linkedin_url: String(profile?.linkedin_url ?? ""),
+      summary: String(profile?.summary ?? ""),
+      status: String(profile?.status ?? "active"),
+      role: String(profile?.role ?? "user"),
     },
+    application_count: applicationCount.count ?? 0,
     opportunity: single<{
       id: string;
       slug: string;

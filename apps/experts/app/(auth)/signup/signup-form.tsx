@@ -16,7 +16,7 @@ type SignUpValues = z.input<typeof signUpSchema>;
 
 export function SignupForm() {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
 
   const form = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
@@ -28,21 +28,49 @@ export function SignupForm() {
   const password = form.watch("password");
 
   const onSubmit = form.handleSubmit(async (values) => {
-    const result = await run(() => signUpAction(values), { errorTitle: "Sign up failed" });
+    const result = await run(() => signUpAction(values), {
+      errorTitle: "Sign up failed",
+    });
     if (result?.ok) {
-      const query = new URLSearchParams({ email: values.email });
-      if (!result.hasSession) query.set("pending", "1");
-      router.push(`/verify-email?${query.toString()}`);
+      router.replace(result.hasSession ? "/onboarding" : "/login");
     }
   });
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-      <Field label="Full legal name" required error={form.formState.errors.fullName?.message} htmlFor="fullName">
-        <Input id="fullName" autoComplete="name" {...form.register("fullName")} />
+      {error ? (
+        <p
+          role="alert"
+          className="rounded-control border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {error}
+        </p>
+      ) : null}
+      <Field
+        label="Full legal name"
+        required
+        error={form.formState.errors.fullName?.message}
+        htmlFor="fullName"
+      >
+        <Input
+          id="fullName"
+          autoComplete="name"
+          {...form.register("fullName")}
+        />
       </Field>
-      <Field label="Email" required error={form.formState.errors.email?.message} htmlFor="email">
-        <Input id="email" type="email" autoComplete="email" placeholder="you@example.com" {...form.register("email")} />
+      <Field
+        label="Email"
+        required
+        error={form.formState.errors.email?.message}
+        htmlFor="email"
+      >
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          {...form.register("email")}
+        />
       </Field>
       <Field
         label="Password"
@@ -50,7 +78,13 @@ export function SignupForm() {
         error={form.formState.errors.password?.message}
         htmlFor="password"
       >
-        <Input id="password" type="password" autoComplete="new-password" placeholder="Create a password" {...form.register("password")} />
+        <Input
+          id="password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="Create a password"
+          {...form.register("password")}
+        />
       </Field>
       <PasswordChecklist password={password ?? ""} />
       <Button type="submit" size="lg" disabled={pending}>
@@ -58,7 +92,10 @@ export function SignupForm() {
       </Button>
       <p className="text-center text-[13px] text-muted-foreground">
         Already have an account?{" "}
-        <a href="/login" className="font-medium text-foreground underline underline-offset-2">
+        <a
+          href="/login"
+          className="font-medium text-foreground underline underline-offset-2"
+        >
           Sign in
         </a>
       </p>

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatMoney, formatPay, formatShortDate } from "@repo/experts-shared/format";
+import { formatPay, formatShortDate } from "@repo/experts-shared/format";
 import { getApplicationDetail } from "@/services/applications.service";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buttonClass } from "@/components/ui/button";
 import { ReviewActions } from "@/components/applications/review-actions";
+import { BackLink } from "@/components/ui/back-link";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,15 @@ const TONES: Record<string, "neutral" | "success" | "warning" | "destructive" | 
   withdrawn: "neutral",
 };
 
+const STATUS_LABELS: Record<string, string> = {
+  in_progress: "In progress",
+  submitted: "Submitted",
+  in_review: "In review",
+  accepted: "Accepted",
+  rejected: "Rejected",
+  withdrawn: "Withdrawn",
+};
+
 export default async function ApplicationDetailPage({
   params,
 }: {
@@ -27,14 +38,34 @@ export default async function ApplicationDetailPage({
   if (!detail) notFound();
 
   const opportunity = detail.opportunity;
+  const userHref = `/users/${detail.user.id}`;
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-5 py-6 sm:px-8">
+    <div className="admin-page">
+      <BackLink fallback="/applications" label="Back to applications" />
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-medium tracking-[-0.02em]">
-            {detail.user.full_name || "Candidate"}
-          </h1>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="admin-page-title">
+              <Link href={userHref} className="underline-offset-4 hover:underline">
+                {detail.user.full_name || "Candidate"}
+              </Link>
+            </h1>
+            <Badge tone={TONES[detail.status] ?? "neutral"}>
+              {STATUS_LABELS[detail.status] ?? detail.status}
+            </Badge>
+            {detail.user.status === "banned" ? <Badge tone="destructive">banned</Badge> : null}
+            {detail.user.email_verified_at ? (
+              <Badge tone="success">email verified</Badge>
+            ) : (
+              <Badge tone="warning">email unverified</Badge>
+            )}
+            {detail.user.phone_verified_at ? (
+              <Badge tone="success">phone verified</Badge>
+            ) : (
+              <Badge tone="warning">phone unverified</Badge>
+            )}
+          </div>
           <p className="text-[13px] text-muted-foreground">
             Applied to{" "}
             {opportunity ? (
@@ -54,111 +85,148 @@ export default async function ApplicationDetailPage({
               : ""}
           </p>
         </div>
-        <Badge tone={TONES[detail.status] ?? "neutral"}>{detail.status}</Badge>
+        <Link href={userHref} className={buttonClass("secondary", "sm")}>
+          View user
+        </Link>
       </header>
 
       <Card>
         <CardHeader>
-          <CardTitle>Candidate</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
-            <div className="flex justify-between gap-4 border-b border-border py-1.5">
-              <dt className="text-[13px] text-muted-foreground">Email</dt>
-              <dd className="text-right text-[13px]">{detail.user.email || "—"}</dd>
-            </div>
-            <div className="flex justify-between gap-4 border-b border-border py-1.5">
-              <dt className="text-[13px] text-muted-foreground">Phone</dt>
-              <dd className="text-right text-[13px]">{detail.user.phone || "—"}</dd>
-            </div>
-            <div className="flex justify-between gap-4 border-b border-border py-1.5">
-              <dt className="text-[13px] text-muted-foreground">LinkedIn</dt>
-              <dd className="text-right text-[13px] break-all">
-                {detail.user.linkedin_url ? (
-                  <a href={detail.user.linkedin_url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
-                    {detail.user.linkedin_url}
-                  </a>
-                ) : (
-                  "—"
-                )}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-4 border-b border-border py-1.5">
-              <dt className="text-[13px] text-muted-foreground">Resume</dt>
-              <dd className="text-right text-[13px]">
-                {detail.resume ? (
-                  <a
-                    href={`/api/resume/${detail.resume.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline-offset-2 hover:underline"
-                  >
-                    {detail.resume.original_name}
-                  </a>
-                ) : (
-                  "No active resume"
-                )}
-              </dd>
-            </div>
-          </dl>
-          {detail.user.summary ? (
-            <p className="mt-3 rounded-control bg-surface px-3 py-2 text-[13px] text-muted-foreground">
-              “{detail.user.summary}”
-            </p>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
           <CardTitle>Review decision</CardTitle>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            Changing the status notifies the candidate in-app and by email.
+          </p>
         </CardHeader>
-        <CardContent>
+        <CardContent className="gap-3">
           <ReviewActions applicationId={detail.id} status={detail.status} currentNote={detail.review_note} />
+        </CardContent>
+      </Card>
+
+      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Candidate</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
+                <div className="flex justify-between gap-4 border-b border-border py-1.5">
+                  <dt className="text-[13px] text-muted-foreground">Email</dt>
+                  <dd className="min-w-0 break-all text-right text-[13px]">
+                    {detail.user.email || "—"}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4 border-b border-border py-1.5">
+                  <dt className="text-[13px] text-muted-foreground">Phone</dt>
+                  <dd className="text-right text-[13px]">{detail.user.phone || "—"}</dd>
+                </div>
+                <div className="flex justify-between gap-4 border-b border-border py-1.5">
+                  <dt className="text-[13px] text-muted-foreground">LinkedIn</dt>
+                  <dd className="text-right text-[13px] break-all">
+                    {detail.user.linkedin_url ? (
+                      <a
+                        href={detail.user.linkedin_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline-offset-2 hover:underline"
+                      >
+                        {detail.user.linkedin_url}
+                      </a>
+                    ) : (
+                      "—"
+                    )}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4 border-b border-border py-1.5">
+                  <dt className="text-[13px] text-muted-foreground">Resume</dt>
+                  <dd className="text-right text-[13px]">
+                    {detail.resume ? (
+                      <a
+                        href={`/api/resume/${detail.resume.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline-offset-2 hover:underline"
+                      >
+                        {detail.resume.original_name}
+                      </a>
+                    ) : (
+                      "No active resume"
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              {detail.user.summary ? (
+                <p className="rounded-control bg-surface px-3 py-2 text-[13px] text-muted-foreground">
+                  “{detail.user.summary}”
+                </p>
+              ) : null}
+              <Link
+                href={userHref}
+                className="text-[13px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+              >
+                View full profile, other applications and account history →
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Answers ({detail.answers.length})</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {detail.answers.length === 0 ? (
+                <p className="text-[13px] text-muted-foreground">
+                  No quiz answers — this listing may not have screening questions.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {detail.answers.map((entry, index) => (
+                    <li key={index} className="rounded-control border border-border px-3 py-2.5">
+                      <p className="text-[13px] font-medium">{entry.question?.prompt ?? "Question"}</p>
+                      <p className="mt-1 text-[13px] whitespace-pre-wrap text-muted-foreground">
+                        {entry.answer || "—"}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        <aside aria-label="Application context" className="flex min-w-0 flex-col gap-6 xl:sticky xl:top-20">
           {detail.review_note ? (
-            <p className="text-[13px] text-muted-foreground">Current note: “{detail.review_note}”</p>
+            <Card>
+              <CardHeader>
+                <CardTitle>Current candidate message</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">
+                  {detail.review_note}
+                </p>
+              </CardContent>
+            </Card>
           ) : null}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Answers ({detail.answers.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {detail.answers.length === 0 ? (
-            <p className="text-[13px] text-muted-foreground">
-              No quiz answers — this listing may not have screening questions.
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {detail.answers.map((entry, index) => (
-                <li key={index} className="rounded-control border border-border px-3 py-2.5">
-                  <p className="text-[13px] font-medium">{entry.question?.prompt ?? "Question"}</p>
-                  <p className="mt-1 text-[13px] whitespace-pre-wrap text-muted-foreground">
-                    {entry.answer || "—"}
-                  </p>
+          <Card>
+            <CardHeader>
+              <CardTitle>Timeline</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="flex flex-col gap-1.5 text-[13px] text-muted-foreground">
+                <li>Started {formatShortDate(detail.started_at)}</li>
+                <li>
+                  Submitted {detail.submitted_at ? formatShortDate(detail.submitted_at) : "— not yet"}
                 </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Timeline</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ul className="flex flex-col gap-1.5 text-[13px] text-muted-foreground">
-            <li>Started {formatShortDate(detail.started_at)}</li>
-            <li>
-              Submitted {detail.submitted_at ? formatShortDate(detail.submitted_at) : "— not yet"}
-            </li>
-            <li>Last update {formatShortDate(detail.updated_at)}</li>
-          </ul>
-        </CardContent>
-      </Card>
+                <li>Last update {formatShortDate(detail.updated_at)}</li>
+                <li>
+                  {detail.application_count} application{detail.application_count === 1 ? "" : "s"} from
+                  this candidate
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+        </aside>
+      </div>
     </div>
   );
 }

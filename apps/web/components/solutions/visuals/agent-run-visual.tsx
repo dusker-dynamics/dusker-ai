@@ -1,47 +1,89 @@
 "use client";
 
-import { WindowChrome } from "./window-chrome";
+import {
+  SvgScene,
+  DiagramNode,
+  CheckMark,
+  type VisualProps,
+} from "./svg-scene";
+import s from "./svg-scenes.module.css";
 
-export function AgentRunVisual({ reduced }: { reduced: boolean | null }) {
-  void reduced;
-
+export function AgentRunVisual({ reduced }: VisualProps) {
   return (
-    <div className="flex h-[480px] w-full min-w-0 flex-col bg-surface p-5 text-foreground sm:p-8">
-      <WindowChrome title="A bounded agent run" badge="Example" />
-
-      <ol className="mt-5 flex flex-1 flex-col justify-between">
-        <li>
-          <div className="rounded-control bg-surface-raised px-4 py-3">
-            <p className="text-xs text-muted-foreground">01 / Request</p>
-            <p className="mt-1 text-sm font-medium">Refund the duplicate charge.</p>
-          </div>
-        </li>
-        <li aria-hidden="true" className="pl-4 text-sm leading-4 text-primary-ink">↓</li>
-        <li>
-          <div className="border-l-2 border-border px-4 py-2">
-            <p className="text-xs text-muted-foreground">02 / Policy + tool checks</p>
-            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-              <span>✓ Eligible charge</span>
-              <span>✓ Scoped tools</span>
-            </div>
-          </div>
-        </li>
-        <li aria-hidden="true" className="pl-4 text-sm leading-4 text-primary-ink">↓</li>
-        <li>
-          <div className="rounded-control border border-dashed border-primary-ink px-4 py-3">
-            <p className="text-xs text-primary-ink">03 / Human approval</p>
-            <p className="mt-1 text-sm font-medium">Evidence reviewed → approved</p>
-          </div>
-        </li>
-        <li aria-hidden="true" className="pl-4 text-sm leading-4 text-primary-ink">↓</li>
-        <li>
-          <div className="rounded-control bg-surface-raised px-4 py-3">
-            <p className="text-xs text-muted-foreground">04 / Audited action</p>
-            <p className="mt-1 text-sm font-medium">Refund issued</p>
-            <p className="mt-2 text-xs text-muted-foreground">Policy · approval · tool receipt</p>
-          </div>
-        </li>
-      </ol>
-    </div>
+    <SvgScene
+      title="A workflow, not just a chatbot"
+      reduced={reduced}
+      description="An illustrative refund request moves through policy checks and scoped tools. A human approval gate authorizes the action, and the outcome is recorded in an audit trail."
+      caption="Connect tools, enforce policy, and keep people in control."
+    >
+      <DiagramNode
+        x={24}
+        y={32}
+        width={178}
+        title="Refund request"
+        subtitle="Duplicate charge"
+      />
+      <DiagramNode
+        x={278}
+        y={32}
+        width={178}
+        title="Policy checks"
+        subtitle="Eligible · customer-scoped"
+        accent
+      />
+      <path d="M202 64H278M367 96V130H240V154" className={s.wire} />
+      <path d="M202 64H278M367 96V130H240V154" className={s.flow} />
+      <rect
+        x="120"
+        y="154"
+        width="240"
+        height="70"
+        rx="10"
+        className={s.softBlue}
+        stroke="var(--scene-blue)"
+      />
+      <circle
+        cx="151"
+        cy="189"
+        r="14"
+        className={`${s.blueFill} ${s.pulse}`}
+        opacity="0.12"
+      />
+      <circle
+        cx="151"
+        cy="184"
+        r="4"
+        stroke="var(--scene-blue)"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M143 198v-2a8 8 0 0 1 16 0v2"
+        className={s.blueLine}
+        strokeWidth="1.5"
+      />
+      <text x="176" y="185" className={s.nodeTitle}>
+        Human approval
+      </text>
+      <text x="176" y="205" className={s.meta}>
+        Evidence before action
+      </text>
+      <path d="M240 224V245H113V266M240 245H367V266" className={s.flow} />
+      <DiagramNode
+        x={24}
+        y={266}
+        width={178}
+        title="Execute refund"
+        subtitle="Approved tool action"
+      />
+      <DiagramNode
+        x={278}
+        y={266}
+        width={178}
+        title="Audit trail"
+        subtitle="Policy · approval · receipt"
+      />
+      <CheckMark x={183} y={289} />
+      <CheckMark x={437} y={289} />
+    </SvgScene>
   );
 }
