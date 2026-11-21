@@ -33,6 +33,7 @@ export const navigation: readonly NavigationEntry[] = [
     label: "Explore",
     items: [
       { label: "Datasets", href: "/datasets" },
+      { label: "Benchmarks", href: "/benchmarks" },
       { label: "Research", href: "/research" },
       { label: "Blogs", href: "/blogs" },
     ],

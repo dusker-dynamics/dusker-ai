@@ -1,5 +1,4 @@
 import { createPageMetadata } from "@/lib/seo";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight01Icon,
@@ -16,6 +15,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { EnterpriseCapabilities } from "@/components/company/enterprise-capabilities";
 import { PartnerBrands } from "@/components/company/partner-brands";
+import { TeamMarquee } from "@/components/company/team-marquee";
 import { ContactPanel } from "@/components/contact/contact-panel";
 import catalogStyles from "@/components/datasets/datasets.module.css";
 
@@ -103,34 +103,11 @@ export default function AboutPage() {
           </div>
         </header>
 
-        <section
-          aria-labelledby="perspective-heading"
-          className="grid gap-5 lg:grid-cols-[1.55fr_0.85fr]"
-        >
-          <figure className="flex min-w-0 flex-col overflow-hidden rounded-panel border border-border bg-surface-raised">
-            <div className="relative min-h-[280px] flex-1 sm:min-h-[360px]">
-              <picture>
-                <source
-                  media="(max-width: 639px)"
-                  srcSet="/about/company-moments-mobile.webp"
-                />
-                <Image
-                  src="/about/company-moments-01.webp"
-                  alt="People collaborating around a table with laptops"
-                  fill
-                  loading="eager"
-                  fetchPriority="high"
-                  sizes="(min-width: 1320px) 760px, (min-width: 1024px) 60vw, 100vw"
-                  className="object-cover saturate-75"
-                />
-              </picture>
-            </div>
-            <figcaption className="border-t border-border px-6 py-4 text-sm leading-6 text-muted-foreground">
-              Collaboration is where the work starts.
-            </figcaption>
-          </figure>
+        <TeamMarquee />
+
+        <section aria-labelledby="perspective-heading" className="mt-6">
           <div
-            className={`${catalogStyles.sampleCard} flex flex-col justify-between overflow-hidden rounded-panel border border-border p-6 sm:p-8`}
+            className={`${catalogStyles.sampleCard} grid gap-8 overflow-hidden rounded-panel border border-border p-6 sm:p-8 lg:grid-cols-2 lg:items-end lg:gap-16`}
           >
             <div>
               <p className={labelClass}>The human side of AI</p>
@@ -143,7 +120,7 @@ export default function AboutPage() {
                 Evidence at every step.
               </h2>
             </div>
-            <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-border pt-6 sm:grid-cols-3">
+            <dl className="grid grid-cols-2 gap-6 border-t border-border pt-6 sm:grid-cols-3">
               <div className="flex flex-col">
                 <dt className="mt-2 text-sm leading-6 text-muted-foreground">
                   Years of experience

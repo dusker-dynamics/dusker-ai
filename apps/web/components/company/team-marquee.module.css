@@ -1,0 +1,59 @@
+.marquee {
+  min-width: 0;
+}
+
+.viewport {
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+}
+
+.viewport:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: teamDrift 70s linear infinite;
+}
+
+.group {
+  display: flex;
+  flex-shrink: 0;
+  gap: 16px;
+  padding-right: 16px;
+}
+
+.photo {
+  height: clamp(190px, 28vw, 300px);
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+}
+
+.viewport:is(:hover, :focus-within) .track {
+  animation-play-state: paused !important;
+}
+
+@keyframes teamDrift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    display: none;
+  }
+  .viewport {
+    overflow-x: auto;
+  }
+  .track {
+    animation: none;
+  }
+  .group[aria-hidden="true"] {
+    display: none;
+  }
+}

@@ -6,8 +6,7 @@ export type SampleDataset = {
   tasks: SampleTask[];
 };
 
-export const sampleRepository =
-  "https://github.com/DuskerAI/benchmark-samples";
+export const sampleRepository = "https://github.com/DuskerAI/benchmark-samples";
 
 // Snapshot of the public repository's README and terminal-bench-v2/catalog.json.
 // These are Dusker-authored tasks, not official benchmark suite members.
@@ -162,7 +161,7 @@ export const sampleDatasets: SampleDataset[] = [
   },
   {
     id: "terminal-bench",
-    name: "Terminal-Bench Tasks",
+    name: "Terminal Bench v2 Tasks",
     description:
       "Terminal workflows covering security analysis, data pipelines, distributed systems, and debugging.",
     tasks: [
@@ -193,7 +192,7 @@ export const sampleDatasets: SampleDataset[] = [
   },
   {
     id: "tb-4",
-    name: "TB 4.0-style Tasks",
+    name: "Terminal Bench v4 Tasks",
     description:
       "Long-horizon systems work repairing a Rust consensus service under fault injection.",
     tasks: [

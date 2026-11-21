@@ -30,7 +30,7 @@ export function getSocialImage(image?: string, alt: string = siteConfig.name) {
   }
 
   return {
-    url: getAbsoluteUrl("/og-image.png"),
+    url: getAbsoluteUrl("/og-image.png?v=20261121-benchmarks"),
     width: 1200,
     height: 630,
     alt,

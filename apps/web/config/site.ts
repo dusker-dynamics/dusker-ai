@@ -39,6 +39,7 @@ export const siteConfig = {
       title: "Learn",
       links: [
         { label: "Datasets", href: "/datasets" },
+        { label: "Benchmarks", href: "/benchmarks" },
         { label: "Blogs", href: "/blogs" },
       ],
     },

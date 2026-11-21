@@ -8,6 +8,8 @@ const staticRoutes = [
   { path: "/solutions", changeFrequency: "monthly", priority: 0.8 },
   { path: "/datasets", changeFrequency: "monthly", priority: 0.7 },
   { path: "/research", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/benchmarks", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/research/methodology", changeFrequency: "monthly", priority: 0.6 },
   { path: "/blogs", changeFrequency: "weekly", priority: 0.9 },
   { path: "/experts", changeFrequency: "monthly", priority: 0.7 },
   { path: "/company/about", changeFrequency: "yearly", priority: 0.6 },

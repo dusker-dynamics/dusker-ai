@@ -7,6 +7,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ServiceScroller } from "@/components/solutions/service-scroller";
 import { EngagementSteps } from "@/components/solutions/engagement-steps";
+import { ResultCards } from "@/components/benchmarks/result-cards";
 import styles from "@/components/solutions/solutions.module.css";
 import catalogStyles from "@/components/datasets/datasets.module.css";
 
@@ -25,12 +26,6 @@ const actionClass =
   "action-button inline-flex min-h-11 items-center justify-center gap-3 rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none";
 const textLinkClass =
   "inline-flex min-h-11 items-center gap-2 rounded-control font-mono text-xs text-foreground underline-offset-4 transition-colors hover:text-primary-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
-
-const proofs = [
-  { label: "AutomationBench", from: "30.5%", to: "41.6%", delta: "+11.1pp" },
-  { label: "τ³ Retail", from: "77.6%", to: "86.8%", delta: "+9.2pp" },
-  { label: "Toolathlon", from: "41.7%", to: "46.0%", delta: "+4.3pp" },
-] as const;
 
 export default function SolutionsPage() {
   return (
@@ -161,80 +156,32 @@ export default function SolutionsPage() {
             <div>
               <p className={labelClass}>Evidence over promises</p>
               <h2 id="proof-heading" className={`${headingClass} mt-5`}>
-                Improvement you can measure.
+                Evaluation you can inspect.
               </h2>
             </div>
             <p className="max-w-md text-base leading-7 text-muted-foreground lg:justify-self-end">
-              One epoch of reinforcement learning. Evaluated on held-out tasks.
+              Recorded outcomes from our public task samples, with the run
+              settings and verifier evidence available to inspect.
             </p>
           </div>
-          <div
-            aria-hidden="true"
-            className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground"
-          >
-            <span className="inline-flex items-center gap-2">
-              <span className={`${styles.baselineBar} h-1.5 w-5`} />
-              Before training
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span className={`${styles.trainedBar} h-1.5 w-5`} />
-              After training
-            </span>
-          </div>
-          <dl className="mt-5 grid gap-4 sm:grid-cols-3">
-            {proofs.map((proof) => (
-              <div
-                key={proof.label}
-                className={`${catalogStyles.libraryCard} overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-5 sm:p-6`}
-              >
-                <dt className="font-mono text-xs text-muted-foreground">
-                  {proof.label}
-                </dt>
-                <dd className="mt-6">
-                  <p className="text-[42px] font-medium tabular-nums leading-none tracking-[-0.045em]">
-                    <span className="sr-only">Pass at one improvement: </span>
-                    {proof.delta}
-                  </p>
-                  <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
-                    <span>
-                      <span className="sr-only">Before training: </span>
-                      {proof.from}
-                    </span>
-                    <span aria-label="to">→</span>
-                    <span className="text-foreground">
-                      <span className="sr-only">After training: </span>
-                      {proof.to}
-                    </span>
-                  </p>
-                  <div aria-hidden="true" className="mt-5 space-y-1.5">
-                    <div className="h-1.5 bg-surface">
-                      <div
-                        className={`${styles.baselineBar} h-full`}
-                        style={{ width: proof.from }}
-                      />
-                    </div>
-                    <div className="h-1.5 bg-surface">
-                      <div
-                        className={`${styles.trainedBar} h-full`}
-                        style={{ width: proof.to }}
-                      />
-                    </div>
-                  </div>
-                  <p className="mt-4 font-mono text-xs text-primary-ink">
-                    pass@1 improvement
-                  </p>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <ResultCards />
           <p className="mt-6 text-xs leading-6 text-muted-foreground">
-            Qwen3.5-27B · Evaluated September 25–October 5, 2026 · Reproducible
-            harness.
+            Small, selected samples; different models, effort settings, and
+            timeouts. These are observed pass rates, not training improvements
+            or a model ranking.
           </p>
           <p className="mt-1 text-xs leading-6 text-muted-foreground">
-            Results are specific to this model and evaluation setup, not a
-            guarantee for other workloads.
+            No train/held-out task split or repeated-suite variance is reported
+            for these samples.
           </p>
+          <Link href="/benchmarks" className={`${textLinkClass} mt-4`}>
+            Explore benchmarks{" "}
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              size={16}
+              aria-hidden="true"
+            />
+          </Link>
         </div>
       </section>
 
