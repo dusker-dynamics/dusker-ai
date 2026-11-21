@@ -8,7 +8,7 @@ import {
   submitContactForm,
   type ContactFormState,
 } from "@/app/company/contact/actions";
-import { contactInterestOptions } from "@/config/contact";
+import { contactInterestOptions, type ContactInterest } from "@/config/contact";
 import { siteConfig } from "@/config/site";
 import catalogStyles from "@/components/datasets/datasets.module.css";
 
@@ -56,7 +56,11 @@ function SubmitButton() {
 const fieldClassName =
   "mt-2 min-h-12 w-full rounded-control border border-border-strong bg-background px-4 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary-ink focus:ring-2 focus:ring-ring/20 aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/20 motion-reduce:transition-none";
 
-export function ContactForm() {
+export function ContactForm({
+  initialInterest,
+}: {
+  initialInterest?: ContactInterest;
+}) {
   const [state, formAction] = useActionState(submitContactForm, initialState);
   const statusRef = useRef<HTMLDivElement>(null);
 
@@ -244,6 +248,7 @@ export function ContactForm() {
                   type="checkbox"
                   name="interests"
                   value={interest.value}
+                  defaultChecked={interest.value === initialInterest}
                   className="peer sr-only"
                 />
                 <span className="inline-flex min-h-11 items-center rounded-control border border-border-strong bg-background py-2.5 pl-3 pr-9 text-sm text-foreground transition-colors hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 motion-reduce:transition-none">

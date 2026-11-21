@@ -80,7 +80,7 @@ export default function AboutPage() {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
                 <Link
-                  href="/talk-to-us"
+                  href="/company/contact"
                   className="action-button inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none"
                 >
                   Work with us
@@ -109,14 +109,21 @@ export default function AboutPage() {
         >
           <figure className="flex min-w-0 flex-col overflow-hidden rounded-panel border border-border bg-surface-raised">
             <div className="relative min-h-[280px] flex-1 sm:min-h-[360px]">
-              <Image
-                src="/about/company-moments-01.webp"
-                alt="People collaborating around a table with laptops"
-                fill
-                priority
-                sizes="(min-width: 1320px) 760px, (min-width: 1024px) 60vw, 100vw"
-                className="object-cover saturate-75"
-              />
+              <picture>
+                <source
+                  media="(max-width: 639px)"
+                  srcSet="/about/company-moments-mobile.webp"
+                />
+                <Image
+                  src="/about/company-moments-01.webp"
+                  alt="People collaborating around a table with laptops"
+                  fill
+                  loading="eager"
+                  fetchPriority="high"
+                  sizes="(min-width: 1320px) 760px, (min-width: 1024px) 60vw, 100vw"
+                  className="object-cover saturate-75"
+                />
+              </picture>
             </div>
             <figcaption className="border-t border-border px-6 py-4 text-sm leading-6 text-muted-foreground">
               Collaboration is where the work starts.
@@ -136,7 +143,7 @@ export default function AboutPage() {
                 Evidence at every step.
               </h2>
             </div>
-            <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-border pt-6">
+            <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-border pt-6 sm:grid-cols-3">
               <div className="flex flex-col">
                 <dt className="mt-2 text-sm leading-6 text-muted-foreground">
                   Years of experience
@@ -147,10 +154,18 @@ export default function AboutPage() {
               </div>
               <div className="flex flex-col">
                 <dt className="mt-2 text-sm leading-6 text-muted-foreground">
-                  Expert network
+                  Experts
                 </dt>
                 <dd className="order-first text-3xl font-normal tracking-[-0.035em] text-primary-ink">
-                  Global
+                  100+
+                </dd>
+              </div>
+              <div className="flex flex-col">
+                <dt className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Domains
+                </dt>
+                <dd className="order-first text-3xl font-normal tracking-[-0.035em] text-primary-ink">
+                  7+
                 </dd>
               </div>
             </dl>
@@ -162,7 +177,7 @@ export default function AboutPage() {
             id="partners-heading"
             className={`${labelClass} mb-7 text-center`}
           >
-            Partner brands
+            Working alongside teams shaping AI
           </h2>
           <div className="mx-auto max-w-5xl">
             <PartnerBrands />

@@ -7,7 +7,7 @@ export type SampleDataset = {
 };
 
 export const sampleRepository =
-  "https://github.com/dusker-dynamics/benchmark-samples";
+  "https://github.com/DuskerAI/benchmark-samples";
 
 // Snapshot of the public repository's README and terminal-bench-v2/catalog.json.
 // These are Dusker-authored tasks, not official benchmark suite members.

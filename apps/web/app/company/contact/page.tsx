@@ -9,6 +9,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ContactForm } from "@/components/contact/contact-form";
 import { siteConfig } from "@/config/site";
 import catalogStyles from "@/components/datasets/datasets.module.css";
+import { getServiceContactInterest } from "@/config/contact";
 
 export const metadata = createPageMetadata({
   path: "/company/contact",
@@ -17,7 +18,14 @@ export const metadata = createPageMetadata({
     "Tell Dusker AI about your evaluation, data, research, or agent engineering project.",
 });
 
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ service?: string | string[] }>;
+}) {
+  const { service } = await searchParams;
+  const initialInterest = getServiceContactInterest(service);
+
   return (
     <div
       className={`${catalogStyles.page} overflow-x-clip bg-background text-foreground`}
@@ -113,7 +121,10 @@ export default function ContactPage() {
             </div>
           </aside>
 
-          <ContactForm />
+          <ContactForm
+            key={initialInterest ?? "general"}
+            initialInterest={initialInterest}
+          />
         </div>
       </div>
     </div>

@@ -226,7 +226,7 @@ export function TaskBrowser({
           </p>
         </div>
         <Link
-          href="/talk-to-us"
+          href="/company/contact"
           className="inline-flex min-h-11 w-fit items-center justify-center gap-3 rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           Request this dataset <span aria-hidden="true">↗</span>

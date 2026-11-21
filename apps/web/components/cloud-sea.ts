@@ -160,12 +160,20 @@ const PU = 50,
   RES = 16,
   US = PU * RES; // the profile wraps every PU units
 
+// Playback, visibility, and preference changes remount the canvas renderer.
+// These time-independent tables are identical for every renderer instance.
+let sharedSeat: Float32Array | undefined;
+let sharedSky: Float32Array | undefined;
+let sharedHeights: Float32Array | undefined;
+let sharedSlopes: Float32Array | undefined;
+const sharedPaletteLookup = new Uint8Array(32768).fill(255);
+
 export default function cloudSea(): Frame {
   const P = meta.palette.map(hex);
   const N = W * H;
   const out: string[] = new Array(N);
 
-  const lut = new Uint8Array(32768).fill(255);
+  const lut = sharedPaletteLookup;
   const nearest = (r: number, g: number, b: number): number => {
     const k =
       (Math.min(31, (r * 31.99) | 0) << 10) |
@@ -215,57 +223,66 @@ export default function cloudSea(): Frame {
 
   // the sea's ramp, as a table
   const g = [0, 0, 0];
-  const SEAT = new Float32Array(256 * 3);
-  for (let i = 0; i < 256; i++) {
-    ramp(SEA_STOPS, i / 255, g);
-    ((SEAT[i * 3] = g[0]), (SEAT[i * 3 + 1] = g[1]), (SEAT[i * 3 + 2] = g[2]));
-  }
+  const SEAT = sharedSeat ?? new Float32Array(256 * 3);
+  if (!sharedSeat)
+    for (let i = 0; i < 256; i++) {
+      ramp(SEA_STOPS, i / 255, g);
+      ((SEAT[i * 3] = g[0]),
+        (SEAT[i * 3 + 1] = g[1]),
+        (SEAT[i * 3 + 2] = g[2]));
+    }
+  sharedSeat = SEAT;
 
   // --- the clear sky, built once ------------------------------------------
-  const sky = new Float32Array(N * 3);
-  for (let r = 0; r < H; r++) {
-    for (let x = 0; x < W; x++) {
-      const y = r + 0.5;
-      const dx = x + 0.5 - SUN[0];
-      const v = Math.min(1, y / HZ);
-      const near = Math.exp(-Math.abs(dx) / 60);
-      ramp(SKY_STOPS, Math.pow(v, 1.15 - 0.2 * near), g);
-      // long thin bands of high haze, so no stretch of sky is one flat tone
-      const haze = 0.9 + 0.2 * fbm(x * 0.025, y * 0.14, 3, 0);
-      // the band at the horizon burns hottest toward the sun
-      const hot = Math.pow(smooth(0.6, 1, v), 1.6) * (0.08 + 0.92 * near);
-      const k = (r * W + x) * 3;
-      sky[k] = (g[0] + 0.75 * hot) * haze;
-      sky[k + 1] = (g[1] + 0.33 * hot) * haze;
-      sky[k + 2] = (g[2] * (1 - 0.3 * hot) + 0.03 * hot) * haze;
-      // thin streaks of high cirrus, their undersides lit orange by the sun
-      const ci =
-        smooth(0.6, 0.78, fbm(x * 0.011 + y * 0.02, y * 0.42, 4, 0)) *
-        smooth(4, 14, y) *
-        smooth(34, 20, y);
-      const lit = ci * 0.5 * near;
-      ((sky[k] = mix(sky[k], 0.95, lit)),
-        (sky[k + 1] = mix(sky[k + 1], 0.5, lit)),
-        (sky[k + 2] = mix(sky[k + 2], 0.18, lit)));
+  const sky = sharedSky ?? new Float32Array(N * 3);
+  if (!sharedSky)
+    for (let r = 0; r < H; r++) {
+      for (let x = 0; x < W; x++) {
+        const y = r + 0.5;
+        const dx = x + 0.5 - SUN[0];
+        const v = Math.min(1, y / HZ);
+        const near = Math.exp(-Math.abs(dx) / 60);
+        ramp(SKY_STOPS, Math.pow(v, 1.15 - 0.2 * near), g);
+        // long thin bands of high haze, so no stretch of sky is one flat tone
+        const haze = 0.9 + 0.2 * fbm(x * 0.025, y * 0.14, 3, 0);
+        // the band at the horizon burns hottest toward the sun
+        const hot = Math.pow(smooth(0.6, 1, v), 1.6) * (0.08 + 0.92 * near);
+        const k = (r * W + x) * 3;
+        sky[k] = (g[0] + 0.75 * hot) * haze;
+        sky[k + 1] = (g[1] + 0.33 * hot) * haze;
+        sky[k + 2] = (g[2] * (1 - 0.3 * hot) + 0.03 * hot) * haze;
+        // thin streaks of high cirrus, their undersides lit orange by the sun
+        const ci =
+          smooth(0.6, 0.78, fbm(x * 0.011 + y * 0.02, y * 0.42, 4, 0)) *
+          smooth(4, 14, y) *
+          smooth(34, 20, y);
+        const lit = ci * 0.5 * near;
+        ((sky[k] = mix(sky[k], 0.95, lit)),
+          (sky[k + 1] = mix(sky[k + 1], 0.5, lit)),
+          (sky[k + 2] = mix(sky[k + 2], 0.18, lit)));
+      }
     }
-  }
+  sharedSky = sky;
 
   // --- the cloud sea's height profiles, built once -------------------------
   // Each row of billows is a wrapping profile of heights (as a share of how
   // far below the horizon the row sits) and their slopes.
-  const HT = new Float32Array(NL * US),
-    SL = new Float32Array(NL * US);
+  const HT = sharedHeights ?? new Float32Array(NL * US),
+    SL = sharedSlopes ?? new Float32Array(NL * US);
   const prof = (j: number, u: number) => {
     const n = fbm(u * 0.9, j * 4.7, 4, PU * 0.9);
     return 0.05 + 0.36 * Math.pow(smooth(0.28, 0.74, n), 0.85);
   };
-  for (let j = 0; j < NL; j++) {
-    for (let i = 0; i < US; i++) {
-      const u = i / RES;
-      HT[j * US + i] = prof(j, u);
-      SL[j * US + i] = (prof(j, u + 0.05) - prof(j, u - 0.05)) * 10;
+  if (!sharedHeights)
+    for (let j = 0; j < NL; j++) {
+      for (let i = 0; i < US; i++) {
+        const u = i / RES;
+        HT[j * US + i] = prof(j, u);
+        SL[j * US + i] = (prof(j, u + 0.05) - prof(j, u - 0.05)) * 10;
+      }
     }
-  }
+  sharedHeights = HT;
+  sharedSlopes = SL;
 
   // per frame: what each cell shows, and where on its billow it sits
   const mat = new Uint8Array(N);

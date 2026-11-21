@@ -32,16 +32,14 @@ export const siteConfig = {
       links: [
         { label: "Solutions", href: "/solutions" },
         { label: "Experts", href: "/experts" },
-        { label: "Talk to us", href: "/talk-to-us" },
+        { label: "Talk to us", href: "/company/contact" },
       ],
     },
     {
       title: "Learn",
       links: [
         { label: "Datasets", href: "/datasets" },
-        { label: "Research", href: "/research" },
-        { label: "Benchmarks", href: "/research#benchmarks" },
-        { label: "Blog", href: "/blogs" },
+        { label: "Blogs", href: "/blogs" },
       ],
     },
     {

@@ -44,7 +44,10 @@ export function DatasetShowcase() {
               {summary.description}
             </p>
             <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4 font-mono text-xs text-muted-foreground">
-              <span>{dataset.tasks.length} public samples</span>
+              <span>
+                {dataset.tasks.length} public{" "}
+                {dataset.tasks.length === 1 ? "sample" : "samples"}
+              </span>
               <HugeiconsIcon
                 icon={ArrowUpRight01Icon}
                 size={16}

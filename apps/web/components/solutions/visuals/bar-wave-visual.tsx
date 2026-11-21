@@ -1,125 +1,224 @@
 "use client";
 
 import { SvgScene, type VisualProps } from "./svg-scene";
+import { getPickAndSortFrame, sortItems } from "./pick-and-sort";
 import s from "./svg-scenes.module.css";
+
+const phases = ["Reach", "Grasp", "Transfer", "Release"];
+
+function Ball({ color, label }: { color: string; label: string }) {
+  return (
+    <>
+      <circle r="10" fill={color} stroke="var(--background)" strokeWidth="2" />
+      <text
+        y="3.5"
+        textAnchor="middle"
+        style={{ fill: "var(--background)", fontSize: 10, fontWeight: 600 }}
+      >
+        {label}
+      </text>
+    </>
+  );
+}
+
+function PickAndSortDiagram({ elapsed }: { elapsed: number }) {
+  const frame = getPickAndSortFrame(elapsed);
+  const arm = `M${frame.shoulder.x} ${frame.shoulder.y}L${frame.elbow.x} ${frame.elbow.y}L${frame.wrist.x} ${frame.wrist.y}`;
+  const status = frame.resetting
+    ? "Replenish tray"
+    : frame.phase < 0
+      ? "Return home"
+      : phases[frame.phase];
+
+  return (
+    <>
+      <text x="24" y="30" className={s.label}>
+        PICK & SORT / DEMONSTRATION
+      </text>
+      <text x="456" y="51" textAnchor="end" className={s.meta}>
+        {String(frame.index + 1).padStart(2, "0")} / 03 · {status}
+      </text>
+
+      <rect
+        x="24"
+        y="68"
+        width="432"
+        height="192"
+        rx="12"
+        fill="var(--scene-blue-soft)"
+        stroke="var(--border)"
+      />
+      <text x="48" y="91" className={s.meta}>
+        INPUT TRAY
+      </text>
+      <text x="310" y="91" className={s.meta}>
+        SORTED OUTPUT
+      </text>
+      <path
+        d="M46 226H197L189 244H54Z"
+        fill="var(--background)"
+        stroke="var(--border-strong)"
+      />
+      {sortItems.map((item, index) => (
+        <g key={item.label}>
+          <ellipse
+            cx={item.sourceX}
+            cy="229"
+            rx="13"
+            ry="3"
+            fill="var(--border)"
+          />
+          <path
+            d={`M${item.binX - 23} 211v36q0 7 7 7h32q7 0 7-7v-36`}
+            fill="var(--background)"
+            stroke={item.color}
+            strokeWidth="2"
+          />
+          <ellipse
+            cx={item.binX}
+            cy="211"
+            rx="23"
+            ry="6"
+            stroke={item.color}
+            strokeWidth="2"
+          />
+          <text x={item.binX} y="273" textAnchor="middle" className={s.meta}>
+            {item.label}
+          </text>
+          <g
+            transform={`translate(${item.sourceX} 215)`}
+            opacity={frame.balls[index]!.tray}
+          >
+            <Ball color={item.color} label={item.label} />
+          </g>
+          <g
+            transform={`translate(${item.binX} ${frame.balls[index]!.y})`}
+            opacity={frame.balls[index]!.bin}
+          >
+            <Ball color={item.color} label={item.label} />
+          </g>
+        </g>
+      ))}
+
+      <path
+        d={`M${frame.item.sourceX} 215V130Q${frame.item.sourceX} 100 ${frame.item.sourceX + 30} 100H${frame.item.binX - 30}Q${frame.item.binX} 100 ${frame.item.binX} 130V190`}
+        stroke="var(--scene-orange)"
+        strokeWidth="1.5"
+        strokeDasharray="3 5"
+        strokeDashoffset={-frame.time / 60}
+        opacity={frame.phase === 2 ? 0.65 : 0.12}
+      />
+
+      <path
+        d="M222 245h36l9 13h-54Z"
+        fill="var(--background)"
+        stroke="var(--border-strong)"
+        strokeWidth="2"
+      />
+      <path
+        d={arm}
+        stroke="var(--background)"
+        strokeWidth="22"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d={arm}
+        stroke="var(--scene-blue)"
+        strokeWidth="13"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {[frame.shoulder, frame.elbow, frame.wrist].map((joint, index) => (
+        <circle
+          key={index}
+          cx={joint.x}
+          cy={joint.y}
+          r={index === 2 ? 7 : 10}
+          fill="var(--background)"
+          stroke="var(--scene-blue)"
+          strokeWidth="3"
+        />
+      ))}
+
+      {/* The payload and gripper share one transform: no simulated hovering. */}
+      <g
+        transform={`translate(${frame.wrist.x} ${frame.wrist.y})`}
+        data-gripper="true"
+      >
+        <path
+          d={`M0 7v5m-${frame.jaw} 0h${frame.jaw * 2}m-${frame.jaw * 2} 0v18h4m${frame.jaw * 2 - 4} -18v18h-4`}
+          className={s.blueLine}
+        />
+        {frame.carried && (
+          <g transform="translate(0 25)" data-payload="true">
+            <Ball color={frame.item.color} label={frame.item.label} />
+          </g>
+        )}
+      </g>
+
+      <text x="24" y="289" className={s.meta}>
+        EPISODE
+      </text>
+      <path
+        d="M96 285h20l8-5 12 10 12-15 12 10h34l8-5 12 10 12-15 12 10h34l8-5 12 10 12-15 12 10h34l8-5 12 10 12-15 12 10h18"
+        className={s.rule}
+      />
+      <circle
+        cx={96 + frame.progress * 336}
+        cy="285"
+        r="3"
+        fill={frame.item.color}
+        opacity={frame.resetting ? 0 : 1}
+      />
+      {phases.map((phase, index) => (
+        <g key={phase} data-phase={phase} data-active={frame.phase === index}>
+          <rect
+            x={24 + index * 110}
+            y="303"
+            width="102"
+            height="27"
+            rx="5"
+            fill={
+              frame.phase === index
+                ? "var(--scene-blue-soft)"
+                : "var(--background)"
+            }
+            stroke={
+              frame.phase === index ? "var(--scene-blue)" : "var(--border)"
+            }
+          />
+          <text
+            x={75 + index * 110}
+            y="321"
+            textAnchor="middle"
+            className={s.meta}
+            style={{
+              fill:
+                frame.phase === index
+                  ? "var(--scene-blue)"
+                  : "var(--muted-foreground)",
+              fontWeight: frame.phase === index ? 600 : 400,
+            }}
+          >
+            {phase}
+          </text>
+        </g>
+      ))}
+    </>
+  );
+}
 
 export function BarWaveVisual({ reduced }: VisualProps) {
   return (
     <SvgScene
       title="Human demonstrations → robot policies"
       reduced={reduced}
-      description="Illustrative robotic pick-and-place workspace. A robot arm follows a demonstrated trajectory between an object and a target. Aligned motion signals below represent an episode captured, curated, and evaluated for learning."
-      caption="Capture the motion. Verify the episode. Train and evaluate."
+      stages={["Demonstrate", "Sort", "Verify"]}
+      description="An eight-second robotic sorting demonstration. Three labeled balls on a tray are picked up in order and placed into matching blue, orange, and charcoal bins. The fingers close around each ball, which stays attached during lifting and transfer, then falls into its matching bin on release. Episode labels track each phase. The tray replenishes smoothly before the loop repeats."
+      caption="Reach. Grasp. Transfer. Release. One verifiable episode."
     >
-      <text x="24" y="34" className={s.label}>
-        PICK & PLACE / DEMONSTRATION
-      </text>
-      <path d="m52 208 179-76 202 81-178 79Z" className={s.softBlue} />
-      <path
-        d="m52 208 179-76 202 81-178 79Zm60-25 203 81m-144-106 203 81M112 232l179-76m-119 101 179-76"
-        className={s.rule}
-      />
-      <ellipse
-        cx="184"
-        cy="230"
-        rx="40"
-        ry="16"
-        fill="var(--background)"
-        stroke="var(--border-strong)"
-      />
-      <path
-        d="M160 227v-14c0-12 48-12 48 0v14"
-        fill="var(--background)"
-        stroke="var(--border-strong)"
-      />
-      <g className={s.robot}>
-        <path
-          d="m184 218 35-94 91 20"
-          stroke="var(--background)"
-          strokeWidth="23"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="m184 218 35-94 91 20"
-          stroke="var(--scene-blue)"
-          strokeWidth="14"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle
-          cx="184"
-          cy="218"
-          r="11"
-          fill="var(--background)"
-          stroke="var(--scene-blue)"
-          strokeWidth="3"
-        />
-        <circle
-          cx="219"
-          cy="124"
-          r="12"
-          fill="var(--background)"
-          stroke="var(--scene-blue)"
-          strokeWidth="3"
-        />
-        <circle
-          cx="310"
-          cy="144"
-          r="9"
-          fill="var(--background)"
-          stroke="var(--scene-blue)"
-          strokeWidth="3"
-        />
-        <path
-          d="M310 154v15m-11 0v13h5m17-13v13h-5m-17-13h22"
-          className={s.blueLine}
-        />
-      </g>
-      <path
-        d="M290 213Q338 125 391 203"
-        className={s.orangeLine}
-        strokeDasharray="4 5"
-      />
-      <path d="m384 201 8 4 2-9" className={s.orangeLine} />
-      <path
-        d="m276 208 15-7 15 7v19l-15 7-15-7Zm0 0 15 7 15-7m-15 7v19"
-        fill="var(--scene-orange-soft)"
-        stroke="var(--scene-orange)"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <ellipse
-        cx="391"
-        cy="220"
-        rx="22"
-        ry="9"
-        stroke="var(--scene-orange)"
-        strokeDasharray="3 3"
-      />
-      <text x="332" y="102" className={s.meta}>
-        Trajectory
-      </text>
-      <path d="M24 280H456" className={s.rule} />
-      <text x="24" y="305" className={s.meta}>
-        EPISODE
-      </text>
-      <path
-        d="M108 300h24c16 0 16-12 32-12s16 24 32 24 16-24 32-24 16 12 32 12h24c16 0 16-12 32-12s16 24 32 24h24"
-        className={`${s.blueLine} ${s.signal}`}
-      />
-      <text x="24" y="329" className={s.meta}>
-        Reach
-      </text>
-      <text x="160" y="329" className={s.meta}>
-        Grasp
-      </text>
-      <text x="282" y="329" className={s.meta}>
-        Transfer
-      </text>
-      <text x="412" y="329" textAnchor="end" className={s.meta}>
-        Release
-      </text>
+      {(elapsed) => <PickAndSortDiagram elapsed={elapsed} />}
     </SvgScene>
   );
 }

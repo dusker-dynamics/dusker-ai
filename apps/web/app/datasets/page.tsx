@@ -118,7 +118,7 @@ const comingSoon: CatalogItem[] = [
 ];
 
 function SampleLink({
-  href = "/talk-to-us",
+  href = "/company/contact",
   label = "Request samples",
 }: {
   href?: string;
@@ -193,7 +193,7 @@ export default function DatasetsPage() {
                 Explore datasets
               </Link>
               <Link
-                href="/talk-to-us"
+                href="/company/contact"
                 className="group inline-flex min-h-11 items-center gap-2 rounded-control font-mono text-xs text-primary-ink hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 Request custom data

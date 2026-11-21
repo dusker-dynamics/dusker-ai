@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -117,25 +117,7 @@ export function SiteHeader() {
         <span />
       </div>
       <div className="relative z-10 mx-auto flex h-[72px] w-full max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:justify-self-start"
-          aria-label="Dusker AI home"
-        >
-          <span className="grid size-8 place-items-center">
-            <Image
-              src="/brand/dusker-logo.png"
-              alt=""
-              width={30}
-              height={30}
-              className="brightness-0"
-              priority
-            />
-          </span>
-          <span className="font-wordmark text-lg font-medium uppercase tracking-[0.08em] text-foreground">
-            Dusker AI
-          </span>
-        </Link>
+        <BrandLogo />
 
         <nav
           aria-label="Primary navigation"

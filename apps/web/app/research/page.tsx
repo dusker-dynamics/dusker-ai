@@ -5,6 +5,8 @@ import {
   ChartHistogramIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { PostCard } from "@/components/blog/post-card";
+import { getPublishedPosts } from "@/lib/blog";
 import { createPageMetadata } from "@/lib/seo";
 import styles from "@/components/datasets/datasets.module.css";
 
@@ -42,6 +44,8 @@ const updates = [
 ] as const;
 
 export default function ResearchPage() {
+  const latestPosts = getPublishedPosts().slice(0, 3);
+
   return (
     <div
       className={`${styles.page} overflow-x-clip bg-background text-foreground`}
@@ -178,6 +182,11 @@ export default function ResearchPage() {
                 className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
               />
             </Link>
+          </div>
+          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {latestPosts.map((post) => (
+              <PostCard key={post.url} post={post} />
+            ))}
           </div>
         </section>
       </div>

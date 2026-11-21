@@ -1,6 +1,11 @@
 "use client";
 
-import { SvgScene, type VisualProps } from "./svg-scene";
+import {
+  SvgScene,
+  MotionPacket,
+  SceneResult,
+  type VisualProps,
+} from "./svg-scene";
 import s from "./svg-scenes.module.css";
 
 export function BenchmarkVisual({ reduced }: VisualProps) {
@@ -8,6 +13,7 @@ export function BenchmarkVisual({ reduced }: VisualProps) {
     <SvgScene
       title="A repeatable measurement system"
       reduced={reduced}
+      stages={["Tasks", "Execute", "Compare"]}
       description="Illustrative diagram. Three real-world tasks feed a shared evaluation harness, producing comparable baseline and candidate scores. Animated connections show task execution."
       caption="Same tasks. Same harness. A meaningful comparison."
     >
@@ -57,58 +63,69 @@ export function BenchmarkVisual({ reduced }: VisualProps) {
       <text x="232" y="184" textAnchor="middle" className={s.nodeTitle}>
         Harness
       </text>
-      <rect
-        x="320"
-        y="70"
-        width="136"
-        height="184"
-        rx="9"
-        className={s.panel}
+      <SceneResult>
+        <rect
+          x="320"
+          y="70"
+          width="136"
+          height="184"
+          rx="9"
+          className={s.panel}
+        />
+        <text x="336" y="98" className={s.meta}>
+          PASS@1
+        </text>
+        <text x="336" y="128" className={s.nodeTitle}>
+          Baseline
+        </text>
+        <rect
+          x="336"
+          y="141"
+          width="100"
+          height="7"
+          rx="3.5"
+          className={s.softOrange}
+        />
+        <rect
+          x="336"
+          y="141"
+          width="58"
+          height="7"
+          rx="3.5"
+          className={s.orangeFill}
+        />
+        <text x="336" y="183" className={s.nodeTitle}>
+          Candidate
+        </text>
+        <rect
+          x="336"
+          y="196"
+          width="100"
+          height="7"
+          rx="3.5"
+          className={s.softBlue}
+        />
+        <rect
+          x="336"
+          y="196"
+          width="84"
+          height="7"
+          rx="3.5"
+          className={`${s.blueFill} ${s.grow}`}
+        />
+        <text x="336" y="235" className={`${s.meta} ${s.blueText}`}>
+          Comparable scores
+        </text>
+      </SceneResult>
+      <MotionPacket
+        points={[
+          [144, 94],
+          [157, 94],
+          [157, 162],
+          [232, 162],
+          [320, 162],
+        ]}
       />
-      <text x="336" y="98" className={s.meta}>
-        PASS@1
-      </text>
-      <text x="336" y="128" className={s.nodeTitle}>
-        Baseline
-      </text>
-      <rect
-        x="336"
-        y="141"
-        width="100"
-        height="7"
-        rx="3.5"
-        className={s.softOrange}
-      />
-      <rect
-        x="336"
-        y="141"
-        width="58"
-        height="7"
-        rx="3.5"
-        className={s.orangeFill}
-      />
-      <text x="336" y="183" className={s.nodeTitle}>
-        Candidate
-      </text>
-      <rect
-        x="336"
-        y="196"
-        width="100"
-        height="7"
-        rx="3.5"
-        className={s.softBlue}
-      />
-      <rect
-        x="336"
-        y="196"
-        width="84"
-        height="7"
-        rx="3.5"
-        className={`${s.blueFill} ${s.grow}`}
-      />
-      <text x="336" y="235" className={`${s.meta} ${s.blueText}`}>
-        Comparable scores
-      </text>
       <path d="M24 286H456" className={s.rule} />
       <circle cx="32" cy="308" r="3" className={s.blueFill} />
       <text x="44" y="312" className={s.meta}>

@@ -19,7 +19,7 @@ export type NavigationEntry =
 
 export const primaryNavigationAction = {
   label: "Talk to us",
-  href: "/talk-to-us",
+  href: "/company/contact",
 } as const satisfies NavigationItem;
 
 export const navigation: readonly NavigationEntry[] = [
@@ -33,8 +33,7 @@ export const navigation: readonly NavigationEntry[] = [
     label: "Explore",
     items: [
       { label: "Datasets", href: "/datasets" },
-      { label: "Research", href: "/research#research" },
-      { label: "Benchmarks", href: "/research#benchmarks" },
+      { label: "Research", href: "/research" },
       { label: "Blogs", href: "/blogs" },
     ],
   },
@@ -53,4 +52,3 @@ export const navigation: readonly NavigationEntry[] = [
     ],
   },
 ] as const;
-

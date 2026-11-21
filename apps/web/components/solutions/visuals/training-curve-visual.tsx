@@ -1,6 +1,11 @@
 "use client";
 
-import { SvgScene, type VisualProps } from "./svg-scene";
+import {
+  SvgScene,
+  MotionPacket,
+  SceneResult,
+  type VisualProps,
+} from "./svg-scene";
 import s from "./svg-scenes.module.css";
 
 export function TrainingCurveVisual({ reduced }: VisualProps) {
@@ -8,28 +13,31 @@ export function TrainingCurveVisual({ reduced }: VisualProps) {
     <SvgScene
       title="Optimize for the tasks you haven’t seen"
       reduced={reduced}
+      stages={["Baseline", "Train", "Select checkpoint"]}
       description="Illustrative, not measured, learning curves. Training reward keeps rising while held-out reward peaks at checkpoint six, then declines. Checkpoint six is selected for its generalization rather than its training score."
       caption="Choose the checkpoint that generalizes, not just the best training score."
     >
       <text x="24" y="35" className={s.label}>
         NORMALIZED REWARD
       </text>
-      <rect
-        x="270"
-        y="48"
-        width="104"
-        height="24"
-        rx="12"
-        className={s.softBlue}
-      />
-      <text
-        x="322"
-        y="64"
-        textAnchor="middle"
-        className={`${s.meta} ${s.blueText}`}
-      >
-        Selected · 6
-      </text>
+      <SceneResult>
+        <rect
+          x="270"
+          y="48"
+          width="104"
+          height="24"
+          rx="12"
+          className={s.softBlue}
+        />
+        <text
+          x="322"
+          y="64"
+          textAnchor="middle"
+          className={`${s.meta} ${s.blueText}`}
+        >
+          Selected · 6
+        </text>
+      </SceneResult>
       {[
         { y: 88, label: "1.0" },
         { y: 164, label: "0.5" },
@@ -62,15 +70,33 @@ export function TrainingCurveVisual({ reduced }: VisualProps) {
         pathLength="1"
         className={`${s.blueLine} ${s.draw}`}
       />
-      <circle cx="322" cy="131" r="13" className={`${s.softBlue} ${s.pulse}`} />
-      <circle
-        cx="322"
-        cy="131"
-        r="5"
-        fill="var(--background)"
-        stroke="var(--scene-blue)"
-        strokeWidth="2"
+      <MotionPacket
+        points={[
+          [52, 231],
+          [98, 219],
+          [150, 191],
+          [218, 158],
+          [250, 146],
+          [293, 134],
+          [322, 131],
+        ]}
       />
+      <SceneResult>
+        <circle
+          cx="322"
+          cy="131"
+          r="13"
+          className={`${s.softBlue} ${s.pulse}`}
+        />
+        <circle
+          cx="322"
+          cy="131"
+          r="5"
+          fill="var(--background)"
+          stroke="var(--scene-blue)"
+          strokeWidth="2"
+        />
+      </SceneResult>
       {[
         { x: 52, label: "0" },
         { x: 142, label: "2" },

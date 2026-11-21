@@ -4,6 +4,8 @@ import {
   SvgScene,
   DiagramNode,
   CheckMark,
+  MotionPacket,
+  SceneResult,
   type VisualProps,
 } from "./svg-scene";
 import s from "./svg-scenes.module.css";
@@ -13,6 +15,7 @@ export function AgentRunVisual({ reduced }: VisualProps) {
     <SvgScene
       title="A workflow, not just a chatbot"
       reduced={reduced}
+      stages={["Request", "Authorize", "Record"]}
       description="An illustrative refund request moves through policy checks and scoped tools. A human approval gate authorizes the action, and the outcome is recorded in an audit trail."
       caption="Connect tools, enforce policy, and keep people in control."
     >
@@ -28,7 +31,7 @@ export function AgentRunVisual({ reduced }: VisualProps) {
         y={32}
         width={178}
         title="Policy checks"
-        subtitle="Eligible · customer-scoped"
+        subtitle="Eligible · scoped"
         accent
       />
       <path d="M202 64H278M367 96V130H240V154" className={s.wire} />
@@ -68,22 +71,45 @@ export function AgentRunVisual({ reduced }: VisualProps) {
         Evidence before action
       </text>
       <path d="M240 224V245H113V266M240 245H367V266" className={s.flow} />
-      <DiagramNode
-        x={24}
-        y={266}
-        width={178}
-        title="Execute refund"
-        subtitle="Approved tool action"
+      <MotionPacket
+        points={[
+          [202, 64],
+          [367, 64],
+          [367, 130],
+          [240, 130],
+          [240, 154],
+        ]}
+        start={1600}
+        end={3800}
       />
-      <DiagramNode
-        x={278}
-        y={266}
-        width={178}
-        title="Audit trail"
-        subtitle="Policy · approval · receipt"
+      <MotionPacket
+        points={[
+          [240, 224],
+          [240, 245],
+          [367, 245],
+          [367, 266],
+        ]}
+        start={3800}
+        end={5200}
       />
-      <CheckMark x={183} y={289} />
-      <CheckMark x={437} y={289} />
+      <SceneResult>
+        <DiagramNode
+          x={24}
+          y={266}
+          width={178}
+          title="Execute refund"
+          subtitle="Approved tool action"
+        />
+        <DiagramNode
+          x={278}
+          y={266}
+          width={178}
+          title="Audit trail"
+          subtitle="Policy · receipt"
+        />
+        <CheckMark x={183} y={289} />
+        <CheckMark x={437} y={289} />
+      </SceneResult>
     </SvgScene>
   );
 }

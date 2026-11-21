@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 import {
   ArrowRight01Icon,
@@ -24,22 +24,7 @@ export function SiteFooter() {
         <div className="min-h-[460px] overflow-hidden rounded-2xl bg-foreground p-7 text-background sm:p-10 lg:p-12">
           <div className="grid min-h-[364px] gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
             <div className="flex flex-col justify-end">
-              <Link
-                href="/"
-                className="inline-flex min-h-11 w-fit items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background"
-                aria-label={`${siteConfig.name} home`}
-              >
-                <Image
-                  src="/brand/dusker-logo.png"
-                  alt=""
-                  width={34}
-                  height={34}
-                  className="brightness-0 invert"
-                />
-                <span className="font-wordmark text-xl font-medium uppercase tracking-[0.1em]">
-                  {siteConfig.name}
-                </span>
-              </Link>
+              <BrandLogo inverse />
             </div>
 
             <div className="flex flex-col justify-between gap-12">
@@ -98,6 +83,14 @@ export function SiteFooter() {
                 <p className="mt-5 text-xs leading-6 text-background/60">
                   © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
                 </p>
+                <nav aria-label="Legal" className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+                  <Link href="/privacy-policy" className="inline-flex min-h-11 items-center rounded-control text-xs text-background/70 underline-offset-4 hover:text-background hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background">
+                    Privacy policy
+                  </Link>
+                  <Link href="/terms-of-service" className="inline-flex min-h-11 items-center rounded-control text-xs text-background/70 underline-offset-4 hover:text-background hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background">
+                    Terms of service
+                  </Link>
+                </nav>
               </div>
             </div>
           </div>

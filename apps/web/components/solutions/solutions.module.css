@@ -67,6 +67,64 @@
   background: var(--surface-raised);
 }
 
+/* Size the diagram, not a nested scroll area. Text and actions retain their
+   natural height while the SVG uses the remaining space below the header. */
+@media (min-width: 1024px) {
+  /* Hold both columns for a short reading interval after the final service.
+     Matching sticky footprints make the card and preview leave together. */
+  .serviceList::after {
+    content: "";
+    display: block;
+    height: 160px;
+    pointer-events: none;
+  }
+
+  .serviceList > li:last-child {
+    position: sticky;
+    top: 96px;
+    min-height: min(calc(100svh - 120px), 800px);
+    align-self: start;
+    z-index: 1;
+  }
+
+  .desktopPreview {
+    height: min(calc(100svh - 120px), 800px);
+  }
+
+  .desktopPreview .visual {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .desktopPreview .visual > :first-child,
+  .desktopPreview .previewFooter {
+    flex-shrink: 0;
+  }
+
+  .desktopPreview .visualCanvas {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .desktopPreview .visualCanvas > figure {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .desktopPreview .visualCanvas > figure > :not(svg) {
+    flex-shrink: 0;
+  }
+
+  .desktopPreview .visualCanvas > figure > svg {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
 .step {
   position: relative;
   isolation: isolate;

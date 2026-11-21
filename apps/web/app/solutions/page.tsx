@@ -50,7 +50,7 @@ export default function SolutionsPage() {
                 reliable as your workflows change.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-                <Link href="/talk-to-us" className={actionClass}>
+                <Link href="/company/contact" className={actionClass}>
                   Find your starting point
                   <HugeiconsIcon
                     icon={ArrowUpRight01Icon}
@@ -258,7 +258,7 @@ export default function SolutionsPage() {
               Bring your workflow, current results, or a failure you can’t
               explain. We’ll help identify the next useful step.
             </p>
-            <Link href="/talk-to-us" className={`${actionClass} mt-6`}>
+            <Link href="/company/contact" className={`${actionClass} mt-6`}>
               Talk to our team
               <HugeiconsIcon
                 icon={ArrowUpRight01Icon}

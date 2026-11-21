@@ -1,24 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Ascii } from "ascii.rest/react";
-import * as cloudSea from "@/components/cloud-sea";
+import { HeroArtwork } from "./hero-artwork";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
-const motionQuery = "(prefers-reduced-motion: reduce)";
-const getReducedMotion = () => window.matchMedia(motionQuery).matches;
-const getServerReducedMotion = () => true;
-
-function subscribeReducedMotion(onChange: () => void) {
-  const media = window.matchMedia(motionQuery);
+const mobileQuery = "(max-width: 767px)";
+const getMobile = () => window.matchMedia(mobileQuery).matches;
+const getServerMobile = () => true;
+function subscribeMobile(onChange: () => void) {
+  const media = window.matchMedia(mobileQuery);
   media.addEventListener("change", onChange);
   return () => media.removeEventListener("change", onChange);
 }
 
 export function HeroAscii() {
-  const reducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotion,
-    getServerReducedMotion,
+  const reducedMotion = useReducedMotion();
+  // A new system preference cancels any previous manual playback override.
+  return (
+    <HeroAsciiPlayer
+      key={String(reducedMotion)}
+      reducedMotion={reducedMotion}
+    />
+  );
+}
+
+function HeroAsciiPlayer({ reducedMotion }: { reducedMotion: boolean }) {
+  const mobile = useSyncExternalStore(
+    subscribeMobile,
+    getMobile,
+    getServerMobile,
   );
   const [playback, setPlayback] = useState<boolean | null>(null);
   const [visible, setVisible] = useState(false);
@@ -42,20 +52,42 @@ export function HeroAscii() {
   }, []);
 
   return (
-    <div ref={ref} className="absolute inset-0">
-      <Ascii
-        piece={cloudSea}
-        options={{ fps: playing ? 15 : 0, motion: playback === true }}
-        label="An animated coral-orange halftone sun above blue dusk clouds"
-        className="absolute inset-x-0 top-1/2 -translate-y-1/2"
-        style={{ width: "100%", margin: 0 }}
+    <div
+      ref={ref}
+      className="absolute inset-0"
+      data-hero-playing={playing}
+      data-reduced={reducedMotion}
+    >
+      <HeroArtwork
+        enabled={!reducedMotion || playback === true}
+        playing={playing}
+        mobile={mobile}
+        motion={playback === true}
       />
       <button
         type="button"
         onClick={() => setPlayback(!requestedPlayback)}
-        className="absolute bottom-4 right-4 inline-flex min-h-11 items-center rounded-control border border-background/30 bg-foreground/90 px-4 font-mono text-xs text-background transition-colors hover:bg-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background"
+        aria-label={requestedPlayback ? "Pause animation" : "Play animation"}
+        title={requestedPlayback ? "Pause animation" : "Play animation"}
+        aria-pressed={!requestedPlayback}
+        className="absolute bottom-3 right-3 inline-flex size-11 cursor-pointer items-center justify-center rounded-control border border-background/30 bg-foreground/90 text-background transition-colors hover:bg-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background motion-reduce:transition-none sm:bottom-4 sm:right-4"
       >
-        {requestedPlayback ? "Pause animation" : "Play animation"}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d={
+              requestedPlayback
+                ? "M4 3h3v10H4zm5 0h3v10H9z"
+                : "M4 2.5 13 8l-9 5.5Z"
+            }
+          />
+        </svg>
       </button>
     </div>
   );

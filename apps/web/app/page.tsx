@@ -45,8 +45,8 @@ export default function HomePage() {
                 rigorous evaluation, and engineering that closes the gaps.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href="/talk-to-us" className={actionClass}>
-                  Build with us{" "}
+                <Link href="/company/contact?service=evaluation" className={actionClass}>
+                  Request an evaluation{" "}
                   <HugeiconsIcon
                     icon={ArrowUpRight01Icon}
                     size={16}
@@ -72,15 +72,6 @@ export default function HomePage() {
         >
           <div className="relative h-[240px] overflow-hidden sm:h-[340px] lg:h-[400px]">
             <HeroAscii />
-            <div
-              className={`${styles.heroNote} pointer-events-none`}
-              aria-hidden="true"
-            >
-              <span>
-                <span className={styles.heroDot} />A clearer horizon for AI
-              </span>
-              <span>DSK / 001</span>
-            </div>
           </div>
         </figure>
 
@@ -192,7 +183,7 @@ export default function HomePage() {
               </p>
             </div>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
-              <Link href="/talk-to-us" className={actionClass}>
+              <Link href="/company/contact" className={actionClass}>
                 Talk to our team{" "}
                 <HugeiconsIcon
                   icon={ArrowUpRight01Icon}

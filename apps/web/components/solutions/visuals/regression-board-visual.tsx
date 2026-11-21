@@ -1,6 +1,12 @@
 "use client";
 
-import { SvgScene, CheckMark, type VisualProps } from "./svg-scene";
+import {
+  SvgScene,
+  CheckMark,
+  MotionPacket,
+  SceneResult,
+  type VisualProps,
+} from "./svg-scene";
 import s from "./svg-scenes.module.css";
 
 const suites = ["Tool use", "Reasoning", "Retrieval", "Browser"];
@@ -10,6 +16,7 @@ export function RegressionBoardVisual({ reduced }: VisualProps) {
     <SvgScene
       title="Every release earns its way out"
       reduced={reduced}
+      stages={["Build", "Run suites", "Gate rollout"]}
       description="Illustrative release matrix. Tool use, reasoning, retrieval, and browser suites are compared across four builds. A browser regression in the candidate blocks rollout rather than silently reaching production."
       caption="Compare releases. Catch regressions. Hold the rollout."
     >
@@ -61,21 +68,40 @@ export function RegressionBoardVisual({ reduced }: VisualProps) {
         </g>
       ))}
       <path d="M400 266V288H302" className={s.flow} />
-      <rect
-        x="24"
-        y="286"
-        width="432"
-        height="40"
-        rx="8"
-        className={s.softOrange}
+      <MotionPacket
+        points={[
+          [400, 76],
+          [400, 107],
+          [400, 151],
+          [400, 195],
+          [400, 239],
+          [400, 288],
+          [302, 288],
+        ]}
+        warning
       />
-      <circle cx="44" cy="306" r="4" className={`${s.orangeFill} ${s.pulse}`} />
-      <text x="58" y="311" className={s.nodeTitle}>
-        Rollout held
-      </text>
-      <text x="442" y="310" textAnchor="end" className={s.meta}>
-        Browser · repeated submit
-      </text>
+      <SceneResult>
+        <rect
+          x="24"
+          y="286"
+          width="432"
+          height="40"
+          rx="8"
+          className={s.softOrange}
+        />
+        <circle
+          cx="44"
+          cy="306"
+          r="4"
+          className={`${s.orangeFill} ${s.pulse}`}
+        />
+        <text x="58" y="311" className={s.nodeTitle}>
+          Rollout held
+        </text>
+        <text x="442" y="310" textAnchor="end" className={s.meta}>
+          Browser · repeated submit
+        </text>
+      </SceneResult>
     </SvgScene>
   );
 }

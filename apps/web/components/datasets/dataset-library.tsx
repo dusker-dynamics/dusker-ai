@@ -81,7 +81,7 @@ export function DatasetLibrary({ datasets }: { datasets: LibraryDataset[] }) {
               {dataset.description}
             </p>
             <Link
-              href="/talk-to-us"
+              href="/company/contact"
               className="group mt-auto inline-flex min-h-8 w-fit items-center gap-2 rounded-control border border-border-strong bg-background/80 px-3 font-mono text-xs font-medium text-primary-ink transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:border-primary focus-visible:bg-primary focus-visible:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
             >
               <span>

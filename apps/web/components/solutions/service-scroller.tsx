@@ -8,7 +8,7 @@ import {
   ArrowUpRight01Icon,
   CheckIcon,
 } from "@hugeicons/core-free-icons";
-import { useReducedMotion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { BenchmarkVisual } from "./visuals/benchmark-visual";
 import { EvalReportVisual } from "./visuals/eval-report-visual";
 import { AgentRunVisual } from "./visuals/agent-run-visual";
@@ -151,8 +151,8 @@ function ServicePreview({
           ))}
         </ul>
         <Link
-          href="/talk-to-us"
-          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-control font-mono text-xs text-primary-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          href={`/company/contact?service=${service.id}`}
+          className="mt-3 inline-flex min-h-8 items-center gap-2 rounded-control bg-primary px-3 py-1.5 font-mono text-xs text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none [@media(pointer:coarse)]:min-h-11"
         >
           Discuss this service<span className="sr-only">: {service.title}</span>
           <HugeiconsIcon
@@ -166,10 +166,37 @@ function ServicePreview({
   );
 }
 
+function scrollToServiceRow(
+  row: HTMLLIElement | null | undefined,
+  container: HTMLDivElement | null,
+  behavior: ScrollBehavior,
+) {
+  if (!row || !container) return;
+  const panelHeight = Math.min(window.innerHeight - 120, 800);
+  const bottomPadding = Number.parseFloat(
+    getComputedStyle(container).paddingBottom,
+  );
+  const stickyLimit =
+    container.getBoundingClientRect().bottom +
+    window.scrollY -
+    bottomPadding -
+    panelHeight -
+    96;
+  window.scrollTo({
+    top: Math.min(
+      row.getBoundingClientRect().top + window.scrollY - 112,
+      stickyLimit,
+    ),
+    behavior,
+  });
+}
+
 export function ServiceScroller() {
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
   const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const explicitSelection = useRef(false);
   const current = services[active]!;
 
   useEffect(() => {
@@ -179,54 +206,99 @@ export function ServiceScroller() {
         (service) => `#${service.id}` === window.location.hash,
       );
       if (index < 0) return;
+      explicitSelection.current = true;
       setActive(index);
       if (desktop.matches) {
-        rowRefs.current[index]?.scrollIntoView({ block: "center" });
+        scrollToServiceRow(
+          rowRefs.current[index],
+          scrollerRef.current,
+          "instant",
+        );
       }
     };
     selectHash();
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!desktop.matches) return;
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActive(Number(entry.target.getAttribute("data-index")));
-          }
-        }
-      },
-      { rootMargin: "-35% 0px -45% 0px" },
-    );
-    rowRefs.current.forEach((row) => row && observer.observe(row));
+    let scrollFrame = 0;
+    const updateFromScroll = () => {
+      cancelAnimationFrame(scrollFrame);
+      scrollFrame = requestAnimationFrame(() => {
+        if (!desktop.matches || explicitSelection.current) return;
+        let index = 0;
+        rowRefs.current.forEach((row, rowIndex) => {
+          if (row && row.getBoundingClientRect().top <= 160) index = rowIndex;
+        });
+        setActive(index);
+      });
+    };
+    window.addEventListener("scroll", updateFromScroll, { passive: true });
+    window.addEventListener("resize", updateFromScroll);
+
+    // A click must not be replaced by scrollspy during its own auto-scroll.
+    // Resume automatic selection when the visitor starts scrolling again.
+    const resumeScrollSelection = () => {
+      explicitSelection.current = false;
+    };
+    const resumeOnScrollKey = (event: KeyboardEvent) => {
+      if (
+        [
+          "ArrowDown",
+          "ArrowUp",
+          "PageDown",
+          "PageUp",
+          "Home",
+          "End",
+          " ",
+        ].includes(event.key)
+      ) {
+        resumeScrollSelection();
+      }
+    };
+    window.addEventListener("wheel", resumeScrollSelection, { passive: true });
+    window.addEventListener("touchstart", resumeScrollSelection, {
+      passive: true,
+    });
+    window.addEventListener("pointerdown", resumeScrollSelection);
+    window.addEventListener("keydown", resumeOnScrollKey);
 
     window.addEventListener("hashchange", selectHash);
     window.addEventListener("popstate", selectHash);
     return () => {
-      observer.disconnect();
+      cancelAnimationFrame(scrollFrame);
+      window.removeEventListener("scroll", updateFromScroll);
+      window.removeEventListener("resize", updateFromScroll);
+      window.removeEventListener("wheel", resumeScrollSelection);
+      window.removeEventListener("touchstart", resumeScrollSelection);
+      window.removeEventListener("pointerdown", resumeScrollSelection);
+      window.removeEventListener("keydown", resumeOnScrollKey);
       window.removeEventListener("hashchange", selectHash);
       window.removeEventListener("popstate", selectHash);
     };
   }, []);
 
   const select = (index: number) => {
+    explicitSelection.current = true;
     setActive(index);
     window.history.replaceState(null, "", `#${services[index]!.id}`);
     if (window.matchMedia("(min-width: 1024px)").matches) {
-      rowRefs.current[index]?.scrollIntoView({
-        behavior: reduced ? "auto" : "smooth",
-        block: "center",
-      });
+      scrollToServiceRow(
+        rowRefs.current[index],
+        scrollerRef.current,
+        reduced ? "instant" : "smooth",
+      );
     }
   };
 
   return (
-    <div className="grid items-start gap-6 pb-16 sm:pb-24 lg:grid-cols-[1fr_1.08fr] lg:gap-8">
+    <div
+      ref={scrollerRef}
+      className="grid items-start gap-6 pb-16 sm:pb-24 lg:grid-cols-[1fr_1.08fr] lg:gap-8"
+    >
       <p role="status" className="sr-only">
         Selected service: {current.title}
       </p>
       <ol
         aria-label="Choose a service to preview"
-        className="grid min-w-0 gap-3"
+        className={`${styles.serviceList} grid min-w-0 gap-3`}
       >
         {services.map((service, index) => (
           <li
@@ -287,8 +359,7 @@ export function ServiceScroller() {
           role="region"
           aria-label={`Service preview: ${current.title}`}
           data-service={current.id}
-          tabIndex={0}
-          className="max-h-[calc(100svh-7.5rem)] overflow-y-auto rounded-panel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className={styles.desktopPreview}
         >
           <ServicePreview service={current} reduced={reduced} />
         </div>

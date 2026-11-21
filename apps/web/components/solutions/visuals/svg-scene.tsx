@@ -1,9 +1,73 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { sortLoopDuration } from "./pick-and-sort";
 import styles from "./svg-scenes.module.css";
 
 export type VisualProps = { reduced: boolean | null };
+
+const SceneClock = createContext({ elapsed: 0, reduced: true });
+
+function ease(value: number) {
+  const t = Math.max(0, Math.min(1, value));
+  return t * t * (3 - 2 * t);
+}
+
+export function SceneResult({ children }: { children: ReactNode }) {
+  const { elapsed, reduced } = useContext(SceneClock);
+  const opacity = reduced
+    ? 1
+    : 0.18 +
+      0.82 * ease((elapsed - 5200) / 600) * ease((8000 - elapsed) / 600);
+  return (
+    <g opacity={opacity} data-scene-result="true">
+      {children}
+    </g>
+  );
+}
+
+export function MotionPacket({
+  points,
+  start = 1600,
+  end = 5200,
+  warning = false,
+}: {
+  points: readonly (readonly [number, number])[];
+  start?: number;
+  end?: number;
+  warning?: boolean;
+}) {
+  const { elapsed, reduced } = useContext(SceneClock);
+  const progress = ease((elapsed - start) / (end - start));
+  const segment = Math.min(
+    Math.floor(progress * (points.length - 1)),
+    points.length - 2,
+  );
+  const local = progress * (points.length - 1) - segment;
+  const from = points[segment]!;
+  const to = points[segment + 1]!;
+  return (
+    <circle
+      cx={from[0] + (to[0] - from[0]) * local}
+      cy={from[1] + (to[1] - from[1]) * local}
+      r="4.5"
+      fill={warning ? "var(--scene-orange)" : "var(--scene-blue)"}
+      stroke="var(--background)"
+      strokeWidth="2"
+      opacity={!reduced && elapsed >= start && elapsed < end ? 1 : 0}
+      data-motion-packet="true"
+    />
+  );
+}
 
 export function SvgScene({
   title,
@@ -11,16 +75,36 @@ export function SvgScene({
   caption,
   reduced,
   children,
+  stages = ["Input", "Action", "Result"],
 }: VisualProps & {
   title: string;
   description: string;
   caption: string;
-  children: ReactNode;
+  children: ReactNode | ((elapsed: number) => ReactNode);
+  stages?: readonly [string, string, string];
 }) {
   const id = useId().replaceAll(":", "");
   const ref = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [elapsed, setElapsed] = useState(0);
+  const clock = useRef(0);
+  const running = visible && pageVisible && reduced === false && !paused;
+
+  useEffect(() => {
+    if (!running) return;
+    let request = 0;
+    let previous: number | undefined;
+    const tick = (now: number) => {
+      if (previous !== undefined) clock.current += Math.min(now - previous, 64);
+      previous = now;
+      setElapsed(clock.current % sortLoopDuration);
+      request = requestAnimationFrame(tick);
+    };
+    request = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(request);
+  }, [running]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -28,19 +112,35 @@ export function SvgScene({
       { threshold: 0.15 },
     );
     if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    const onVisibility = () => setPageVisible(!document.hidden);
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   return (
     <figure
       ref={ref}
       className={styles.scene}
-      data-running={visible && reduced === false && !paused}
+      data-running={running}
       data-reduced={reduced !== false}
+      data-duration={sortLoopDuration}
+      data-stage={
+        elapsed < 1600 ? "input" : elapsed < 5200 ? "action" : "result"
+      }
+      style={{ "--scene-time": `${elapsed}ms` } as CSSProperties}
     >
       <div className={styles.toolbar}>
         <p>{title}</p>
-        <span className={styles.example}>Illustrative</span>
+        <span className={styles.example}>
+          Illustrative
+          {reduced === false
+            ? ` · ${stages[elapsed < 1600 ? 0 : elapsed < 5200 ? 1 : 2]}`
+            : ""}
+        </span>
       </div>
       <svg
         viewBox="0 0 480 340"
@@ -67,7 +167,11 @@ export function SvgScene({
           </pattern>
         </defs>
         <rect width="480" height="340" fill={`url(#${id}-grid)`} />
-        {children}
+        <SceneClock.Provider value={{ elapsed, reduced: reduced !== false }}>
+          {typeof children === "function"
+            ? children(reduced !== false ? 0 : elapsed)
+            : children}
+        </SceneClock.Provider>
       </svg>
       <figcaption className={styles.caption}>
         <p>{caption}</p>

@@ -1,6 +1,12 @@
 "use client";
 
-import { SvgScene, CheckMark, type VisualProps } from "./svg-scene";
+import {
+  SvgScene,
+  CheckMark,
+  MotionPacket,
+  SceneResult,
+  type VisualProps,
+} from "./svg-scene";
 import s from "./svg-scenes.module.css";
 
 export function EvalReportVisual({ reduced }: VisualProps) {
@@ -8,6 +14,7 @@ export function EvalReportVisual({ reduced }: VisualProps) {
     <SvgScene
       title="From trace to explanation"
       reduced={reduced}
+      stages={["Trace", "Review", "Explain"]}
       description="An illustrative delivery-address task is reviewed against evidence-linked criteria. The tool call and saved address pass; an incomplete response is flagged for human review."
       caption="See what failed, the evidence, and where to intervene."
     >
@@ -79,17 +86,28 @@ export function EvalReportVisual({ reduced }: VisualProps) {
         className={`${s.blueLine} ${s.scan}`}
         opacity="0.18"
       />
-      <rect
-        x="100"
-        y="296"
-        width="280"
-        height="30"
-        rx="15"
-        className={s.softOrange}
+      <MotionPacket
+        points={[
+          [124, 86],
+          [124, 108],
+          [240, 108],
+          [350, 108],
+          [350, 128],
+        ]}
       />
-      <text x="240" y="316" textAnchor="middle" className={s.meta}>
-        Human review · missing order reference
-      </text>
+      <SceneResult>
+        <rect
+          x="100"
+          y="296"
+          width="280"
+          height="30"
+          rx="15"
+          className={s.softOrange}
+        />
+        <text x="240" y="316" textAnchor="middle" className={s.meta}>
+          Human review · missing order reference
+        </text>
+      </SceneResult>
     </SvgScene>
   );
 }

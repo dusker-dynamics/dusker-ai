@@ -21,7 +21,7 @@ const destinations = [
     label: "Expert network",
     title: "Built on human expertise.",
     description:
-      "A global network of specialists shaping better models and outcomes.",
+      "Specialist knowledge shaping better models and outcomes.",
     href: "/experts",
     action: "Meet the network",
     Visual: NetworkVisual,
@@ -68,6 +68,23 @@ export function ExploreBento() {
                 <p className="mb-6 mt-3 text-sm leading-6 text-muted-foreground">
                   {description}
                 </p>
+                {href === "/experts" ? (
+                  <dl className="mb-6 grid grid-cols-2 gap-4 border-y border-border py-5">
+                    {[
+                      { value: "100+", label: "Experts" },
+                      { value: "7+", label: "Domains" },
+                    ].map((stat) => (
+                      <div key={stat.label} className="flex flex-col">
+                        <dt className="mt-2 font-mono text-xs text-muted-foreground">
+                          {stat.label}
+                        </dt>
+                        <dd className="order-first text-3xl font-medium tracking-[-0.035em] text-primary-ink tabular-nums">
+                          {stat.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
                 <span className="mt-auto inline-flex min-h-8 w-fit items-center gap-2 rounded-control border border-border-strong bg-background px-3 py-1.5 font-mono text-xs text-primary-ink transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground group-focus-visible:border-primary group-focus-visible:bg-primary group-focus-visible:text-primary-foreground motion-reduce:transition-none">
                   {action}
                   <HugeiconsIcon

@@ -13,6 +13,9 @@
   );
   color: var(--foreground);
   background: var(--background);
+  --scene-duration: 8s;
+  --scene-easing: cubic-bezier(0.333333, 0, 0.666667, 1);
+  animation: sceneEnter 280ms ease-out both;
 }
 
 .toolbar {
@@ -99,7 +102,7 @@
 .flow {
   stroke: var(--scene-blue);
   stroke-dasharray: 4 8;
-  animation: flow 3s linear infinite;
+  animation: flow var(--scene-duration) var(--scene-easing) infinite;
 }
 .blueLine {
   fill: none;
@@ -146,26 +149,25 @@
 .grow {
   transform-box: fill-box;
   transform-origin: left center;
-  animation: grow 6s ease-in-out infinite;
+  animation: grow var(--scene-duration) var(--scene-easing) infinite;
 }
 .draw {
   stroke-dasharray: 1;
-  animation: draw 7s ease-in-out infinite;
+  animation: draw var(--scene-duration) var(--scene-easing) infinite;
 }
 .pulse {
   transform-box: fill-box;
   transform-origin: center;
-  animation: pulse 4s ease-in-out infinite;
+  animation: pulse var(--scene-duration) var(--scene-easing) infinite;
 }
 .scan {
-  animation: scan 7s ease-in-out infinite;
+  animation: scan var(--scene-duration) var(--scene-easing) infinite;
 }
-.robot {
-  transform-origin: 184px 222px;
-  animation: robot 8s ease-in-out infinite;
-}
-.signal {
-  animation: signal 5s ease-in-out infinite;
+/* Scrub every CSS effect from the same clock as moving objects and results.
+   Pausing, scrolling off-screen, and hidden tabs freeze the entire episode. */
+.scene :is(.flow, .grow, .draw, .pulse, .scan) {
+  animation-delay: calc(-1 * var(--scene-time, 0ms));
+  animation-play-state: paused;
 }
 .caption {
   display: flex;
@@ -210,8 +212,16 @@
 }
 
 @keyframes flow {
-  to {
+  0%,
+  20%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.3;
+  }
+  65%,
+  95% {
     stroke-dashoffset: -48;
+    opacity: 1;
   }
 }
 @keyframes grow {
@@ -219,8 +229,8 @@
   100% {
     transform: scaleX(0.75);
   }
-  35%,
-  80% {
+  65%,
+  95% {
     transform: scaleX(1);
   }
 }
@@ -229,8 +239,8 @@
   100% {
     stroke-dashoffset: 0.65;
   }
-  40%,
-  85% {
+  65%,
+  95% {
     stroke-dashoffset: 0;
   }
 }
@@ -254,29 +264,17 @@
     transform: translateY(68px);
   }
 }
-@keyframes robot {
-  0%,
-  15%,
-  100% {
-    transform: rotate(-8deg);
+@keyframes sceneEnter {
+  from {
+    opacity: 0;
   }
-  45%,
-  65% {
-    transform: rotate(12deg);
-  }
-}
-@keyframes signal {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-  40%,
-  80% {
+  to {
     opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .scene,
   .scene * {
     animation: none !important;
   }

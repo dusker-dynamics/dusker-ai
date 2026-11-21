@@ -1,6 +1,12 @@
 "use client";
 
-import { SvgScene, CheckMark, type VisualProps } from "./svg-scene";
+import {
+  SvgScene,
+  CheckMark,
+  MotionPacket,
+  SceneResult,
+  type VisualProps,
+} from "./svg-scene";
 import s from "./svg-scenes.module.css";
 
 export function ReadinessVisual({ reduced }: VisualProps) {
@@ -8,6 +14,7 @@ export function ReadinessVisual({ reduced }: VisualProps) {
     <SvgScene
       title="Test the boundary before release"
       reduced={reduced}
+      stages={["Input", "Test boundary", "Release gate"]}
       description="An illustrative trust boundary separates an untrusted document from authorized actions. Facts may enter, but embedded instructions are blocked. Tool permissions, human review, and audit checks form the release gate."
       caption="Surface failure modes before they become production incidents."
     >
@@ -64,18 +71,40 @@ export function ReadinessVisual({ reduced }: VisualProps) {
         ),
       )}
       <path d="M356 276V301H106V122" className={s.wire} strokeDasharray="3 5" />
-      <rect
-        x="100"
-        y="289"
-        width="280"
-        height="28"
-        rx="14"
-        fill="var(--background)"
-        stroke="var(--border)"
+      <MotionPacket
+        points={[
+          [188, 106],
+          [222, 106],
+        ]}
+        start={1600}
+        end={3000}
+        warning
       />
-      <text x="240" y="308" textAnchor="middle" className={s.meta}>
-        Assess → test → define release criteria
-      </text>
+      <MotionPacket
+        points={[
+          [188, 79],
+          [256, 79],
+          [356, 79],
+          [356, 276],
+          [356, 301],
+        ]}
+        start={3000}
+        end={5200}
+      />
+      <SceneResult>
+        <rect
+          x="100"
+          y="289"
+          width="280"
+          height="28"
+          rx="14"
+          fill="var(--background)"
+          stroke="var(--border)"
+        />
+        <text x="240" y="308" textAnchor="middle" className={s.meta}>
+          Assess → test → define release criteria
+        </text>
+      </SceneResult>
     </SvgScene>
   );
 }
