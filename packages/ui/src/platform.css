@@ -22,6 +22,25 @@
   letter-spacing: 0.015em;
   white-space: nowrap;
 }
+
+.platform-mark { overflow: visible; transform: translateY(var(--logo-rise, 0px)) rotate(var(--logo-tilt, 0deg)); transition: transform 220ms cubic-bezier(.2,.8,.2,1); }
+.platform-mark path { transform-box: fill-box; transform-origin: center; --fragment-x: -240px; --fragment-y: 120px; --fragment-turn: -12deg; }
+.platform-mark path:nth-child(even) { --fragment-x: 180px; --fragment-y: -160px; --fragment-turn: 12deg; }
+.platform-mark path:nth-child(3n) { animation-delay: 42ms; }
+.platform-mark path:nth-child(4n) { animation-delay: 84ms; }
+@media (prefers-reduced-motion: no-preference) {
+  a:focus-visible .platform-mark path:not(:nth-child(3)) { animation: platform-resolve 720ms cubic-bezier(.22,1,.36,1) both; }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover .platform-mark path:not(:nth-child(3)), .platform-brand:hover .platform-mark path:not(:nth-child(3)) { animation: platform-resolve 720ms cubic-bezier(.22,1,.36,1) both; }
+  }
+}
+@keyframes platform-resolve {
+  0%, 100% { transform: translate(0,0) rotate(0); }
+  28% { transform: translate(var(--fragment-x),var(--fragment-y)) rotate(var(--fragment-turn)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-mark { transform: none; transition: none; }
+}
 .platform-wash {
   background-image: radial-gradient(ellipse at 100% 0%,
     color-mix(in srgb, var(--brand-blue) 12%, transparent),

@@ -5,10 +5,10 @@ import { getCurrentProfile } from "@/services/auth.service";
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const profile = await getCurrentProfile();
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="experts-ambient flex min-h-svh flex-col">
       <a href="#public-content" className="skip-link">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-border bg-background">
-        <div className="mx-auto flex min-h-20 w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-8">
+      <header className="sticky top-0 z-30 border-b border-border/50 bg-transparent backdrop-blur-md">
+        <div className="mx-auto flex min-h-20 w-full max-w-[1320px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-2 sm:px-8 lg:px-10">
           <Link href="/" aria-label="Dusker home" className="inline-flex">
             <DuskerBrand />
           </Link>

@@ -3,6 +3,24 @@
 @import "../../../packages/ui/src/platform.css";
 @source "../../../packages/ui/src";
 
+/* Matches web's site-shell and datasets.libraryCard treatments. */
+.experts-ambient { position: relative; isolation: isolate; }
+.experts-ambient::before, .experts-ambient::after { content: ""; position: fixed; z-index: -1; top: 0; right: 0; width: min(1100px, 100%); height: 680px; pointer-events: none; }
+.experts-ambient::before { background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--brand-deep-blue) 34%, transparent), color-mix(in srgb, var(--brand-blue) 22%, transparent) 22%, color-mix(in srgb, var(--brand-coral) 17%, transparent) 43%, color-mix(in srgb, var(--brand-peach) 13%, transparent) 55%, transparent 72%); mask-image: linear-gradient(to bottom, black 25%, transparent); }
+.experts-ambient::after { background: radial-gradient(circle, var(--brand-blue) .55px, transparent .8px) 0 0 / 4px 4px; mask-image: radial-gradient(circle at 100% 0%, black, transparent 67%), linear-gradient(to bottom, black 25%, transparent); mask-composite: intersect; opacity: .3; }
+.discovery-card { position: relative; isolation: isolate; transition: border-color 220ms ease; }
+.discovery-card::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, var(--brand-blue) 18%, transparent) 8px 9px); mask-image: radial-gradient(ellipse at bottom right, black, transparent 65%); opacity: .27; transition: opacity 220ms ease; }
+.discovery-card:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--brand-blue) 35%, var(--border)); }
+.discovery-card:is(:hover, :focus-within)::before { opacity: .4; }
+.experts-action { --action-progress: 0; position: relative; }
+.experts-action::before, .experts-action::after { content: ""; position: absolute; right: 1rem; pointer-events: none; background: currentColor; }
+.experts-action::before { bottom: .375rem; left: 1rem; height: 1px; opacity: .4; transform: scaleX(var(--action-progress)); transform-origin: left; transition: transform 240ms cubic-bezier(.22,1,.36,1); }
+.experts-action::after { bottom: calc(.375rem - 1px); width: 3px; height: 3px; opacity: var(--action-progress); transition: opacity 100ms ease-out; transition-delay: calc(var(--action-progress) * 160ms); }
+.experts-action > svg { translate: calc(var(--action-progress) * 2px) 0; transition: translate 180ms cubic-bezier(.22,1,.36,1); }
+.experts-action:focus-visible { --action-progress: 1; }
+@media (hover: hover) and (pointer: fine) { .experts-action:hover { --action-progress: 1; } }
+@media (prefers-reduced-motion: reduce) { .discovery-card, .discovery-card::before, .experts-action::before, .experts-action::after, .experts-action > svg { transition: none; } .experts-action > svg { translate: none; } }
+
 @theme inline {
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);

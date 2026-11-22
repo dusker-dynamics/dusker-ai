@@ -7,6 +7,9 @@ import { createNotification } from "@/services/notifications.service";
 import { escapeHtml } from "@/lib/html";
 import { deleteUserAndFiles } from "./user-deletion.service";
 import { hasActiveAdminSession } from "./auth.service";
+import { createLogger } from "@/lib/logger";
+
+const logger = createLogger("admin-deletions");
 
 export type DeletionRequestRow = {
   id: string;
@@ -30,12 +33,16 @@ export async function listDeletionRequests(pendingPage = 1, processedPage = 1): 
   if (!admin) return { items: [] };
 
   const base = () => admin.from("deletion_requests").select(
-    `id, user_id, reason, status, requested_at, processed_at, note, user:profiles (full_name)`, { count: "exact" });
+    `id, user_id, reason, status, requested_at, processed_at, note, user:profiles!deletion_requests_user_id_fkey (full_name)`, { count: "exact" });
   const [pending, processed] = await Promise.all([
     base().eq("status", "pending").order("requested_at").order("id").range((pendingPage - 1) * 25, pendingPage * 25 - 1),
     base().neq("status", "pending").order("requested_at", { ascending: false }).order("id").range((processedPage - 1) * 25, processedPage * 25 - 1),
   ]);
-  if (pending.error || processed.error) throw new Error("Could not load deletion requests.");
+  if (pending.error || processed.error) {
+    const error = pending.error ?? processed.error;
+    logger.error("Deletion requests query failed", { code: error?.code, message: error?.message });
+    throw new Error("Could not load deletion requests.");
+  }
   const data = [...(pending.data ?? []), ...(processed.data ?? [])];
 
   const userIds = (data ?? []).map((row) => row.user_id as string);

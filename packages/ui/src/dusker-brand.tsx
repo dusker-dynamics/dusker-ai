@@ -1,9 +1,23 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import type { CSSProperties, PointerEvent } from "react";
+
+function followPointer(event: PointerEvent<HTMLSpanElement>) {
+  if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const bounds = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty("--logo-tilt", `${((event.clientX - bounds.left) / bounds.width - 0.5) * 10}deg`);
+  event.currentTarget.style.setProperty("--logo-rise", `${((event.clientY - bounds.top) / bounds.height - 0.5) * 3}px`);
+}
+
+function resetPointer(event: PointerEvent<HTMLSpanElement>) {
+  event.currentTarget.style.removeProperty("--logo-tilt");
+  event.currentTarget.style.removeProperty("--logo-rise");
+}
 
 /** Original vector geometry used by the marketing site's brand lockup. */
 export function DuskerMark({ size = 25 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 301.476746 330.985094" fill="currentColor" aria-hidden="true" focusable="false"
+    <svg className="platform-mark" viewBox="0 0 301.476746 330.985094" fill="currentColor" aria-hidden="true" focusable="false"
       style={{ width: size * 23 / 25, height: size, flexShrink: 0 }}>
       <g transform="translate(-2 333) scale(.1 -.1)">
         <path d="M30 3318 c0 -24 238 -473 251 -475 15 -3 322 438 327 469 3 17 -14 18 -287 18 -226 0 -291 -3 -291 -12z" />
@@ -25,7 +39,7 @@ export function DuskerMark({ size = 25 }: { size?: number }) {
 
 export function DuskerBrand({ name = "Dusker AI", markSize = 25 }: { name?: string; markSize?: number }) {
   return (
-    <span className="platform-brand" style={{ "--brand-mark-size": `${markSize}px` } as CSSProperties}>
+    <span className="platform-brand" onPointerMove={followPointer} onPointerLeave={resetPointer} onPointerCancel={resetPointer} style={{ "--brand-mark-size": `${markSize}px` } as CSSProperties}>
       <span className="sr-only">{name === "Dusker" ? "Dusker AI" : name}</span>
       <DuskerMark size={markSize} />
       <span aria-hidden="true" className="platform-wordmark">usker AI</span>
