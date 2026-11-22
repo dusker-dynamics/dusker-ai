@@ -39,11 +39,3 @@ export function getTwilioEnv(): {
 export function getResendApiKey(): string | null {
   return process.env.RESEND_API_KEY ?? null;
 }
-
-/** Bootstrap allowlist that promotes matching emails to admin on login. */
-export function getAdminAllowlist(): string[] {
-  return (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((entry) => entry.trim().toLowerCase())
-    .filter(Boolean);
-}

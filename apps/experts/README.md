@@ -21,7 +21,7 @@ app/
 components/        ui primitives + feature components (services-only data access)
 services/          ALL Supabase access lives here (auth, profile, applications, explore, storage, notifications)
 lib/               supabase clients (env-guarded), toast wrapper, RHF resolver helper, hooks
-supabase/migrations/  0001–0007: full schema, RLS, triggers, buckets, onboarding
+supabase/migrations/  0001–0010: schema, RLS, triggers, buckets, onboarding, access repairs
 ```
 
 ## Environment variables
@@ -32,11 +32,14 @@ Everything is optional at build time — the app renders "not configured" states
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only (phone OTP throttle, admin bootstrap) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only (phone OTP throttle, verification, notifications) |
 | `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_VERIFY_SERVICE_SID` | Phone OTP (India only) |
 | `RESEND_API_KEY` | Transactional email (logged to `email_log` when absent) |
-| `ADMIN_EMAILS` | Comma-separated emails auto-promoted to admin on next sign-in |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for OAuth redirects / OG |
+
+Admin access is provisioned explicitly by verified user ID; see
+[`apps/admin/README.md`](../admin/README.md#administrator-provisioning).
+`ADMIN_EMAILS` no longer grants privileges.
 
 ## WhatsApp webhook setup
 

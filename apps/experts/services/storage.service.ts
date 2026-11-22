@@ -53,14 +53,6 @@ export async function getResumeSignedUrl(path: string): Promise<string | null> {
   return data?.signedUrl ?? null;
 }
 
-/** Admin: signed URL for any resume (service role). */
-export async function getAnyResumeSignedUrl(path: string): Promise<string | null> {
-  const admin = createAdminClient();
-  if (!admin) return null;
-  const { data } = await admin.storage.from("resumes").createSignedUrl(path, 60 * 10);
-  return data?.signedUrl ?? null;
-}
-
 /**
  * Email service (transactional). Resend-backed when configured; the SMS
  * channel is stubbed for a later phase.

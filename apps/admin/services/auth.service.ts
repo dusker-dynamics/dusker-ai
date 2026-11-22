@@ -1,8 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getAdminAllowlist } from "@/lib/supabase/env";
+import { isActiveAdmin } from "@repo/experts-shared/access";
 import { createLogger } from "@/lib/logger";
 import { cache } from "react";
 
@@ -50,20 +49,23 @@ export async function signIn(input: {
   }
   const { data } = result;
 
-  await maybePromoteAdmin(data.user.id, input.email);
-
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, status")
     .eq("id", data.user.id)
     .single();
+
+  if (profileError) {
+    await supabase.auth.signOut();
+    return { ok: false, error: "Could not verify console access. Please try again." };
+  }
 
   if (profile?.status === "banned") {
     await supabase.auth.signOut();
     return { ok: false, error: "This account is banned." };
   }
 
-  if (profile?.role !== "admin") {
+  if (!isActiveAdmin(profile)) {
     await supabase.auth.signOut();
     return { ok: false, error: "This account does not have console access." };
   }
@@ -74,32 +76,6 @@ export async function signIn(input: {
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
   if (supabase) await supabase.auth.signOut();
-}
-
-/** Bootstrap: promote ADMIN_EMAILS entries on first console sign-in. */
-async function maybePromoteAdmin(userId: string, email: string): Promise<void> {
-  const allowlist = getAdminAllowlist();
-  if (!allowlist.includes(email.toLowerCase())) return;
-
-  const admin = createAdminClient();
-  if (!admin) return;
-
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("role")
-    .eq("id", userId)
-    .single();
-
-  if (profile?.role === "admin") return;
-
-  await admin.from("profiles").update({ role: "admin" }).eq("id", userId);
-  await admin.from("admin_actions").insert({
-    admin_id: userId,
-    action: "bootstrap_admin_promotion",
-    target_type: "profile",
-    target_id: userId,
-    details: { email },
-  });
 }
 
 export const getAdminProfile = cache(async function getAdminProfile() {
@@ -152,6 +128,11 @@ export const getAdminProfile = cache(async function getAdminProfile() {
 
 /** Data-access-layer guard for service-role reads. */
 export async function hasActiveAdminSession(): Promise<boolean> {
+  return (await getActiveAdminProfile()) !== null;
+}
+
+/** Use at every privileged action/route, independently of the proxy. */
+export async function getActiveAdminProfile() {
   const profile = await getAdminProfile();
-  return profile?.role === "admin" && profile.status === "active";
+  return isActiveAdmin(profile) ? profile : null;
 }

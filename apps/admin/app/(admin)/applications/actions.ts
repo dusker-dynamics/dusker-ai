@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { applicationReviewSchema } from "@repo/experts-shared/schemas";
-import { getAdminProfile } from "@/services/auth.service";
+import { getActiveAdminProfile as getAdminProfile } from "@/services/auth.service";
 import { setApplicationStatus } from "@/services/applications.service";
 
 type ActionResult = { ok: boolean; error?: string };

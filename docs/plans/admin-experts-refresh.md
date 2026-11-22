@@ -3,7 +3,7 @@
 Created: 2026-11-22
 Repository: `dusker-ai` (`/home/idityage/Projects/dusker-ai`)
 Planning baseline: `c043776` on `main`
-Status: audits and planning complete; implementation not started.
+Status: implementation started; baseline and first access-boundary repair slice completed. Remaining phases are open.
 
 ## 1. Scope
 
@@ -122,9 +122,9 @@ Admin already has useful queues, filters, dialogs, detail views, and a responsiv
 
 ## 7. Phase 0 — Baseline and reproducibility
 
-- [ ] Review and protect existing uncommitted changes listed above.
+- [x] Review and protect existing uncommitted changes listed above (checkpoint `f067874`).
 - [ ] Inventory routes, environment requirements, workspace scripts, dependencies, migrations, and test coverage.
-- [ ] Run baseline lint, typecheck, production build, and existing tests; record pre-existing failures.
+- [x] Run baseline app lint, typecheck, production build, and existing tests; record pre-existing failures (see implementation log).
 - [ ] Establish local/isolated seeded data and accounts: anonymous, active expert, incomplete expert, banned expert, active admin, banned admin.
 - [ ] Include varied opportunities, question types, application statuses, and enough records to exercise pagination.
 - [ ] Capture baseline key screens and browser console/network/hydration behavior.
@@ -146,11 +146,11 @@ Admin already has useful queues, filters, dialogs, detail views, and a responsiv
 
 ### Checklist
 
-- [ ] Replace email-only public-flow admin promotion with approved trusted provisioning.
-- [ ] Add a forward migration revoking protected column grants explicitly; regrant only intended editable fields.
-- [ ] Centralize active-user and active-admin guards at service/action/route boundaries and SQL helpers.
-- [ ] Correct Auth ban/session semantics and check provider errors.
-- [ ] Harden sensitive direct RLS/storage writes for banned users.
+- [x] Remove email-only public-flow admin promotion; document explicit trusted user-ID provisioning. Deployment/operator verification and MFA decision remain open.
+- [x] Add forward migration 0010 revoking protected column grants explicitly; regrant only intended editable fields. Local migration-chain assertions pass; production application remains pending.
+- [ ] Centralize active-user and active-admin guards at service/action/route boundaries and SQL helpers. Admin mutation actions/resume signing and SQL admin helper are repaired; remaining expert service boundaries require review.
+- [x] Correct Auth ban/session API usage and surface provider errors. Real Auth-provider ban/refresh behavior still needs staging verification.
+- [x] Add restrictive profile/application/storage write policies for banned users; verify against isolated PostgreSQL. Further direct-write paths remain part of later lifecycle work.
 - [ ] Enforce owner path namespaces during upload finalization, resume signing, and service-role deletion.
 - [ ] Define narrow anonymous opportunity access and safe step summaries; verify effective grants/view semantics and prevent screening/private data exposure.
 - [ ] Fail closed at privileged data boundaries while rendering truthful unavailable states for public reads.
@@ -344,7 +344,21 @@ At each handoff record changed paths, tests actually run, relevant screenshots, 
 - [x] Consolidated repository plan saved for a fresh-context session.
 - [ ] Product/security policy decisions confirmed.
 - [ ] Baseline verification completed.
-- [ ] Implementation started.
+- [x] Implementation started.
+
+### Implementation log — 2026-11-22, access-boundary slice
+
+- All pre-existing changes and this plan were committed as `f067874` before implementation. Git author/committer and authenticated GitHub identity were verified as `dusker-dynamics`; no push was performed.
+- Baseline admin lint/typecheck/build passed. Experts lint passed; typecheck/build failed on possibly undefined `returnPath` in onboarding phone. Added a fallback; both app builds/typechecks now pass.
+- Installed Next built successfully with the two root-page definitions after the type fix. The source routing duplication still needs cleanup, but the audit's suspected compiler collision was **not reproduced**.
+- Removed `ADMIN_EMAILS` auto-promotion from both login services and environment examples; documented explicit operator provisioning. Existing roles are unchanged.
+- Admin mutation actions now use a shared active-admin guard. Failed account checks cannot return login success. Privileged resume signing/cleanup checks owner paths, and cleanup fails before account deletion if metadata cannot be read.
+- Replaced invalid UUID-based Auth signOut with checked provider ban/unban calls; profile gates block access independently of the provider operation.
+- Added migration `0010_access_boundaries.sql`: effective column-grant repair, active-only SQL admin helper, restrictive write policies, and owner-path constraints for new/updated rows.
+- Added shared authorization/path regression tests and disposable PostgreSQL migration/RLS tests. All 0001–0010 migrations and access assertions pass locally. This does not verify GoTrue, Storage HTTP, or PostgREST behavior.
+- Rollout instructions and remaining limitations: `docs/plans/platform-access-rollout.md`. No production database or real account mutations were performed.
+- Shared package baseline lint failed because it had no ESLint configuration. Added the repository's shared base config; package lint, typecheck, and regression tests pass.
+- UI/screenshots, public browsing, seeded authenticated browser journeys, and the rest of the plan have not been implemented or verified in this slice.
 
 **Fresh-session prompt:**
 

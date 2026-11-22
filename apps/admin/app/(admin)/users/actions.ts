@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { banSchema, unbanSchema } from "@repo/experts-shared/schemas";
-import { getAdminProfile } from "@/services/auth.service";
+import { getActiveAdminProfile as getAdminProfile } from "@/services/auth.service";
 import { banUser, deleteUserCompletely, unbanUser } from "@/services/users.service";
 
 type ActionResult = { ok: boolean; error?: string };

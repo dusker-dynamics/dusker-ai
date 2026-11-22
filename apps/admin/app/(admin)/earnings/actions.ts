@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { earningsRecordSchema } from "@repo/experts-shared/schemas";
-import { getAdminProfile } from "@/services/auth.service";
+import { getActiveAdminProfile as getAdminProfile } from "@/services/auth.service";
 import { addEarningsRecord, markEarningsPaid } from "@/services/earnings.service";
 
 type ActionResult = { ok: boolean; error?: string };

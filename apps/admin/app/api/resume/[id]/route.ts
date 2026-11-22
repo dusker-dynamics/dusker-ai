@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAdminProfile } from "@/services/auth.service";
+import { getActiveAdminProfile as getAdminProfile } from "@/services/auth.service";
+import { isOwnedStoragePath } from "@repo/experts-shared/access";
 
 /** Redirects the signed-in admin to a 1-hour signed URL for a resume. */
 export async function GET(
@@ -18,11 +19,13 @@ export async function GET(
   const { id } = await params;
   const { data: resume } = await admin
     .from("resumes")
-    .select("path")
+    .select("path, user_id")
     .eq("id", id)
     .single();
 
-  if (!resume) return NextResponse.redirect(new URL("/applications", _request.url));
+  if (!resume || !isOwnedStoragePath(resume.user_id, resume.path)) {
+    return NextResponse.redirect(new URL("/applications", _request.url));
+  }
 
   const { data: signed, error } = await admin.storage
     .from("resumes")

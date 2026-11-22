@@ -1,4 +1,5 @@
 import "server-only";
+import { isOwnedStoragePath } from "@repo/experts-shared/access";
 
 import { createLogger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -253,9 +254,9 @@ export async function getUserDetail(userId: string) {
   // Admin-signed URLs for the user's resumes (private bucket).
   const resumesWithUrls = await Promise.all(
     (resumes.data ?? []).map(async (resume) => {
-      const { data: signed } = await admin.storage
-        .from("resumes")
-        .createSignedUrl(resume.path as string, 60 * 60);
+      const { data: signed } = isOwnedStoragePath(userId, resume.path)
+        ? await admin.storage.from("resumes").createSignedUrl(resume.path, 60 * 60)
+        : { data: null };
       return {
         id: resume.id as string,
         original_name: resume.original_name as string,
@@ -331,24 +332,24 @@ export async function banUser(input: {
     banned_by: input.adminId,
   });
 
-  // Kill active sessions immediately (instant block, decision #7).
-  try {
-    await admin.auth.admin.signOut(input.userId);
-  } catch (error) {
-    logger.warn("Could not force sign-out for banned user", {
-      userId: input.userId,
-      error,
-    });
-  }
+  // The profile/RLS gate blocks existing JWTs; Auth also rejects future sign-in
+  // and refresh. signOut expects a session JWT, not this user's UUID.
+  const { error: authError } = await admin.auth.admin.updateUserById(input.userId, {
+    ban_duration: "876000h",
+  });
 
   await recordAdminAction({
     adminId: input.adminId,
     action: "user_banned",
     targetType: "profile",
     targetId: input.userId,
-    details: { reason: input.reason },
+    details: { reason: input.reason, authBanApplied: !authError },
   });
 
+  if (authError) {
+    logger.error("Profile banned but Auth ban failed", { userId: input.userId, error: authError });
+    return { ok: false, error: "Account access is blocked, but the sign-in restriction could not be applied. Retry the ban." };
+  }
   return { ok: true };
 }
 
@@ -359,6 +360,11 @@ export async function unbanUser(input: {
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Console is not configured." };
+
+  const { error: authError } = await admin.auth.admin.updateUserById(input.userId, {
+    ban_duration: "none",
+  });
+  if (authError) return { ok: false, error: "Could not restore sign-in access. Please try again." };
 
   const { error } = await admin
     .from("profiles")

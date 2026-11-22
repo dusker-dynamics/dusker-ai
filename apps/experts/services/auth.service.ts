@@ -2,8 +2,6 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { createLogger } from "@/lib/logger";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getAdminAllowlist } from "@/lib/supabase/env";
 
 const logger = createLogger("auth");
 
@@ -104,13 +102,18 @@ export async function signIn(input: {
     });
 
     if (!error) {
-      const { data: profile } = await supabase
+      const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("status")
         .eq("id", data.user.id)
         .single();
 
-      if (profile?.status === "banned") {
+      if (profileError || !profile) {
+        await supabase.auth.signOut();
+        return { ok: false, error: "Could not verify your account. Please try again." };
+      }
+
+      if (profile.status !== "active") {
         logger.warn("Banned user attempted sign-in", { userId: data.user.id });
         await supabase.auth.signOut();
         return {
@@ -119,7 +122,6 @@ export async function signIn(input: {
         };
       }
 
-      await maybePromoteAdmin(data.user.id, input.email);
       logger.info("Signed in", { userId: data.user.id, attempt });
       return { ok: true };
     }
@@ -206,33 +208,6 @@ export async function updatePassword(password: string): Promise<AuthResult> {
     };
   }
   return { ok: true };
-}
-
-/** Promotes allowlisted emails to admin (bootstrap; audit-logged). */
-async function maybePromoteAdmin(userId: string, email: string): Promise<void> {
-  const allowlist = getAdminAllowlist();
-  if (!allowlist.includes(email.toLowerCase())) return;
-
-  const admin = createAdminClient();
-  if (!admin) return;
-
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("role")
-    .eq("id", userId)
-    .single();
-
-  if (profile?.role === "admin") return;
-
-  await admin.from("profiles").update({ role: "admin" }).eq("id", userId);
-  logger.info("Admin bootstrap promotion", { userId, email });
-  await admin.from("admin_actions").insert({
-    admin_id: userId,
-    action: "bootstrap_admin_promotion",
-    target_type: "profile",
-    target_id: userId,
-    details: { email },
-  });
 }
 
 /** Current session's profile row + auth email (null when signed out). */

@@ -15,7 +15,7 @@ export default async function OnboardingPhonePage({
   if (!profile) redirect("/login");
   const { next } = await searchParams;
   const destination = safeReturnPath(next);
-  const returnPath = destination.split(/[?#]/)[0];
+  const returnPath = destination.split(/[?#]/)[0] ?? "/home";
   const nextPath =
     returnPath === "/verify-phone" || returnPath.startsWith("/onboarding")
       ? "/home"

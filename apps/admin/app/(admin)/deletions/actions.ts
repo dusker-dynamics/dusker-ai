@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getAdminProfile } from "@/services/auth.service";
+import { getActiveAdminProfile as getAdminProfile } from "@/services/auth.service";
 import {
   processDeletionRequest,
   rejectDeletionRequest,

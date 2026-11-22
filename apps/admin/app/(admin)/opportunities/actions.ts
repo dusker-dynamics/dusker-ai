@@ -6,7 +6,7 @@ import {
   quizQuestionSchema,
   stepTemplateSchema,
 } from "@repo/experts-shared/schemas";
-import { getAdminProfile } from "@/services/auth.service";
+import { getActiveAdminProfile as getAdminProfile } from "@/services/auth.service";
 import {
   addQuestion,
   attachStep,

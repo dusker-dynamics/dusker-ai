@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { referralRecordSchema } from "@repo/experts-shared/schemas";
-import { getAdminProfile } from "@/services/auth.service";
+import { getActiveAdminProfile as getAdminProfile } from "@/services/auth.service";
 import { addReferralRecord, updateReferralStatus } from "@/services/referrals.service";
 
 type ActionResult = { ok: boolean; error?: string };
