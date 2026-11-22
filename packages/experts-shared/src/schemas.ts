@@ -131,10 +131,10 @@ export const educationSchema = z.object({
   endYear: z.coerce.number().int().min(1950).max(2100),
   major: z.string().trim().max(160).optional().default(""),
   gpa: z
-    .union([z.coerce.number().min(0).max(100), z.literal("")])
+    .union([z.literal(""), z.coerce.number().min(0).max(100)])
     .optional()
-    .transform((v) => (v === "" ? null : (v as number | null))),
-});
+    .transform((v) => (v === "" || v == null ? null : v)),
+}).refine((value) => value.endYear >= value.startYear, { path: ["endYear"], message: "End year must be on or after start year" });
 
 export const workExperienceSchema = z.object({
   company: z.string().trim().min(1, "Enter the company").max(160),
@@ -147,7 +147,7 @@ export const workExperienceSchema = z.object({
   city: z.string().trim().max(120).optional().default(""),
   country: z.string().trim().max(80).optional().default(""),
   description: z.string().trim().max(3000).optional().default(""),
-});
+}).refine((value) => value.endYear == null || value.endYear >= value.startYear, { path: ["endYear"], message: "End year must be on or after start year" });
 
 export const projectSchema = z.object({
   name: z.string().trim().min(2, "Enter the project name").max(160),
@@ -157,7 +157,7 @@ export const projectSchema = z.object({
     .optional()
     .transform((v) => (v === "" || v == null ? null : (v as number))),
   description: z.string().trim().max(3000).optional().default(""),
-});
+}).refine((value) => value.endYear == null || value.endYear >= value.startYear, { path: ["endYear"], message: "End year must be on or after start year" });
 
 export const publicationSchema = z.object({
   title: z.string().trim().min(2, "Enter the title").max(240),
@@ -310,6 +310,9 @@ export const communicationsSchema = z.object({
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+const financialAmount = z.union([z.number(), z.string().trim().min(1, "Enter an amount")])
+  .transform((value) => Number(value)).pipe(z.number().finite().min(0, "Must be 0 or more"));
+
 export const opportunitySchema = z
   .object({
     title: z.string().trim().min(5, "At least 5 characters").max(140),
@@ -322,8 +325,8 @@ export const opportunitySchema = z
       .or(z.literal("")),
     type: z.enum(OPPORTUNITY_TYPES.map((t) => t.value) as [string, ...string[]]),
     currency: z.enum(CURRENCIES.map((c) => c.value) as [string, ...string[]]),
-    payMin: z.coerce.number({ message: "Enter the minimum pay" }).min(0, "Must be 0 or more"),
-    payMax: z.coerce.number({ message: "Enter the maximum pay" }).min(0, "Must be 0 or more"),
+    payMin: financialAmount,
+    payMax: financialAmount,
     payUnit: z.enum(PAY_UNITS.map((u) => u.value) as [string, ...string[]]),
     contractLabel: z.string().trim().max(80).optional().default("Hourly contract"),
     locationLabel: z.string().trim().max(80).optional().default("Remote"),
@@ -347,12 +350,16 @@ export const quizQuestionSchema = z
     maxLength: z
       .union([z.coerce.number().int().min(1).max(5000), z.literal("")])
       .optional()
-      .transform((v) => (v === "" ? null : (v as number | null))),
+      .transform((v) => (v === "" || v == null ? null : v)),
     required: z.boolean(),
   })
   .refine(
     (q) => !["single_choice", "multi_choice", "dropdown"].includes(q.type) || q.options.length >= 2,
     { message: "Choice questions need at least 2 options", path: ["options"] },
+  )
+  .refine(
+    (q) => new Set(q.options.map((option) => option.toLowerCase())).size === q.options.length,
+    { message: "Options must be unique", path: ["options"] },
   );
 
 export const stepTemplateSchema = z.object({
@@ -397,7 +404,7 @@ export const unbanSchema = z.object({
 
 export const earningsRecordSchema = z.object({
   userId: z.string().uuid(),
-  amount: z.coerce.number({ message: "Enter the amount" }).min(0, "Must be 0 or more"),
+  amount: financialAmount,
   currency: z.enum(CURRENCIES.map((c) => c.value) as [string, ...string[]]),
   kind: z.enum(["earnings", "referral_bonus"]),
   description: z.string().trim().min(3, "Describe the record").max(500),
@@ -411,7 +418,7 @@ export const referralRecordSchema = z.object({
   referredName: z.string().trim().min(2, "Enter the referred person's name").max(160),
   referredEmail: emailSchema,
   status: z.enum(["pending", "completed", "rejected"]),
-  bonusAmount: z.coerce.number().min(0),
+  bonusAmount: financialAmount,
   currency: z.enum(CURRENCIES.map((c) => c.value) as [string, ...string[]]),
   notes: z.string().trim().max(1000).optional().default(""),
 });

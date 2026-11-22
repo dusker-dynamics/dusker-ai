@@ -4,12 +4,13 @@ import { ApplyWizard } from "@/components/apply/apply-wizard";
 import { getCurrentProfile } from "@/services/auth.service";
 import {
   getOpportunitySteps,
-  startApplication,
+  getApplicationForOpportunity,
 } from "@/services/applications.service";
 import { getOpportunityById } from "@/services/explore.service";
 import { getProfileBundle } from "@/services/profile.service";
 import { EmptyState } from "@/components/ui/primitives";
 import { buttonClass } from "@/components/ui/button";
+import { StartApplication } from "@/components/apply/start-application";
 
 export const dynamic = "force-dynamic";
 
@@ -25,25 +26,21 @@ export default async function ApplyPage({
   const opportunity = await getOpportunityById(opportunityId);
   if (!opportunity) notFound();
 
-  // Idempotent: creates the application on first visit if absent.
-  const started = await startApplication(opportunityId);
-  if (!started.ok) {
+  const application = await getApplicationForOpportunity(opportunityId);
+  if (application && application.status !== "in_progress") redirect(`/applications/${application.id}`);
+  if (!application) {
     // A recoverable failure is not a missing page — show the reason and let
     // the user retry instead of dropping them on a 404.
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-5 py-16 sm:px-8">
         <EmptyState
-          title="We couldn't start this application"
-          description={started.error}
+          title={String(opportunity.title)}
+          description="Start a draft, complete the required steps, then review and submit. Opening this page does not create an application."
           action={
-            <Link
-              href={`/apply/${opportunityId}`}
-              className={buttonClass("primary", "sm")}
-            >
-              Try again
-            </Link>
+            opportunity.status === "published" ? <StartApplication opportunityId={opportunityId} /> : <p>This opportunity is no longer accepting applications.</p>
           }
         />
+        <Link href={`/jobs/${opportunity.slug}`} className={buttonClass("secondary", "sm")}>Back to opportunity</Link>
       </div>
     );
   }
@@ -82,7 +79,7 @@ export default async function ApplyPage({
         pay_unit: String(opportunity.pay_unit),
         location_label: String(opportunity.location_label ?? ""),
       }}
-      applicationId={started.applicationId}
+      applicationId={application.id}
       steps={steps.map((step) => ({
         rowId: String(step.id),
         sort: Number(step.sort),
@@ -126,6 +123,7 @@ export default async function ApplyPage({
       timezone={(availability?.timezone as string) ?? null}
       availabilityHours={(availability?.hours_per_week as number) ?? null}
       phoneVerified={Boolean(profile.phone_verified_at)}
+      onboardingComplete={Boolean(profile.onboarding_completed_at)}
     />
   );
 }

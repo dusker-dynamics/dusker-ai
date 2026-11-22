@@ -294,19 +294,9 @@ export async function getActiveResume() {
 }
 
 export async function setActiveResume(resumeId: string) {
-  const { supabase, userId } = await client();
-  const { error } = await supabase
-    .from("resumes")
-    .update({ is_active: false })
-    .eq("user_id", userId)
-    .eq("is_active", true);
+  const { supabase } = await client();
+  const { error } = await supabase.rpc("activate_resume", { target_id: resumeId });
   if (error) throw new Error(error.message);
-  const { error: activateError } = await supabase
-    .from("resumes")
-    .update({ is_active: true })
-    .eq("id", resumeId)
-    .eq("user_id", userId);
-  if (activateError) throw new Error(activateError.message);
 }
 
 export async function addResume(row: {
@@ -314,58 +304,11 @@ export async function addResume(row: {
   original_name: string;
   size_bytes: number;
 }) {
-  const { supabase, userId } = await client();
-  const { data: previous } = await supabase
-    .from("resumes")
-    .select("id")
-    .eq("user_id", userId)
-    .eq("is_active", true);
-
-  // Insert inactive first. If any later operation fails, the existing active
-  // resume remains recoverable rather than leaving the user with none.
-  const { data, error: insertError } = await supabase
-    .from("resumes")
-    .insert({ user_id: userId, ...row, is_active: false })
-    .select()
-    .single();
-  if (insertError) throw new Error(insertError.message);
-
-  const { error } = await supabase
-    .from("resumes")
-    .update({ is_active: false })
-    .eq("user_id", userId)
-    .eq("is_active", true)
-    .neq("id", data.id);
-  if (error) {
-    await supabase
-      .from("resumes")
-      .delete()
-      .eq("id", data.id)
-      .eq("user_id", userId);
-    throw new Error(error.message);
-  }
-
-  const { error: activateError } = await supabase
-    .from("resumes")
-    .update({ is_active: true })
-    .eq("id", data.id)
-    .eq("user_id", userId);
-  if (activateError) {
-    const previousIds = (previous ?? []).map((item) => item.id);
-    if (previousIds.length > 0) {
-      await supabase
-        .from("resumes")
-        .update({ is_active: true })
-        .eq("user_id", userId)
-        .in("id", previousIds);
-    }
-    await supabase
-      .from("resumes")
-      .delete()
-      .eq("id", data.id)
-      .eq("user_id", userId);
-    throw new Error(activateError.message);
-  }
+  const { supabase } = await client();
+  const { data, error } = await supabase.rpc("add_active_resume", {
+    file_path: row.path, file_name: row.original_name, file_size: row.size_bytes,
+  });
+  if (error || !data) throw new Error(error?.message ?? "Could not activate your resume.");
   return data;
 }
 

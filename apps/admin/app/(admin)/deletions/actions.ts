@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { retryDeletionJob } from "@/services/user-deletion.service";
 import { getActiveAdminProfile as getAdminProfile } from "@/services/auth.service";
 import {
   processDeletionRequest,
@@ -8,6 +9,12 @@ import {
 } from "@/services/deletions.service";
 
 type ActionResult = { ok: boolean; error?: string };
+
+export async function retryDeletionAction(id: string): Promise<ActionResult> {
+  const result = await retryDeletionJob(id);
+  revalidatePath("/deletions");
+  return result;
+}
 
 export async function processDeletionRequestAction(requestId: string): Promise<ActionResult> {
   const profile = await getAdminProfile();

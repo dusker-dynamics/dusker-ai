@@ -29,6 +29,8 @@ export type ExploreFilters = {
   tab: "all" | "project_based" | "one_time";
   query: string;
   payMin: number | null;
+  currency: string;
+  payUnit: string;
   domain: string | null;
   workArrangement: string | null;
   eligibleOnly: boolean;
@@ -41,6 +43,8 @@ export const DEFAULT_FILTERS: ExploreFilters = {
   tab: "all",
   query: "",
   payMin: null,
+  currency: "USD",
+  payUnit: "hour",
   domain: null,
   workArrangement: null,
   eligibleOnly: false,
@@ -86,7 +90,11 @@ export async function listOpportunities(
       `title.ilike.%${merged.query}%,location_label.ilike.%${merged.query}%`,
     );
   }
-  if (merged.payMin != null) {
+  if (merged.payMin != null || merged.sort === "pay_desc") {
+    query = query.eq("currency", ["USD", "INR"].includes(merged.currency) ? merged.currency : "USD")
+      .eq("pay_unit", ["hour", "task", "year"].includes(merged.payUnit) ? merged.payUnit : "hour");
+  }
+  if (merged.payMin != null && Number.isFinite(merged.payMin)) {
     query = query.gte("pay_min", merged.payMin);
   }
   if (merged.sort === "recent") {
@@ -95,10 +103,8 @@ export async function listOpportunities(
     query = query.order("pay_max", { ascending: false });
   }
 
-  const { data, count } = await query;
-  const rows = data ?? [];
-
-  // Post-processing filters that need per-user context.
+  // Resolve member context before applying pagination, so counts and pages
+  // describe the filtered set rather than filtering an already sliced page.
   const [stepsData, savedData, profile] = await Promise.all([
     supabase.from("opportunity_steps").select("opportunity_id, step_id"),
     user
@@ -110,7 +116,7 @@ export async function listOpportunities(
     user
       ? supabase
           .from("location_details")
-          .select("country, physical_country")
+           .select("country, physical_country, physical_same")
           .eq("user_id", user.id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
@@ -137,10 +143,33 @@ export async function listOpportunities(
     stepsByOpportunity.set(row.opportunity_id, list);
   }
 
-  const userCountry =
-    (profile.data as { country?: string } | null)?.country ?? "";
+  const location = profile.data as { country?: string; physical_country?: string; physical_same?: boolean } | null;
+  const userCountry = (location?.physical_same ? location.country : location?.physical_country) ?? "";
 
-  let items: OpportunityCard[] = rows.map((row) => {
+  if (merged.eligibleOnly) {
+    if (userCountry) {
+      const [open, gated] = await Promise.all([
+        supabase.from("opportunities").select("id").eq("status", "published").eq("country_gating", "{}"),
+        supabase.from("opportunities").select("id").eq("status", "published").contains("country_gating", [userCountry]),
+      ]);
+      if (open.error || gated.error) throw new Error("Could not determine eligible opportunities.");
+      const ids = [...new Set([...(open.data ?? []), ...(gated.data ?? [])].map((row) => row.id))];
+      if (!ids.length) return { items: [], total: 0, page: 1 };
+      query = query.in("id", ids);
+    } else query = query.eq("country_gating", "{}");
+  }
+  if (merged.stepsRemaining) {
+    const ids = [...stepsByOpportunity].filter(([, ids]) => ids.some((id) => !completedSet.has(id))).map(([id]) => id);
+    if (!ids.length) return { items: [], total: 0, page: 1 };
+    query = query.in("id", ids);
+  }
+  const literalSearch = (value: string) => value.replace(/[\\%_]/g, " ").slice(0, 100);
+  if (merged.domain) query = query.ilike("description_md", `%${literalSearch(merged.domain)}%`);
+  if (merged.workArrangement) query = query.ilike("location_label", `%${literalSearch(merged.workArrangement)}%`);
+  const { data, count, error } = await query.order("id", { ascending: false });
+  if (error) throw new Error("Could not load opportunities. Please try again.");
+  const rows = data ?? [];
+  const items: OpportunityCard[] = rows.map((row) => {
     const stepIds = stepsByOpportunity.get(row.id) ?? [];
     return {
       id: row.id,
@@ -164,31 +193,6 @@ export async function listOpportunities(
       is_saved: savedSet.has(row.id),
     };
   });
-
-  if (merged.eligibleOnly && userCountry) {
-    items = items.filter(
-      (item) =>
-        item.country_gating.length === 0 ||
-        item.country_gating.includes(userCountry),
-    );
-  }
-  if (merged.stepsRemaining) {
-    items = items.filter(
-      (item) => item.steps_total > 0 && item.steps_completed < item.steps_total,
-    );
-  }
-  if (merged.domain) {
-    items = items.filter((item) =>
-      item.description_md.toLowerCase().includes(merged.domain!.toLowerCase()),
-    );
-  }
-  if (merged.workArrangement) {
-    items = items.filter((item) =>
-      item.location_label
-        .toLowerCase()
-        .includes(merged.workArrangement!.toLowerCase()),
-    );
-  }
 
   return { items, total: count ?? items.length, page: merged.page };
 }
@@ -353,7 +357,7 @@ export async function listSimilarOpportunities(
   if (!supabase) return [];
   const { data } = await supabase
     .from("opportunities")
-    .select("*")
+    .select("id, slug, title, type, currency, pay_min, pay_max, pay_unit, contract_label, location_label, country_gating, status, published_at, created_at, description_md")
     .eq("status", "published")
     .eq("type", type)
     .neq("id", opportunityId)
@@ -404,6 +408,7 @@ export async function listSavedOpportunities(): Promise<OpportunityCard[]> {
 
 export async function toggleSaved(
   opportunityId: string,
+  saved: boolean,
 ): Promise<{ ok: true; saved: boolean } | { ok: false; error: string }> {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Platform is not configured yet." };
@@ -412,14 +417,7 @@ export async function toggleSaved(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Please sign in again." };
 
-  const { data: existing } = await supabase
-    .from("saved_opportunities")
-    .select("opportunity_id")
-    .eq("user_id", user.id)
-    .eq("opportunity_id", opportunityId)
-    .maybeSingle();
-
-  if (existing) {
+  if (!saved) {
     const { error } = await supabase
       .from("saved_opportunities")
       .delete()
@@ -431,7 +429,7 @@ export async function toggleSaved(
 
   const { error } = await supabase
     .from("saved_opportunities")
-    .insert({ user_id: user.id, opportunity_id: opportunityId });
+    .upsert({ user_id: user.id, opportunity_id: opportunityId }, { onConflict: "user_id,opportunity_id", ignoreDuplicates: true });
   if (error) return { ok: false, error: "Could not save the listing." };
   return { ok: true, saved: true };
 }
@@ -450,7 +448,6 @@ export function computeBadges(opportunity: {
   ) {
     badges.push("new");
   }
-  badges.push("early");
   if (
     opportunity.steps_total > 0 &&
     opportunity.steps_completed >= opportunity.steps_total

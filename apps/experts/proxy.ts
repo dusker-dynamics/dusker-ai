@@ -144,6 +144,9 @@ export async function proxy(request: NextRequest) {
   // The gate routes manage their own state (completed users are bounced
   // home by the onboarding index page).
   if (isFlowPath(pathname)) return response;
+  // Draft preparation is allowed before prerequisites; submission validates
+  // the active account, completed onboarding and verified phone in the DB.
+  if (pathname.startsWith("/apply/") || pathname.startsWith("/applications/") || pathname === "/profile") return response;
 
   // Enforce the three-step onboarding before anything else (Q5).
   if (!profile.onboarding_completed_at) {

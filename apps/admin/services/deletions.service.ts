@@ -20,30 +20,34 @@ export type DeletionRequestRow = {
   note: string | null;
 };
 
-export async function listDeletionRequests(): Promise<{
+export async function listDeletionRequests(pendingPage = 1, processedPage = 1): Promise<{
   items: DeletionRequestRow[];
+  pendingTotal?: number;
+  processedTotal?: number;
 }> {
   if (!(await hasActiveAdminSession())) return { items: [] };
   const admin = createAdminClient();
   if (!admin) return { items: [] };
 
-  const { data } = await admin
-    .from("deletion_requests")
-    .select(
-      `id, user_id, reason, status, requested_at, processed_at, note,
-       user:profiles ( full_name )`,
-    )
-    .order("requested_at", { ascending: false })
-    .limit(200);
+  const base = () => admin.from("deletion_requests").select(
+    `id, user_id, reason, status, requested_at, processed_at, note, user:profiles (full_name)`, { count: "exact" });
+  const [pending, processed] = await Promise.all([
+    base().eq("status", "pending").order("requested_at").order("id").range((pendingPage - 1) * 25, pendingPage * 25 - 1),
+    base().neq("status", "pending").order("requested_at", { ascending: false }).order("id").range((processedPage - 1) * 25, processedPage * 25 - 1),
+  ]);
+  if (pending.error || processed.error) throw new Error("Could not load deletion requests.");
+  const data = [...(pending.data ?? []), ...(processed.data ?? [])];
 
   const userIds = (data ?? []).map((row) => row.user_id as string);
   const emails = new Map<string, string>();
-  for (const userId of userIds) {
+  await Promise.all([...new Set(userIds)].map(async (userId) => {
     const { data: authUser } = await admin.auth.admin.getUserById(userId);
     if (authUser?.user?.email) emails.set(userId, authUser.user.email);
-  }
+  }));
 
   return {
+    pendingTotal: pending.count ?? 0,
+    processedTotal: processed.count ?? 0,
     items: (data ?? []).map((row) => {
       const user = row.user as unknown;
       const userName = Array.isArray(user)
@@ -91,20 +95,15 @@ export async function processDeletionRequest(input: {
     return { ok: false, error: "Admin accounts cannot be deleted here." };
   }
 
-  const deletion = await deleteUserAndFiles(admin, request.user_id as string);
+  const deletion = await deleteUserAndFiles(admin, request.user_id as string, input.adminId);
   if (!deletion.ok) return deletion;
-
-  await admin
-    .from("deletion_requests")
-    .update({ status: "processed", processed_at: new Date().toISOString() })
-    .eq("id", input.requestId);
 
   await recordAdminAction({
     adminId: input.adminId,
     action: "deletion_request_processed",
     targetType: "deletion_request",
     targetId: input.requestId,
-    details: { userId: request.user_id },
+    details: { outcome: "completed" },
   });
 
   return { ok: true };

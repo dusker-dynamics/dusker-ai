@@ -1,4 +1,5 @@
 import "server-only";
+import { decodeChoices } from "@repo/experts-shared/answers";
 import { isDateOnly } from "@repo/experts-shared/date-only";
 
 import { createClient } from "@/lib/supabase/server";
@@ -113,6 +114,8 @@ export async function listUserApplications(): Promise<ApplicationListItem[]> {
 export async function getOpportunitySteps(opportunityId: string) {
   const supabase = await createClient();
   if (!supabase) return { steps: [], completions: [] };
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Please sign in to load application steps.");
 
   const [stepsResult, completionsResult] = await Promise.all([
     supabase
@@ -127,9 +130,10 @@ export async function getOpportunitySteps(opportunityId: string) {
       .order("sort", { ascending: true }),
     supabase
       .from("user_step_completions")
-      .select("step_id, payload, completed_at"),
+      .select("step_id, payload, completed_at").eq("user_id", user.id),
   ]);
 
+  if (stepsResult.error || completionsResult.error) throw new Error("Could not load application progress.");
   const stepRows = stepsResult.data ?? [];
   const stepIds = stepRows
     .map((row) => row.step_id as string)
@@ -139,13 +143,14 @@ export async function getOpportunitySteps(opportunityId: string) {
   // embedded select on opportunity_steps fails. Fetch and group separately.
   const questionsByStep = new Map<string, Array<Record<string, unknown>>>();
   if (stepIds.length > 0) {
-    const { data: questionRows } = await supabase
+    const { data: questionRows, error: questionsError } = await supabase
       .from("quiz_questions")
       .select(
         "id, step_id, type, prompt, helper_text, image_path, options, max_length, required, sort",
       )
       .in("step_id", stepIds)
       .order("sort", { ascending: true });
+    if (questionsError) throw new Error("Could not load screening questions.");
 
     for (const question of questionRows ?? []) {
       const key = String(question.step_id);
@@ -211,7 +216,7 @@ export async function getApplicationForOpportunity(opportunityId: string) {
     userId: user.id,
     error: lastError,
   });
-  return null;
+  throw new Error("Could not read application state. Please try again.");
 }
 
 /** Start (or resume) an application to a published listing. */
@@ -234,6 +239,14 @@ export async function startApplication(
   }
 
   // The insert is idempotent thanks to unique (user_id, opportunity_id).
+  const [{ data: profile, error: profileError }, { data: opportunity, error: opportunityError }] = await Promise.all([
+    supabase.from("profiles").select("status, onboarding_completed_at").eq("id", user.id).single(),
+    supabase.from("opportunities").select("status").eq("id", opportunityId).single(),
+  ]);
+  if (profileError || !profile || profile.status !== "active")
+    return { ok: false, error: "An active account is required to start a draft." };
+  if (opportunityError || opportunity?.status !== "published")
+    return { ok: false, error: "This opportunity is no longer accepting applications." };
   // A transient network failure can still leave the row committed, so a retry
   // that hits 23505 recovers the existing application instead of failing.
   let lastError: unknown = null;
@@ -330,46 +343,8 @@ export async function submitApplication(
     }
   }
 
-  const { data: opportunity } = await supabase
-    .from("opportunities")
-    .select("title, slug")
-    .eq("id", opportunityId)
-    .single();
-
-  // Quiz answers were collected per-step at completion time; copy them into
-  // the immutable application_answers snapshot.
-  const answers: Array<{ questionId: string; answer: string }> = [];
-  for (const step of steps) {
-    const stepId = (step.step as { id: string; kind?: string } | null)?.id;
-    if (!stepId) continue;
-    const completion = completions.find((row) => row.step_id === stepId);
-    const payloadAnswers = (
-      completion?.payload as { answers?: Record<string, string> } | null
-    )?.answers;
-    if (!payloadAnswers) continue;
-    for (const question of step.questions) {
-      const value = payloadAnswers[String(question.id)];
-      if (value != null && value !== "") {
-        answers.push({ questionId: String(question.id), answer: value });
-      }
-    }
-  }
-
-  if (answers.length > 0) {
-    // Ignore rows captured by an earlier submission attempt. If the status
-    // update failed after snapshot insertion, retrying must still be able to
-    // finish instead of getting stuck on the unique constraint.
-    const { error } = await supabase.from("application_answers").upsert(
-      answers.map((answer) => ({
-        application_id: application.id,
-        question_id: answer.questionId,
-        answer: answer.answer,
-      })),
-      { onConflict: "application_id,question_id", ignoreDuplicates: true },
-    );
-    if (error) return { ok: false, error: "Could not save your answers." };
-  }
-
+  // Migration 0011 captures answers, immutable definitions and notification
+  // transactionally with this status transition, including direct API calls.
   const { error: submitError } = await supabase
     .from("applications")
     .update({ status: "submitted" })
@@ -377,14 +352,6 @@ export async function submitApplication(
 
   if (submitError)
     return { ok: false, error: "Could not submit the application." };
-
-  await createNotification({
-    userId: user.id,
-    kind: "application_submitted",
-    title: `Applied: ${opportunity?.title ?? "Opportunity"}`,
-    body: "Your application was submitted. We'll notify you when there's an update.",
-    link: `/applications/${application.id}`,
-  });
 
   return { ok: true };
 }
@@ -471,7 +438,8 @@ export async function completeStep(
       }
       if (question.type === "multi_choice") {
         const options = Array.isArray(question.options) ? question.options : [];
-        if (value.split("\u0000").some((choice) => !options.includes(choice))) {
+        const choices = decodeChoices(value);
+        if (!choices.length || new Set(choices).size !== choices.length || choices.some((choice) => !options.includes(choice))) {
           return { ok: false, error: "Choose only available answers." };
         }
       }
@@ -574,6 +542,20 @@ export async function getApplicationDetail(applicationId: string) {
     .maybeSingle();
 
   if (!application) return null;
+
+  const { data: snapshot, error: snapshotError } = await supabase.from("application_snapshots")
+    .select("opportunity, steps").eq("application_id", applicationId).maybeSingle();
+  if (snapshotError) throw new Error("Could not load the submitted application record.");
+  if (snapshot) {
+    const capturedSteps = snapshot.steps as Array<{ questions: Array<{ prompt: string; type: string; answer: string | null }> }>;
+    return {
+      application: { ...application, opportunity: snapshot.opportunity as Record<string, unknown> },
+      answers: capturedSteps.flatMap((step) => step.questions.filter((q) => q.answer != null && q.answer !== "").map((q) => ({
+        answer: q.type === "multi_choice" ? decodeChoices(q.answer!).join(", ") : q.answer!,
+        question: { prompt: q.prompt, type: q.type },
+      }))),
+    };
+  }
 
   const { data: answers } = await supabase
     .from("application_answers")

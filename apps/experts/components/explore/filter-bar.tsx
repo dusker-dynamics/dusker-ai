@@ -158,7 +158,7 @@ export function FilterBar({
               }
             >
               <option value="recent">Most recent</option>
-              <option value="pay_desc">Highest pay</option>
+              <option value="pay_desc">Highest pay ({current.currency ?? "USD"}/{current.unit ?? "hour"})</option>
             </Select>
           </div>
           <Sheet open={open} onOpenChange={setOpen}>
@@ -255,9 +255,11 @@ function FilterFields({
   const id = useId();
   return (
     <>
+      <div className="w-full md:w-36"><label htmlFor={`${id}-currency`} className="mb-2 block text-sm font-medium">Pay currency</label><Select id={`${id}-currency`} value={current.currency ?? "USD"} onChange={(event) => navigate({ currency: event.target.value })}><option value="USD">USD</option><option value="INR">INR</option></Select></div>
+      <div className="w-full md:w-36"><label htmlFor={`${id}-unit`} className="mb-2 block text-sm font-medium">Pay unit</label><Select id={`${id}-unit`} value={current.unit ?? "hour"} onChange={(event) => navigate({ unit: event.target.value })}><option value="hour">Per hour</option><option value="task">Per task</option><option value="year">Per year</option></Select></div>
       <div className="w-full md:w-40">
         <label htmlFor={`${id}-pay`} className="mb-2 block text-sm font-medium">
-          Minimum pay
+          Minimum pay ({current.currency ?? "USD"}/{current.unit ?? "hour"})
         </label>
         <Input
           key={current.pay ?? "empty"}
@@ -283,7 +285,7 @@ function FilterFields({
           }
           className="size-4 rounded-control"
         />
-        Eligible for my country
+        Eligible for my working country
       </label>
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
         <Checkbox

@@ -1,4 +1,5 @@
 "use client";
+import { decodeChoices, encodeChoices } from "@repo/experts-shared/answers";
 
 import { DatePicker } from "@/components/ui/date-picker";
 
@@ -58,6 +59,7 @@ export type WizardProps = {
   timezone: string | null;
   availabilityHours: number | null;
   phoneVerified: boolean;
+  onboardingComplete: boolean;
 };
 
 export function ApplyWizard(props: WizardProps) {
@@ -67,8 +69,8 @@ export function ApplyWizard(props: WizardProps) {
   const completions = useMemo(() => ({ ...props.completions, ...savedCompletions }), [props.completions, savedCompletions]);
 
   const completedIds = useMemo(
-    () => new Set(Object.keys(completions)),
-    [completions],
+    () => new Set(props.steps.flatMap((row) => row.step && completions[row.step.id] ? [row.step.id] : [])),
+    [completions, props.steps],
   );
   const allDone = props.steps.every(
     (step) => step.step && completedIds.has(step.step.id),
@@ -155,6 +157,7 @@ export function ApplyWizard(props: WizardProps) {
           before submitting.
         </p>
       ) : null}
+      {!props.onboardingComplete ? <p className="rounded-control border border-border p-3 text-sm">You can prepare this draft now. <Link className="underline" href={`/onboarding?${new URLSearchParams({ next: `/apply/${props.opportunity.id}` })}`}>Complete your profile setup</Link> before submitting.</p> : null}
 
       {actionError ? <p role="alert" className="rounded-control border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{actionError}</p> : null}
 
@@ -235,7 +238,7 @@ export function ApplyWizard(props: WizardProps) {
         {allDone ? (
           <Button
             size="lg"
-            disabled={submitting || pending || !props.phoneVerified}
+            disabled={submitting || pending || !props.phoneVerified || !props.onboardingComplete}
             onClick={() => void onSubmit()}
           >
             {submitting ? "Submitting…" : "Submit application"}
@@ -471,11 +474,11 @@ function QuizStep({
   const toggleChoice = (questionId: string, option: string) => {
     setAnswers((prev) => {
       const current = prev[questionId] ?? "";
-      const selected = current ? current.split("\u0000") : [];
+      const selected = decodeChoices(current);
       const next = selected.includes(option)
         ? selected.filter((item) => item !== option)
         : [...selected, option];
-      return { ...prev, [questionId]: next.join("\u0000") };
+      return { ...prev, [questionId]: encodeChoices(next) };
     });
   };
 
@@ -512,7 +515,7 @@ function QuizStep({
     <div className="flex flex-col gap-6">
       {questions.map((question, qIndex) => {
         const value = answers[question.id] ?? "";
-        const multi = value ? value.split("\u0000") : [];
+        const multi = decodeChoices(value);
         return (
           <div key={question.id} className="flex flex-col gap-2">
             <label htmlFor={`question-${question.id}`} id={`question-label-${question.id}`} className="text-sm font-medium">

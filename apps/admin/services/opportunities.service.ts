@@ -367,7 +367,7 @@ async function notifyMatchingUsers(
       kind: "job_published",
       title: `New opportunity: ${title}`,
       body: "A new project just opened for applications.",
-      link: `/explore/${slug}`,
+      link: `/jobs/${slug}`,
     })),
   );
 }
@@ -542,6 +542,17 @@ export async function addQuestion(
   });
 
   return { ok: true, id: data.id };
+}
+
+export async function versionQuestion(adminId: string, opportunityId: string, stepId: string | null,
+  questionId: string | null, operation: "add" | "update" | "delete", value: Record<string, unknown> = {}) {
+  if (!(await hasActiveAdminSession())) return { ok: false as const, error: "Active admin session required." };
+  const admin = createAdminClient();
+  if (!admin) return { ok: false as const, error: "Console is not configured." };
+  const { data, error } = await admin.rpc("version_screening_question", {
+    actor: adminId, listing_id: opportunityId, source_step: stepId, source_question: questionId, operation, value,
+  });
+  return error ? { ok: false as const, error: error.message } : { ok: true as const, id: String(data) };
 }
 
 export async function updateQuestion(

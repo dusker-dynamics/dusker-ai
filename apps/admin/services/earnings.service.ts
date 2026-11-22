@@ -33,7 +33,7 @@ export async function listEarnings(options: {
     .from("earnings_records")
     .select(
       `id, user_id, amount, currency, kind, description, effective_date, status, notes, created_at,
-       user:profiles ( full_name )`,
+        user:profiles!earnings_records_user_id_fkey ( full_name )`,
       { count: "exact" },
     )
     .order("effective_date", { ascending: false })

@@ -20,12 +20,14 @@ try {
   docker(["run", "--detach", "--rm", "--pull=never", "--name", container,
     "--network=none", "-e", "POSTGRES_HOST_AUTH_METHOD=trust", "postgres:17"]);
   let ready = false;
-  for (let attempt = 0; attempt < 30; attempt++) {
-    const check = spawnSync("docker", ["exec", container, "pg_isready", "-U", "postgres"], { timeout: 5000 });
+  for (let attempt = 0; attempt < 120; attempt++) {
+    // The image starts a temporary socket-only server during initialization.
+    // Wait for the final TCP listener rather than racing that server's shutdown.
+    const check = spawnSync("docker", ["exec", container, "pg_isready", "-h", "127.0.0.1", "-U", "postgres"], { timeout: 5000 });
     if (check.status === 0) { ready = true; break; }
     await setTimeout(500);
   }
-  if (!ready) throw new Error("Isolated PostgreSQL did not become ready");
+  if (!ready) throw new Error(`Isolated PostgreSQL did not become ready:\n${docker(["logs", container])}`);
   sql(readFileSync(new URL("../tests/database/bootstrap.sql", import.meta.url), "utf8"));
   const directory = new URL("../supabase/migrations/", import.meta.url);
   for (const file of readdirSync(directory).filter((file) => file.endsWith(".sql")).sort()) {
@@ -34,6 +36,8 @@ try {
   }
   sql(readFileSync(new URL("../tests/database/access-boundaries.sql", import.meta.url), "utf8"));
   console.log("Access boundary assertions passed on isolated PostgreSQL.");
+  sql(readFileSync(new URL("../tests/database/submission.sql", import.meta.url), "utf8"));
+  console.log("Atomic submission and historical snapshot assertions passed.");
 } finally {
   spawnSync("docker", ["rm", "--force", container], { stdio: "ignore", timeout: 10_000 });
 }

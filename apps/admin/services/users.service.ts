@@ -419,16 +419,11 @@ export async function deleteUserCompletely(input: {
     return { ok: false, error: "Admin accounts cannot be deleted here." };
   }
 
-  const deletion = await deleteUserAndFiles(admin, input.userId);
+  const deletion = await deleteUserAndFiles(admin, input.userId, input.adminId);
   if (!deletion.ok) return deletion;
 
-  await recordAdminAction({
-    adminId: input.adminId,
-    action: "user_deleted",
-    targetType: "profile",
-    targetId: input.userId,
-    details: { note: input.note ?? "" },
-  });
+  // The durable deletion job is the minimized audit record; do not retain
+  // profile identifiers or free-text notes in a second post-delete audit.
 
   return { ok: true };
 }

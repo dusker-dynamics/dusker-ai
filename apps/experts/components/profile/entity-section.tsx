@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { profileEntityField } from "@repo/experts-shared/profile-fields";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -212,7 +213,7 @@ function EntityForm({
 
   const defaultValues: FormValues = {};
   for (const field of fields) {
-    const value = initial?.[field.name];
+    const value = initial ? profileEntityField(initial, field.name) as FormValues[string] : undefined;
     defaultValues[field.name] =
       value === null || value === undefined
         ? field.type === "endYear"
@@ -273,7 +274,7 @@ function EntityForm({
         <Button type="submit" size="sm" disabled={pending}>
           {pending ? "Saving…" : initial ? "Save changes" : "Add"}
         </Button>
-        <Button variant="ghost" size="sm" onClick={onCancel}>
+        <Button variant="ghost" size="sm" disabled={pending} onClick={onCancel}>
           Cancel
         </Button>
       </div>
@@ -290,7 +291,6 @@ function renderControl(
 ): React.ReactNode {
   const commonProps = {
     id,
-    "aria-invalid": false,
   } as const;
 
   switch (field.type) {

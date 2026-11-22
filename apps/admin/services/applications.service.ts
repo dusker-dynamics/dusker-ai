@@ -1,4 +1,5 @@
 import "server-only";
+import { decodeChoices } from "@repo/experts-shared/answers";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { single } from "@/lib/supabase/embed";
@@ -122,6 +123,10 @@ export async function getApplicationDetail(applicationId: string) {
 
   if (!application) return null;
 
+  const { data: snapshot, error: snapshotError } = await admin.from("application_snapshots")
+    .select("steps").eq("application_id", applicationId).maybeSingle();
+  if (snapshotError) throw new Error("Could not load the submitted application record.");
+  const capturedSteps = snapshot?.steps as Array<{ questions: Array<{ prompt: string; type: string; helper_text: string; answer: string | null }> }> | undefined;
   const [answers, authUser, resume, completions, applicationCount] = await Promise.all([
     admin
       .from("application_answers")
@@ -189,7 +194,10 @@ export async function getApplicationDetail(applicationId: string) {
       pay_max: number;
       pay_unit: string;
     }>(application.opportunity),
-    answers: (answers.data ?? []).map((row) => ({
+    answers: capturedSteps ? capturedSteps.flatMap((step) => step.questions.filter((q) => q.answer != null && q.answer !== "").map((q) => ({
+      answer: q.type === "multi_choice" ? decodeChoices(q.answer!).join(", ") : q.answer!,
+      question: { prompt: q.prompt, type: q.type, helper_text: q.helper_text },
+    }))) : (answers.data ?? []).map((row) => ({
       answer: row.answer as string,
       question: single<{ prompt: string; type: string; helper_text: string }>(
         row.question,
@@ -222,15 +230,20 @@ export async function setApplicationStatus(input: {
     .eq("id", input.applicationId)
     .single();
   if (!current) return { ok: false, error: "Application not found." };
+  if (!["submitted", "in_review"].includes(current.status)) return { ok: false, error: "Only submitted applications can be reviewed." };
+  if (current.status === input.status) return { ok: true };
 
-  const { error } = await admin
+  const { data: changed, error } = await admin
     .from("applications")
     .update({
       status: input.status,
       review_note: input.note ?? "",
     })
-    .eq("id", input.applicationId);
+    .eq("id", input.applicationId)
+    .eq("status", current.status)
+    .select("id").maybeSingle();
   if (error) return { ok: false, error: error.message };
+  if (!changed) return { ok: false, error: "This application changed while you were reviewing. Refresh before trying again." };
 
   const { data: opportunity } = await admin
     .from("opportunities")

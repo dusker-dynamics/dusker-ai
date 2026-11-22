@@ -3,7 +3,7 @@
 Created: 2026-11-22
 Repository: `dusker-ai` (`/home/idityage/Projects/dusker-ai`)
 Planning baseline: `c043776` on `main`
-Status: access-boundary slice and first shared UI/public-discovery slice implemented. Full workflow verification and remaining phases are open.
+Status: access boundaries, shared UI/public discovery, and workflow/data-repair slices implemented. Full provider/browser verification and remaining operations work are open.
 
 ## 1. Scope
 
@@ -94,15 +94,17 @@ Admin already has useful queues, filters, dialogs, detail views, and a responsiv
 
 ### Confirm before implementing dependent behavior
 
-- [ ] **Phone/onboarding gate:** recommended default is authenticated draft preparation before verification, with configured prerequisites enforced at final submission. Current proxy and UI disagree; confirm policy first.
-- [ ] **Country support:** preserve and clearly explain the existing India-only phone restriction unless broader provider support is approved.
+**2026-11-22 policy approval:** user approved signed-in drafts before verification with prerequisites at submission; India-only phone support; public safe step summaries only; clone/version material template edits; actual working country for eligibility; pay comparisons within one currency/unit; blank financial values rejected with explicit zero allowed. Deletion approval: retain minimal operation/admin IDs, timestamps, outcome and retry state, not contact/profile content. Implementation of these policies is tracked below and is not implied by approval alone.
+
+- [x] **Phone/onboarding gate:** approved authenticated draft preparation before verification; prerequisites enforced at final submission.
+- [x] **Country support:** approved preserving India-only phone support.
 - [ ] **Admin provisioning:** explicit trusted provisioning by user ID; confirm initial provisioning and MFA expectations before removing email bootstrap.
-- [ ] **Public screening content:** recommended default is safe step names/kinds/descriptions only, not full screening questions, assessment URLs, or internal instructions.
-- [ ] **Template edits:** recommended default is clone/version for material changes; confirm intentional global-edit behavior.
-- [ ] **Eligibility:** explicitly choose residence versus actual working country as the governing field.
-- [ ] **Compensation:** do not compare mixed currencies or hourly/task/year units as equivalent. Decide comparable filters/sorting; do not invent exchange rates.
-- [ ] **Financial zero values:** reject blank values; confirm whether deliberately entered zero rates/amounts are permitted.
-- [ ] **Deletion retention:** define minimal retained audit/tombstone and cleanup retry policy without unnecessary personal data retention.
+- [x] **Public screening content:** approved safe summaries only.
+- [x] **Template edits:** approved clone/version for material changes.
+- [x] **Eligibility:** approved actual working country.
+- [x] **Compensation:** approved comparison only within the same currency/unit.
+- [x] **Financial zero values:** approved rejecting blanks and allowing intentional zero.
+- [x] **Deletion retention:** approved minimal operation/admin IDs, dates, outcome and cleanup retry state, without contact/profile content after completion.
 
 ## 6. UI/UX contract
 
@@ -193,8 +195,8 @@ Admin already has useful queues, filters, dialogs, detail views, and a responsiv
 - [ ] Define version/reconfirmation rules for reused completions after material template or resume changes.
 - [ ] Make resume activation atomic, verify target/affected rows, and return the actual active record.
 - [ ] Replace bookmark toggle races with explicit idempotent set-saved/set-unsaved operations.
-- [ ] Fix saved-opportunity and publish-notification links from `/explore/[slug]` to `/jobs/[slug]`.
-- [ ] Keep `in_review` applications in the active dashboard grouping.
+- [x] Fix saved-opportunity and publish-notification links from `/explore/[slug]` to `/jobs/[slug]`.
+- [x] Keep `in_review` applications in the active dashboard grouping.
 
 **Key files:** expert application/profile services, `app/(user)/apply/[opportunityId]/page.tsx`, `components/apply/apply-wizard.tsx`, `app/(user)/home/page.tsx`; admin application/opportunity services; forward migrations.
 
@@ -243,7 +245,7 @@ Admin already has useful queues, filters, dialogs, detail views, and a responsiv
 - [x] Implement revisiting earlier onboarding steps without regressing progress; route-aware navigation preserves return context. Authenticated end-to-end verification remains pending.
 - [ ] Separate mandatory application prerequisites from optional profile enrichment; browsing never requires onboarding.
 - [ ] Use authoritative resume upload results and reconcile replacement metadata intentionally. Add an accessible keyboard file trigger and clear upload feedback.
-- [ ] Map persisted `start_year`/`end_year` into editable form fields correctly.
+- [x] Map persisted `start_year`/`end_year` into editable form fields correctly; shared mapper regression test added.
 - [ ] Clarify availability checkboxes as Available/Unavailable; fix real saved exception IDs rather than `tmp-*`, and upsert using `(user_id,date)`.
 - [ ] Protect unsaved answers during step/tab changes and profile detours; provide Return to application.
 - [ ] Respect per-question max length/type, render supplied question images, display structured selections readably, and use honest assessment completion language.
@@ -371,6 +373,13 @@ At each handoff record changed paths, tests actually run, relevant screenshots, 
 - Removed nested onboarding forms, corrected resume replacement feedback, made file triggers keyboard-accessible, and fixed availability exceptions using persisted IDs and date conflict handling.
 - Builds, typechecks, browser viewport/journey/control checks, and targeted automated accessibility scans pass. Detailed evidence and explicit remaining limits: `docs/plans/platform-ui-review.md`.
 - Do not mark the whole plan complete. Authenticated end-to-end provider/data flows and remaining API/review/operations work are still pending.
+
+### Implementation log — 2026-11-22, workflow and data repair
+
+- Approved policy decisions are recorded in section 5. Implemented explicit draft creation, submission prerequisites/atomic evidence and notification capture, profile year mapping/schema fixes, JSON multi-choice values, atomic resume activation, public column restrictions and scoped screening versioning.
+- Implemented working-country/pay-context filters, idempotent bookmarks, correct links/badges/progress, review compare-and-set, explicit earnings/referral FK embeds, independent deletion pagination and durable minimized deletion/cleanup retries.
+- Added forward migrations 0011–0015 and isolated SQL regression coverage. Both apps build/lint/typecheck; domain suite has nine passing tests; experts suite has eight. PostgreSQL applies all migrations and passes access/submission/resume/projection/version assertions.
+- Deployment sequence, exact coverage and remaining work: `docs/plans/platform-workflow-rollout.md`. Do not deploy these apps before their migrations. No production/provider mutations were performed.
 
 **Fresh-session prompt:**
 

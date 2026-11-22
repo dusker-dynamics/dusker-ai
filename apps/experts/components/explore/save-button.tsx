@@ -42,7 +42,7 @@ export function SaveButton({
   const onToggle = async () => {
     if (pending) return;
     setSaved(!saved);
-    const result = await run(() => toggleSavedAction(opportunityId));
+    const result = await run(() => toggleSavedAction(opportunityId, !saved));
     if (result?.ok) {
       const next = Boolean(result.saved);
       setSaved(next);

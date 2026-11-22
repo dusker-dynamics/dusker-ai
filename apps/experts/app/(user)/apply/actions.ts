@@ -43,8 +43,10 @@ export async function submitApplicationAction(opportunityId: string): Promise<Ac
 
 export async function toggleSavedAction(
   opportunityId: string,
+  saved: boolean,
 ): Promise<{ ok: boolean; saved?: boolean; error?: string }> {
-  const result = await toggleSaved(opportunityId);
+  if (typeof saved !== "boolean") return { ok: false, error: "Choose whether to save this opportunity." };
+  const result = await toggleSaved(opportunityId, saved);
   if (result.ok) {
     revalidatePath("/home");
     revalidatePath("/explore");

@@ -103,12 +103,12 @@ export default async function HomePage() {
   const activeApplications = applications.filter(
     (application) =>
       application.status === "in_progress" ||
-      application.status === "submitted",
+      application.status === "submitted" || application.status === "in_review",
   );
   const pastApplications = applications.filter(
     (application) =>
       application.status !== "in_progress" &&
-      application.status !== "submitted",
+      application.status !== "submitted" && application.status !== "in_review",
   );
 
   const firstName = (profile.full_name || "there").split(/\s+/)[0];
@@ -297,7 +297,7 @@ export default async function HomePage() {
             {saved.slice(0, 6).map((opportunity) => (
               <Link
                 key={opportunity.id}
-                href={`/explore/${opportunity.slug}`}
+                href={`/jobs/${opportunity.slug}`}
                 className="flex flex-col gap-1.5 rounded-panel border border-border bg-surface-raised px-4 py-4 hover:border-border-strong"
               >
                 <p className="text-sm font-medium">{opportunity.title}</p>

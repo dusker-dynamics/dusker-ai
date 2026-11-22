@@ -31,7 +31,7 @@ export async function listReferrals(options: {
     .from("referral_records")
     .select(
       `id, referrer_id, referred_name, referred_email, status, bonus_amount, currency, notes, created_at,
-       referrer:profiles ( full_name )`,
+        referrer:profiles!referral_records_referrer_id_fkey ( full_name )`,
       { count: "exact" },
     )
     .order("created_at", { ascending: false })

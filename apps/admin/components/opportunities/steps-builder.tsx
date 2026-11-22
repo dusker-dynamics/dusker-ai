@@ -232,6 +232,7 @@ export function StepsBuilder({
                     + Add question
                   </Button>
                 </div>
+                <p className="text-xs leading-5 text-muted-foreground">Edits create a new version for this opportunity only. Draft applicants must complete the revised step; submitted answers stay unchanged.</p>
                 {step.questions.length === 0 ? (
                   <p className="text-[13px] text-subtle-foreground">No questions.</p>
                 ) : (
@@ -396,7 +397,7 @@ function QuestionDialog({
       type: target?.question?.type ?? "single_choice",
       prompt: target?.question?.prompt ?? "",
       helperText: target?.question?.helper_text ?? "",
-      options: target?.question?.options ?? [""],
+      options: target?.question?.options ?? [],
       maxLength: target?.question?.max_length ?? ("" as unknown as number),
       required: target?.question?.required ?? true,
     },
@@ -426,7 +427,11 @@ function QuestionDialog({
     <Dialog busy={pending} open={Boolean(target)} onClose={onClose} title={editing ? "Edit question" : "Add question"}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field label="Type" required htmlFor="questionType">
-          <Select id="questionType" {...form.register("type")}>
+          <Select id="questionType" {...form.register("type")} onChange={(event) => {
+            void form.register("type").onChange(event);
+            form.setValue("maxLength", "" as unknown as number);
+            if (!["single_choice", "multi_choice", "dropdown"].includes(event.target.value)) form.setValue("options", []);
+          }}>
             {QUIZ_QUESTION_TYPES.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -478,7 +483,7 @@ function QuestionDialog({
           <Button type="submit" disabled={pending}>
             {pending ? "Saving…" : editing ? "Save question" : "Add question"}
           </Button>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" disabled={pending} onClick={onClose}>
             Cancel
           </Button>
         </div>

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { profileEntityToRow } from "@repo/experts-shared/profile-fields";
 import {
   awardSchema,
   certificationSchema,
@@ -75,8 +76,9 @@ export async function addProfileEntityAction(
     };
   }
   try {
-    await insertRows(table as EntityTable, [parsed.data]);
+    await insertRows(table as EntityTable, [profileEntityToRow(parsed.data)]);
     revalidatePath("/profile");
+    revalidatePath("/onboarding/profile");
     revalidatePath("/home");
     return { ok: true };
   } catch (error) {
@@ -99,8 +101,9 @@ export async function updateProfileEntityAction(
     };
   }
   try {
-    await updateRow(table as EntityTable, id, parsed.data);
+    await updateRow(table as EntityTable, id, profileEntityToRow(parsed.data));
     revalidatePath("/profile");
+    revalidatePath("/onboarding/profile");
     return { ok: true };
   } catch (error) {
     return failure(error);

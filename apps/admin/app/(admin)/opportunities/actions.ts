@@ -8,16 +8,14 @@ import {
 } from "@repo/experts-shared/schemas";
 import { getActiveAdminProfile as getAdminProfile } from "@/services/auth.service";
 import {
-  addQuestion,
+  versionQuestion,
   attachStep,
   createOpportunity,
   createStepTemplate,
-  deleteQuestion,
   detachStep,
   reorderSteps,
   setOpportunityStatus,
   updateOpportunity,
-  updateQuestion,
 } from "@/services/opportunities.service";
 
 type ActionResult = { ok: boolean; error?: string; id?: string };
@@ -152,7 +150,7 @@ export async function addQuestionAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
   }
 
-  const result = await addQuestion(auth.adminId, stepId, parsed.data);
+  const result = await versionQuestion(auth.adminId, opportunityId, stepId, null, "add", parsed.data);
   if (!result.ok) return { ok: false, error: result.error };
 
   revalidatePath(`/opportunities/${opportunityId}`);
@@ -172,7 +170,7 @@ export async function updateQuestionAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
   }
 
-  const result = await updateQuestion(auth.adminId, questionId, parsed.data);
+  const result = await versionQuestion(auth.adminId, opportunityId, null, questionId, "update", parsed.data);
   if (!result.ok) return { ok: false, error: result.error };
 
   revalidatePath(`/opportunities/${opportunityId}`);
@@ -186,7 +184,7 @@ export async function deleteQuestionAction(
   const auth = await requireAdmin();
   if (!auth.ok) return { ok: false, error: auth.error };
 
-  const result = await deleteQuestion(auth.adminId, questionId);
+  const result = await versionQuestion(auth.adminId, opportunityId, null, questionId, "delete");
   if (!result.ok) return { ok: false, error: result.error };
 
   revalidatePath(`/opportunities/${opportunityId}`);

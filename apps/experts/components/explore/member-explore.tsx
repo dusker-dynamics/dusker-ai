@@ -28,6 +28,8 @@ export default async function MemberExplore({
     tab: (params.tab as "all" | "project_based" | "one_time") ?? "all",
     query: params.q ?? "",
     payMin: params.pay ? Number(params.pay) : null,
+    currency: params.currency ?? "USD",
+    payUnit: params.unit ?? "hour",
     domain: params.domain ?? null,
     workArrangement: params.location ?? null,
     eligibleOnly: params.eligible === "1",
