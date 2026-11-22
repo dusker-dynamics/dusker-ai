@@ -38,6 +38,26 @@ Everything is optional at build time — the app renders "not configured" states
 | `ADMIN_EMAILS` | Comma-separated emails auto-promoted to admin on next sign-in |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for OAuth redirects / OG |
 
+## WhatsApp webhook setup
+
+The callback is `https://experts.dusker.ai/api/webhooks/whatsapp`. Deploy the
+route and set `WHATSAPP_WEBHOOK_VERIFY_TOKEN` in the hosting environment, then
+enter that exact value in Meta's **Verify token** field. Local `.env.local`
+values are not automatically copied to hosting. Leave client certificates off
+unless mutual TLS is explicitly configured.
+
+Set `META_APP_SECRET` from Meta App settings → Basic before receiving POST
+events; signatures are checked against the raw request body. Subscribe to
+`messages` and ensure the app is subscribed to the WhatsApp Business Account.
+Complete Meta's publication requirements for production events.
+
+This endpoint currently acknowledges authenticated events only; it does not
+store messages or delivery statuses. Phone verification still uses Twilio SMS.
+WhatsApp OTP requires an approved Authentication template plus a separate secure
+OTP generation, storage, expiry, and verification implementation. Keep
+`WHATSAPP_OTP_TEMPLATE_NAME` and `WHATSAPP_OTP_TEMPLATE_LANGUAGE` empty until the
+template is created. All WhatsApp credentials are server-only.
+
 ## Commands
 
 ```sh

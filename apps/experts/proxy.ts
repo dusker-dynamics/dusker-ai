@@ -47,6 +47,8 @@ function isAuthPage(pathname: string): boolean {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Meta cannot supply a user session; the webhook authenticates itself.
+  if (pathname === "/api/webhooks/whatsapp") return NextResponse.next();
   const env = getSupabaseEnv();
 
   // Platform not configured yet: only public routes exist.
