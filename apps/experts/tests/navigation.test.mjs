@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { safeReturnPath } from "../lib/navigation.ts";
+import { safeReturnPath, flowDestination, withReturnPath } from "../lib/navigation.ts";
 
 test("preserves internal destinations, filters, and anchors", () => {
   assert.equal(
@@ -12,6 +12,17 @@ test("preserves internal destinations, filters, and anchors", () => {
     "/explore?q=research&page=2",
   );
   assert.equal(safeReturnPath("/profile?tab=account"), "/profile?tab=account");
+});
+
+test("application intent survives auth and onboarding without flow loops", () => {
+  const destination = "/apply/123?source=browse";
+  for (const route of ["/login", "/signup", "/onboarding", "/onboarding/profile", "/onboarding/phone", "/onboarding/work-authorization"]) {
+    const href = withReturnPath(route, destination);
+    assert.equal(new URL(href, "https://experts.local").searchParams.get("next"), destination);
+  }
+  for (const value of ["/onboarding?next=/onboarding", "/login", "/signup", "//evil.example", "https://evil.example", ["/home", "/apply/123"]]) {
+    assert.equal(flowDestination(value), "/home");
+  }
 });
 
 test("rejects external, malformed, and disguised redirect destinations", () => {

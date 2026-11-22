@@ -1,5 +1,7 @@
 "use client";
 
+import { DatePicker } from "@/components/ui/date-picker";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -552,11 +554,11 @@ function QuizStep({
             ) : null}
 
             {question.type === "date" ? (
-              <Input
+              <DatePicker
                 id={`question-${question.id}`}
-                type="date"
+                label={question.prompt}
                 value={value}
-                onChange={(event) => setValue(question.id, event.target.value)}
+                onChange={(date) => setValue(question.id, date)}
               />
             ) : null}
 

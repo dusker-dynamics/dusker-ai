@@ -14,11 +14,9 @@ import {
   PaginationPrevious,
 } from "@/components/ui/shadcn/pagination";
 
-export const dynamic = "force-dynamic";
-
 const PAGE_SIZE = 24;
 
-export default async function ExplorePage({
+export default async function MemberExplore({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
@@ -127,7 +125,7 @@ export default async function ExplorePage({
                   {badges.includes("new") ? (
                     <Badge tone="info">New</Badge>
                   ) : null}
-                  {done ? <Badge tone="success">1-click apply</Badge> : null}
+                  {done ? <Badge tone="success">Ready to apply</Badge> : null}
                   {item.steps_total > 0 ? (
                     <Badge tone="neutral">
                       {item.steps_completed}/{item.steps_total} steps
@@ -152,7 +150,7 @@ export default async function ExplorePage({
                         : buttonClass("secondary", "sm")
                     }
                   >
-                    {done ? "Apply in 1 click" : "View opportunity"}
+                    {done ? "Continue to application" : "View opportunity"}
                   </Link>
                 </div>
               </article>

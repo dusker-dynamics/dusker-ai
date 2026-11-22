@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/services/auth.service";
 import { updateProfileFields } from "@/services/profile.service";
 import { VerifyPhoneForm } from "@/components/auth/verify-phone-form";
-import { safeReturnPath } from "@/lib/navigation";
+import { flowDestination, withReturnPath } from "@/lib/navigation";
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -11,15 +13,10 @@ export default async function OnboardingPhonePage({
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
-  const profile = await getCurrentProfile();
-  if (!profile) redirect("/login");
   const { next } = await searchParams;
-  const destination = safeReturnPath(next);
-  const returnPath = destination.split(/[?#]/)[0] ?? "/home";
-  const nextPath =
-    returnPath === "/verify-phone" || returnPath.startsWith("/onboarding")
-      ? "/home"
-      : destination;
+  const profile = await getCurrentProfile();
+  if (!profile) redirect(withReturnPath("/login", next));
+  const nextPath = flowDestination(next);
   const onboardingComplete = Boolean(profile.onboarding_completed_at);
   if (onboardingComplete && profile.phone_verified_at) redirect(nextPath);
 
@@ -29,11 +26,11 @@ export default async function OnboardingPhonePage({
     if ((profile.onboarding_step ?? 1) < 3) {
       await updateProfileFields({ onboarding_step: 3 });
     }
-    redirect("/onboarding/work-authorization");
+    return <div className="flex flex-col gap-4"><h1 className="page-heading">Phone verified</h1><p className="text-sm text-muted-foreground">Your phone is verified. Continue to confirm your working location.</p><Link href={withReturnPath("/onboarding/work-authorization", nextPath)} className={buttonClass("primary", "md", "self-start")}>Continue</Link></div>;
   }
 
   if (!onboardingComplete && (profile.onboarding_step ?? 1) < 2)
-    redirect("/onboarding");
+    redirect(withReturnPath("/onboarding", nextPath));
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,7 +46,7 @@ export default async function OnboardingPhonePage({
       <VerifyPhoneForm
         initialPhone={profile.phone ?? ""}
         nextPath={
-          onboardingComplete ? nextPath : "/onboarding/work-authorization"
+          onboardingComplete ? nextPath : withReturnPath("/onboarding/work-authorization", nextPath)
         }
         advanceStepTo={onboardingComplete ? undefined : 3}
       />

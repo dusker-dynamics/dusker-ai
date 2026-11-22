@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Button as ShadcnButton } from "./shadcn/button";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -40,7 +41,8 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function Button({ variant = "primary", size = "md", className, type, ...props }: ButtonProps) {
   return (
-    <button
+    <ShadcnButton
+      variant={variant === "primary" ? "default" : variant === "secondary" ? "outline" : variant}
       type={type ?? "button"}
       className={buttonClass(variant, size, className)}
       {...props}

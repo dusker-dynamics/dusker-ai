@@ -19,11 +19,11 @@ import {
 } from "@/services/auth.service";
 import { sendEmailVerification } from "@/services/email-verification.service";
 import { createLogger } from "@/lib/logger";
-import { safeReturnPath } from "@/lib/navigation";
+import { safeReturnPath, flowDestination } from "@/lib/navigation";
 
 const logger = createLogger("auth-actions");
 
-export async function signUpAction(input: unknown) {
+export async function signUpAction(input: unknown, next?: string) {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -31,7 +31,7 @@ export async function signUpAction(input: unknown) {
       error: parsed.error.issues[0]?.message ?? "Check the form",
     };
   }
-  const result = await signUp(parsed.data);
+  const result = await signUp(parsed.data, flowDestination(next));
   if (!result.ok) return { ok: false as const, error: result.error };
 
   // Email verification is requested explicitly from Profile → Account.

@@ -3,7 +3,7 @@
 Created: 2026-11-22
 Repository: `dusker-ai` (`/home/idityage/Projects/dusker-ai`)
 Planning baseline: `c043776` on `main`
-Status: implementation started; baseline and first access-boundary repair slice completed. Remaining phases are open.
+Status: access-boundary slice and first shared UI/public-discovery slice implemented. Full workflow verification and remaining phases are open.
 
 ## 1. Scope
 
@@ -106,7 +106,9 @@ Admin already has useful queues, filters, dialogs, detail views, and a responsiv
 
 ## 6. UI/UX contract
 
-- Neutral surfaces, charcoal primary actions, subtle borders, restrained semantic colors. No decorative motion or gradients behind operational forms.
+- Neutral surfaces, charcoal primary actions, subtle borders, restrained semantic colors.
+- **User-approved brand accents:** reuse the marketing site's coral (`#f66c53`), peach (`#f9c4a1`), blue (`#395ac9`), and deep blue (`#294aab`) from `apps/web/app/globals.css`. Use shared semantic tokens and low-opacity gradients sparingly, consistent with the website.
+- Experts: a soft brand wash in the public homepage introduction and auth/onboarding header areas; small accents for selected navigation and progress. Admin: more restrained header/brand accents and selected navigation. Keep form fields, tables, and reading surfaces neutral and opaque; maintain text/focus contrast and distinct semantic status colors.
 - One clear page title, concise purpose, obvious primary action, and context-preserving navigation.
 - Consistent field sizes, section widths, label spacing, helper text, required/optional markers, and submit placement.
 - One-column forms on narrow screens; two-column groups only when sufficient space exists.
@@ -201,9 +203,9 @@ Admin already has useful queues, filters, dialogs, detail views, and a responsiv
 ## 11. Phase 4 — Shared UI, brand, and feedback
 
 - [ ] Audit and refine current primitives before extracting shared components; avoid a broad unrelated design-system rewrite.
-- [ ] Apply the web-style logo to public/auth/onboarding/private shells, mobile drawers, and collapsed navigation.
-- [ ] Load fonts intentionally and normalize inputs, selects, passwords, file controls, field descriptions, pending states, and error summaries.
-- [ ] Replace admin ChipInput with an accessible searchable multiselect/combobox using existing primitives. Wire labels/errors, canonical countries, bounded suggestions, and correct blur behavior; current blur re-focuses the input.
+- [x] Apply the web-style logo to public/auth/onboarding/private shells, mobile drawers, and collapsed navigation.
+- [ ] Load fonts intentionally and normalize inputs, selects, passwords, file controls, field descriptions, pending states, and error summaries. Fonts, admin shadcn input/button adapters, shared date pickers, and onboarding file triggers are implemented; full form audit remains.
+- [x] Replace both ChipInputs with shared shadcn/Base UI searchable multiselects. Wire labels/errors, canonical countries, bounded popups, and correct blur behavior; verified in an isolated browser fixture.
 - [ ] Render every schema-constrained field error; remove explicit `aria-invalid: false` overrides in expert entity controls.
 - [ ] Centralize pending-dialog close guards, including explicit Cancel buttons, escape, and outside-click paths.
 - [ ] Reset successful forms appropriately; preserve unsaved edits instead of blindly resetting on refresh.
@@ -215,17 +217,17 @@ Admin already has useful queues, filters, dialogs, detail views, and a responsiv
 
 ## 12. Phase 5 — Public experts homepage and opportunity browsing
 
-- [ ] Resolve conflicting root routes: `apps/experts/app/page.tsx` and `app/(public)/page.tsx` both map to `/`. Keep exactly one intentional public root.
-- [ ] Move/restructure `/explore` outside the authenticated layout and update proxy boundaries without overwriting existing auth/webhook work.
-- [ ] Build a concise opportunity-first homepage: short introduction, prominent search, useful filters, real published listings, clear View opportunity actions, and brief process explanation if useful.
+- [x] Resolve competing root routes; the public homepage is the single root and the redirect page is removed.
+- [x] Move `/explore` outside the authenticated layout and update proxy boundaries; preserve WhatsApp webhook bypass and existing member discovery controls.
+- [x] Build an opportunity-first public homepage with search/type/currency filters, real published listings, View opportunity actions, and a short application-process explanation.
 - [ ] Share listing/filter/card components between `/` and `/explore`; preserve URL filters, detail back navigation, and pagination context.
 - [ ] Show truthful title, summary, compensation with currency/unit, contract type, location/country restrictions, and publication state. Remove the unconditional “early applicant” badge.
 - [ ] Apply all filters before pagination; compute matching totals consistently and use stable sort tie-breakers.
 - [ ] Replace substring-based domain/arrangement filtering with intentional supported fields/contracts.
 - [ ] Avoid raw pay comparisons across currencies and pay units; surface applicable filter context.
 - [ ] Separate public DTOs from optional private saved/application/completion/eligibility context. Do not fabricate guest progress or eligibility.
-- [ ] Public details show readable role content, safe step summaries, real pay/location, context-preserving back links, and Apply. Do not place a large application card ahead of the description on mobile.
-- [ ] Add session-aware public navigation and scoped loading/error/not-found/empty/no-match states.
+- [x] Public details show readable role content, safe step summaries, real pay/location, context-preserving back links, and Apply. Mobile descriptions precede the full application card, with a compact Apply link above.
+- [x] Add session-aware public navigation and scoped loading/error/empty/no-match states; retain genuine missing-record 404 handling.
 - [ ] Use repository/server functions directly for SSR. Add public HTTP endpoints only if consumers need them, not redundant self-fetching APIs.
 - [ ] Plan cross-deployment publication freshness: admin `revalidatePath` does not invalidate the separate experts deployment. Use deliberate invalidation or bounded TTL/version checks, with authoritative checks at submission.
 - [ ] Add accurate metadata/canonicals. Only add JobPosting structured data when real listing fields support it.
@@ -237,8 +239,8 @@ Admin already has useful queues, filters, dialogs, detail views, and a responsiv
 ## 13. Phase 6 — Expert onboarding, profile, and application UX
 
 - [ ] Preserve safe return-to-application intent through every auth, signup/OAuth, onboarding, verification, and profile transition.
-- [ ] Remove nested onboarding forms: the outer onboarding form currently contains EntitySection’s own forms.
-- [ ] Permit revisiting completed onboarding steps without redirect loops or regressing the furthest-completed marker. Progress reflects the current route.
+- [x] Remove nested onboarding forms; profile and optional entity forms are siblings, with an explicitly associated Save & continue button.
+- [x] Implement revisiting earlier onboarding steps without regressing progress; route-aware navigation preserves return context. Authenticated end-to-end verification remains pending.
 - [ ] Separate mandatory application prerequisites from optional profile enrichment; browsing never requires onboarding.
 - [ ] Use authoritative resume upload results and reconcile replacement metadata intentionally. Add an accessible keyboard file trigger and clear upload feedback.
 - [ ] Map persisted `start_year`/`end_year` into editable form fields correctly.
@@ -359,6 +361,16 @@ At each handoff record changed paths, tests actually run, relevant screenshots, 
 - Rollout instructions and remaining limitations: `docs/plans/platform-access-rollout.md`. No production database or real account mutations were performed.
 - Shared package baseline lint failed because it had no ESLint configuration. Added the repository's shared base config; package lint, typecheck, and regression tests pass.
 - UI/screenshots, public browsing, seeded authenticated browser journeys, and the rest of the plan have not been implemented or verified in this slice.
+
+### Implementation log — 2026-11-22, shared UI and public discovery slice
+
+- User confirmed minimal use of website gradients and current shadcn components for interactive controls.
+- Implemented shared Calendar/Popover date pickers and searchable Combobox multiselects using the current shadcn Base UI composition. Installed React DayPicker 10.0.2/date-fns 4.4.0 in `@repo/ui`; reused Base UI 1.9.0. Both apps consume the same components.
+- Implemented vector branding, subtle shared palette treatments, auth/layout refinements, responsive admin modal fields, and stronger calendar-date validation.
+- Implemented public opportunities homepage and guest `/explore`, public role-detail refinements, validated filters, and auth/onboarding return-destination propagation. Existing member-only discovery controls are preserved; their legacy post-pagination filtering issue is still open.
+- Removed nested onboarding forms, corrected resume replacement feedback, made file triggers keyboard-accessible, and fixed availability exceptions using persisted IDs and date conflict handling.
+- Builds, typechecks, browser viewport/journey/control checks, and targeted automated accessibility scans pass. Detailed evidence and explicit remaining limits: `docs/plans/platform-ui-review.md`.
+- Do not mark the whole plan complete. Authenticated end-to-end provider/data flows and remaining API/review/operations work are still pending.
 
 **Fresh-session prompt:**
 

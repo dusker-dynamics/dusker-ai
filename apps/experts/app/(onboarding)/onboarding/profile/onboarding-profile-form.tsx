@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { withReturnPath } from "@/lib/navigation";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,6 +28,7 @@ import type { ResumeRow } from "@/types/profile";
 type Values = z.input<typeof onboardingProfileSchema>;
 
 type Props = {
+  next?: string;
   fullName: string;
   email: string;
   linkedinUrl: string;
@@ -38,6 +40,7 @@ type Props = {
 };
 
 export function OnboardingProfileForm({
+  next,
   fullName,
   email,
   linkedinUrl,
@@ -48,7 +51,8 @@ export function OnboardingProfileForm({
   workExperience,
 }: Props) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
+  const fileInput = useRef<HTMLInputElement>(null);
   const inputId = "onboarding-resume-input";
   const [resume, setResume] = useState<ResumeRow | null>(activeResume);
 
@@ -78,17 +82,7 @@ export function OnboardingProfileForm({
       // A resume replaces the "no resume yet" choice.
       form.setValue("noResume", false);
       setResumeMissing(false);
-      // Refresh-safe optimistic row: details arrive from the server after refresh.
-      setResume((previous) =>
-        previous ?? {
-          id: `local-${Date.now()}`,
-          original_name: file.name,
-          size_bytes: file.size,
-          is_active: true,
-          uploaded_at: new Date().toISOString(),
-          path: "",
-        },
-      );
+      if (result.resume) setResume(result.resume);
     }
   };
 
@@ -101,13 +95,15 @@ export function OnboardingProfileForm({
     setResumeMissing(false);
     const result = await run(() => saveOnboardingProfileAction(values), { errorTitle: "Save failed" });
     if (result?.ok) {
-      router.push("/onboarding/phone");
+      router.push(withReturnPath("/onboarding/phone", next));
       router.refresh();
     }
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8">
+    <form id="onboarding-profile" onSubmit={onSubmit} noValidate className="flex flex-col gap-8">
+      {error ? <p role="alert" className="rounded-control border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
       <div className="flex flex-col gap-4">
         <Field label="Full legal name" required error={form.formState.errors.fullName?.message} htmlFor="onbFullName">
           <Input id="onbFullName" autoComplete="name" {...form.register("fullName")} />
@@ -140,24 +136,24 @@ export function OnboardingProfileForm({
         </p>
         {resume ? (
           <div className="flex items-center justify-between rounded-control border border-border px-3.5 py-3">
-            <div>
-              <p className="text-sm font-medium">{resume.original_name}</p>
+            <div className="min-w-0">
+              <p className="break-all text-sm font-medium">{resume.original_name}</p>
               <p className="text-[13px] text-muted-foreground">
                 Uploaded on {formatShortDate(resume.uploaded_at)} ·{" "}
                 {(resume.size_bytes / (1024 * 1024)).toFixed(2)}MB
               </p>
             </div>
-            <label
-              htmlFor={inputId}
+            <button
+              type="button" disabled={pending} onClick={() => fileInput.current?.click()}
               className="inline-flex h-9 cursor-pointer items-center rounded-control border border-border-strong px-3 text-[13px] font-medium hover:bg-surface-hover"
             >
               Replace
-            </label>
+            </button>
           </div>
         ) : (
           <>
-            <label
-              htmlFor={inputId}
+            <button
+              type="button" disabled={pending} onClick={() => fileInput.current?.click()}
               className={
                 "flex min-h-16 cursor-pointer items-center justify-center rounded-control border border-dashed px-4 py-3 text-sm hover:bg-surface " +
                 (resumeMissing
@@ -166,7 +162,7 @@ export function OnboardingProfileForm({
               }
             >
               {pending ? <Spinner /> : "Upload resume (PDF, up to 5MB)"}
-            </label>
+            </button>
             <Checkbox
               label="I don't have a resume right now"
               {...form.register("noResume")}
@@ -187,6 +183,7 @@ export function OnboardingProfileForm({
           </>
         )}
         <input
+          ref={fileInput}
           id={inputId}
           type="file"
           accept="application/pdf"
@@ -197,7 +194,7 @@ export function OnboardingProfileForm({
           }}
         />
       </div>
-
+    </form>
       <EntitySection
         title="Work experience"
         addLabel="Add work experience"
@@ -239,14 +236,14 @@ export function OnboardingProfileForm({
         ]}
       />
 
-      <div className="flex items-center gap-4">
-        <Button type="submit" size="lg" disabled={pending}>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" form="onboarding-profile" size="lg" disabled={pending}>
           {pending ? "Saving…" : "Save & continue"}
         </Button>
         <span className="text-[13px] text-subtle-foreground">
           Work experience and education are optional.
         </span>
       </div>
-    </form>
+    </div>
   );
 }

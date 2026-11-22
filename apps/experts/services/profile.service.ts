@@ -190,6 +190,20 @@ export async function upsertSingle(
   if (error) throw new Error(error.message);
 }
 
+export async function saveAvailabilityException(values: {
+  date: string;
+  kind: "unavailable" | "custom";
+  ranges: Array<{ start: string; end: string }>;
+  note: string;
+}) {
+  const { supabase, userId } = await client();
+  const { data, error } = await supabase.from("availability_exceptions")
+    .upsert({ ...values, user_id: userId }, { onConflict: "user_id,date" })
+    .select("id, date, kind, ranges, note").single();
+  if (error || !data) throw new Error("Could not save the date exception. Please try again.");
+  return data;
+}
+
 /** Upsert all seven weekly rows without a destructive delete-first window. */
 export async function replaceAvailabilityHours(
   rows: Array<{

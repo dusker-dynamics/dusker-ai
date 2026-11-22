@@ -12,6 +12,7 @@ import { getCurrentProfile } from "@/services/auth.service";
 import { Badge, EmptyState } from "@/components/ui/primitives";
 import { buttonClass } from "@/components/ui/button";
 import { SaveButton } from "@/components/explore/save-button";
+import { safeReturnPath } from "@/lib/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -56,10 +57,14 @@ const SIMILAR_TONES: Record<
 
 export default async function JobPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ from?: string }>;
 }) {
   const { slug } = await params;
+  const from = safeReturnPath((await searchParams).from, "/#opportunities");
+  const backHref = from.startsWith("/?") || from === "/#opportunities" || from.startsWith("/explore?") ? from : "/#opportunities";
   const profile = await getCurrentProfile();
 
   // Signed-in users get progress/apply state; anonymous get the public view.
@@ -81,6 +86,7 @@ export default async function JobPage({
       description: string;
     } | null;
     questions: unknown[];
+    completed?: boolean;
   }>;
   const stepsCompleted = (
     "steps_completed" in opportunity ? Number(opportunity.steps_completed) : 0
@@ -108,7 +114,7 @@ export default async function JobPage({
     <div className="page-container">
       <header className="flex flex-col gap-4 border-b border-border pb-8">
         <Link
-          href="/explore"
+          href={backHref}
           className="text-[13px] text-muted-foreground underline-offset-2 hover:underline"
         >
           ← All opportunities
@@ -150,13 +156,17 @@ export default async function JobPage({
         <div className="flex flex-wrap gap-1.5">
           {badges.map((badge) => (
             <Badge key={badge} tone={SIMILAR_TONES[badge] ?? "neutral"}>
-              {badge === "new" ? "New" : "1-click apply"}
+              {badge === "new" ? "New" : "Ready to apply"}
             </Badge>
           ))}
           <Badge tone="neutral">
             {String(opportunity.type ?? "").replace("_", " ")}
           </Badge>
         </div>
+        <Link prefetch={false} href={application && application.status !== "in_progress" ? `/applications/${application.id}` : `/apply/${String(opportunity.id)}`}
+          className={buttonClass("primary", "md", "self-start lg:hidden")}>
+          {application ? "View your application" : "Apply for this opportunity"}
+        </Link>
       </header>
 
       <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_304px] lg:gap-12">
@@ -184,7 +194,7 @@ export default async function JobPage({
         </article>
         <aside
           aria-label="Apply to this opportunity"
-          className="order-first flex min-w-0 flex-col gap-6 rounded-panel border border-border bg-surface-raised p-6 lg:sticky lg:top-24 lg:order-last"
+          className="flex min-w-0 flex-col gap-6 rounded-panel border border-border bg-surface-raised p-6 lg:sticky lg:top-24"
         >
           <div>
             <h2 className="text-base font-medium">Your application</h2>
@@ -215,7 +225,7 @@ export default async function JobPage({
                   href={`/apply/${String(opportunity.id)}`}
                   className={buttonClass("primary", "md")}
                 >
-                  Apply in 1 click
+                  Continue to application
                 </Link>
               ) : (
                 <Link
@@ -227,7 +237,7 @@ export default async function JobPage({
               )
             ) : (
               <Link
-                href={`/login?next=/jobs/${String(opportunity.slug)}`}
+                href={`/login?next=${encodeURIComponent(`/apply/${String(opportunity.id)}`)}`}
                 className={buttonClass("primary", "md")}
               >
                 Sign in to apply
@@ -246,16 +256,13 @@ export default async function JobPage({
             <h2 className="mb-4 text-sm font-medium">Application steps</h2>
             {steps.length === 0 ? (
               <p className="text-[13px] text-muted-foreground">
-                Steps are being finalized — you can start and they'll appear
-                here.
+                Application requirements are not available for this role yet.
               </p>
             ) : (
               <ol className="flex flex-col gap-4">
                 {steps.map((row, index) => {
                   const template = row.step;
-                  const done = profile
-                    ? Boolean(template) && stepsCompleted >= index + 1
-                    : false;
+                  const done = Boolean(profile && row.completed);
                   return (
                     <li
                       key={String(row.id)}

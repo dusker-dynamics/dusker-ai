@@ -173,6 +173,7 @@ export function OpportunityForm({ defaults }: { defaults?: OpportunityDefaults }
             value={(form.watch("countryGating") as string[]) ?? []}
             onChange={(next) => form.setValue("countryGating", next)}
             suggestions={COUNTRY_NAMES}
+            allowCustom={false}
             max={30}
             placeholder="Add a country"
           />

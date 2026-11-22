@@ -257,7 +257,7 @@ export async function saveAvailabilityAction(
 
 export async function addAvailabilityExceptionAction(
   input: unknown,
-): Promise<ActionResult> {
+): Promise<ActionResult & { exception?: import("@/types/profile").ExceptionRow }> {
   const { availabilityExceptionSchema } =
     await import("@repo/experts-shared/schemas");
   const parsed = availabilityExceptionSchema.safeParse(input);
@@ -268,15 +268,15 @@ export async function addAvailabilityExceptionAction(
     };
   }
   try {
-    const { upsertSingle } = await import("@/services/profile.service");
-    await upsertSingle("availability_exceptions", {
+    const { saveAvailabilityException } = await import("@/services/profile.service");
+    const exception = await saveAvailabilityException({
       date: parsed.data.date,
       kind: parsed.data.kind,
       ranges: parsed.data.ranges,
       note: parsed.data.note ?? "",
-    } as unknown as Record<string, unknown>);
+    });
     revalidatePath("/profile");
-    return { ok: true };
+    return { ok: true, exception: exception as import("@/types/profile").ExceptionRow };
   } catch (error) {
     return failure(error);
   }

@@ -2,14 +2,15 @@ import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/services/auth.service";
 import { getOnboardingStartData } from "@/services/profile.service";
 import { OnboardingProfileForm } from "./onboarding-profile-form";
+import { flowDestination, withReturnPath } from "@/lib/navigation";
 
 export const dynamic = "force-dynamic";
 
-export default async function OnboardingProfilePage() {
+export default async function OnboardingProfilePage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
   const profile = await getCurrentProfile();
-  if (!profile) redirect("/login");
-  if (profile.onboarding_completed_at) redirect("/home");
-  if ((profile.onboarding_step ?? 1) > 1) redirect("/onboarding");
+  if (!profile) redirect(withReturnPath("/login", next));
+  if (profile.onboarding_completed_at) redirect(flowDestination(next));
 
   const data = await getOnboardingStartData();
 
@@ -22,6 +23,7 @@ export default async function OnboardingProfilePage() {
         </p>
       </div>
       <OnboardingProfileForm
+        next={flowDestination(next)}
         fullName={data.profile.full_name ?? ""}
         email={data.profile.email}
         linkedinUrl={data.profile.linkedin_url ?? ""}

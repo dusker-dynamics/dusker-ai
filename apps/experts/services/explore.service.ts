@@ -258,6 +258,7 @@ export async function getOpportunityBySlug(slug: string) {
 
   const hydratedSteps = stepRows.map((row) => ({
     ...row,
+    step: single<{ id: string; name: string; kind: string; description: string }>(row.step),
     questions: Array.from(
       { length: questionCounts.get(String(row.step_id)) ?? 0 },
       () => ({}),
@@ -281,7 +282,7 @@ export async function getOpportunityBySlug(slug: string) {
 
   return {
     ...opportunity,
-    steps: hydratedSteps,
+    steps: hydratedSteps.map((row) => ({ ...row, completed: completedSet.has(row.step_id) })),
     steps_completed: hydratedSteps.filter((row) => {
       const step = single<{ id: string }>(row.step);
       return step ? completedSet.has(step.id) : false;
@@ -313,7 +314,7 @@ export async function getOpportunityById(id: string) {
 export async function getPublicOpportunity(slug: string) {
   const supabase = await createClient();
   if (!supabase) return null;
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("opportunities")
     .select(
       `id, slug, title, type, currency, pay_min, pay_max, pay_unit, contract_label,
@@ -322,9 +323,22 @@ export async function getPublicOpportunity(slug: string) {
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
+  if (error) throw new Error("Could not load this opportunity. Please try again.");
   if (!data) return null;
+  const { data: steps, error: stepsError } = await supabase
+    .from("opportunity_steps")
+    .select("id, sort, step:step_templates(id, name, kind, description)")
+    .eq("opportunity_id", data.id)
+    .order("sort").order("id");
+  if (stepsError) throw new Error("Could not load the application requirements. Please try again.");
   return {
     ...data,
+    steps: (steps ?? []).map((row) => ({
+      ...row,
+      step: single<{ id: string; name: string; kind: string; description: string }>(row.step),
+      questions: [],
+      completed: false,
+    })),
     pay_min: Number(data.pay_min),
     pay_max: Number(data.pay_max),
     country_gating: (data.country_gating as string[]) ?? [],

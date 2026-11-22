@@ -37,6 +37,8 @@ export async function saveOnboardingProfileAction(
     };
   }
   try {
+    const profile = await getCurrentProfile();
+    if (!profile || profile.status !== "active") return { ok: false, error: "An active account is required." };
     const hasResume = Boolean(await getActiveResume());
     if (!hasResume && !parsed.data.noResume) {
       return {
@@ -51,7 +53,7 @@ export async function saveOnboardingProfileAction(
         : parsed.data.linkedinUrl,
       linkedin_no_account: parsed.data.linkedinNoAccount,
       has_no_resume: !hasResume && parsed.data.noResume,
-      onboarding_step: 2,
+      onboarding_step: Math.max(profile.onboarding_step ?? 1, 2),
     });
     revalidatePath("/onboarding");
     revalidatePath("/profile");

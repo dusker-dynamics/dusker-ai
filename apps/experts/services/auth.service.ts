@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { createLogger } from "@/lib/logger";
+import { flowDestination } from "@/lib/navigation";
 
 const logger = createLogger("auth");
 
@@ -51,7 +52,7 @@ export async function signUp(input: {
   fullName: string;
   email: string;
   password: string;
-}): Promise<AuthResult> {
+}, next?: string): Promise<AuthResult> {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Platform is not configured yet." };
   const origin = siteOrigin();
@@ -63,7 +64,7 @@ export async function signUp(input: {
     password: input.password,
     options: {
       data: { full_name: input.fullName },
-      emailRedirectTo: `${origin}/api/auth/callback`,
+      emailRedirectTo: `${origin}/api/auth/callback?next=${encodeURIComponent(flowDestination(next))}`,
     },
   });
 

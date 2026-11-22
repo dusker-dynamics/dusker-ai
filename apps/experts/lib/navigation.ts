@@ -4,7 +4,7 @@ export function safeReturnPath(
   fallback = "/home",
 ): string {
   if (
-    !value ||
+    typeof value !== "string" || !value ||
     !value.startsWith("/") ||
     value.startsWith("//") ||
     /[\\\u0000-\u001f\u007f]/.test(value)
@@ -22,4 +22,17 @@ export function safeReturnPath(
   } catch {
     return fallback;
   }
+}
+
+/** Return destinations must leave the auth/onboarding flow, not loop into it. */
+export function flowDestination(value?: string | null): string {
+  const path = safeReturnPath(value);
+  const pathname = path.split(/[?#]/)[0] ?? "/home";
+  return ["/onboarding", "/login", "/signup", "/verify-phone", "/forgot-password", "/reset-password"].some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  ) ? "/home" : path;
+}
+
+export function withReturnPath(route: string, next?: string | null): string {
+  return `${route}?next=${encodeURIComponent(flowDestination(next))}`;
 }

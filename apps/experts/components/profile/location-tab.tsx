@@ -1,7 +1,9 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { DatePicker } from "@/components/ui/date-picker";
 import { locationDetailsSchema } from "@repo/experts-shared/schemas";
+import { localDateOnly } from "@repo/experts-shared/date-only";
 import { COUNTRIES } from "@repo/experts-shared/constants";
 import { formatShortDate } from "@repo/experts-shared/format";
 import { Button } from "@/components/ui/button";
@@ -126,7 +128,9 @@ export function LocationTab({ location }: { location: LocationRow | null }) {
         <fieldset className="flex flex-col gap-4">
           <legend className="text-sm font-medium">Legal attestation</legend>
           <Field label="Date of birth" required error={form.formState.errors.dateOfBirth?.message} htmlFor="dateOfBirth">
-            <Input id="dateOfBirth" type="date" {...form.register("dateOfBirth")} />
+            <Controller control={form.control} name="dateOfBirth" render={({ field }) => (
+              <DatePicker {...field} id="dateOfBirth" label="date of birth" max={localDateOnly(new Date())} />
+            )} />
           </Field>
           <Checkbox
             label="I confirm that I am legally authorized to work from my country of residence, and that the information above is accurate."

@@ -1,5 +1,8 @@
 "use client";
 
+import { Controller } from "react-hook-form";
+import { DatePicker } from "@/components/ui/date-picker";
+
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -258,17 +261,9 @@ function ExceptionsEditor({ exceptions }: { exceptions: ExceptionRow[] }) {
     const result = await run(() => addAvailabilityExceptionAction(values), {
       errorTitle: "Could not add exception",
     });
-    if (result?.ok) {
-      setItems((prev) => [
-        ...prev,
-        {
-          id: `tmp-${Date.now()}`,
-          date: values.date,
-          kind: values.kind,
-          ranges: values.ranges ?? [],
-          note: values.note ?? "",
-        },
-      ]);
+    if (result?.ok && result.exception) {
+      const saved = result.exception;
+      setItems((prev) => [...prev.filter((item) => item.id !== saved.id && item.date !== saved.date), saved].sort((a, b) => a.date.localeCompare(b.date)));
       toastSuccess("Exception added");
       form.reset();
       setAdding(false);
@@ -322,7 +317,9 @@ function ExceptionsEditor({ exceptions }: { exceptions: ExceptionRow[] }) {
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Date" required error={form.formState.errors.date?.message} htmlFor="exceptionDate">
-              <Input id="exceptionDate" type="date" {...form.register("date")} />
+              <Controller control={form.control} name="date" render={({ field }) => (
+                <DatePicker {...field} id="exceptionDate" label="exception date" />
+              )} />
             </Field>
             <Field label="Kind" htmlFor="exceptionKind">
               <Select id="exceptionKind" {...form.register("kind")}>
@@ -345,7 +342,7 @@ function ExceptionsEditor({ exceptions }: { exceptions: ExceptionRow[] }) {
             <Button type="submit" size="sm" disabled={pending}>
               Add exception
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setAdding(false)}>
+            <Button variant="ghost" size="sm" disabled={pending} onClick={() => setAdding(false)}>
               Cancel
             </Button>
           </div>

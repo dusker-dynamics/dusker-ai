@@ -4,6 +4,7 @@
  * resolver) and server-side server-action validation.
  */
 import { z } from "zod";
+import { isDateOnly, localDateOnly } from "./date-only";
 import {
   AVAILABILITY_START,
   CURRENCIES,
@@ -221,8 +222,8 @@ export const locationDetailsSchema = z
     physicalSame: z.boolean(),
     dateOfBirth: z
       .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date")
-      .refine((value) => !Number.isNaN(Date.parse(value)), "Enter a valid date"),
+      .refine(isDateOnly, "Enter a valid date in YYYY-MM-DD format")
+      .refine((value) => value <= localDateOnly(new Date()), "Date of birth cannot be in the future"),
     attestedAuthorized: z.literal(true, { message: "You must confirm this to continue" }),
     attestedLocation: z.literal(true, { message: "You must confirm this to continue" }),
     signatureName: z
@@ -256,7 +257,7 @@ export const weeklyHoursSchema = z.object({
 });
 
 export const availabilityExceptionSchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date"),
+  date: z.string().refine(isDateOnly, "Enter a valid date in YYYY-MM-DD format"),
   kind: z.enum(["unavailable", "custom"]),
   ranges: z.array(timeRangeSchema).max(3),
   note: z.string().trim().max(200).optional().default(""),
@@ -400,7 +401,7 @@ export const earningsRecordSchema = z.object({
   currency: z.enum(CURRENCIES.map((c) => c.value) as [string, ...string[]]),
   kind: z.enum(["earnings", "referral_bonus"]),
   description: z.string().trim().min(3, "Describe the record").max(500),
-  effectiveDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date"),
+  effectiveDate: z.string().refine(isDateOnly, "Enter a valid date in YYYY-MM-DD format"),
   status: z.enum(["recorded", "paid"]),
   notes: z.string().trim().max(1000).optional().default(""),
 });

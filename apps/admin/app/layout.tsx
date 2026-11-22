@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Toaster } from "@/components/toast/toaster";
 import { siteConfig } from "@/config/site";
+import "@fontsource-variable/space-grotesk";
 import "./globals.css";
 
 const geistSans = localFont({

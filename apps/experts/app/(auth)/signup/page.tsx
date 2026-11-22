@@ -3,7 +3,8 @@ import { SignupForm } from "./signup-form";
 
 export const metadata: Metadata = { title: "Create account" };
 
-export default function SignupPage() {
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
@@ -12,7 +13,7 @@ export default function SignupPage() {
           One profile, every opportunity at Dusker Experts.
         </p>
       </div>
-      <SignupForm />
+      <SignupForm next={next} />
     </div>
   );
 }

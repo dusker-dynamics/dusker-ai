@@ -10,7 +10,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/inputs";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import { googleAction, signInAction } from "@/app/(auth)/actions";
-import { safeReturnPath } from "@/lib/navigation";
+import { safeReturnPath, withReturnPath } from "@/lib/navigation";
 
 type SignInValues = z.input<typeof signInSchema>;
 
@@ -109,7 +109,7 @@ export function LoginForm({ next }: { next?: string }) {
       <p className="text-center text-[13px] text-muted-foreground">
         New here?{" "}
         <a
-          href="/signup"
+          href={withReturnPath("/signup", next)}
           className="font-medium text-foreground underline underline-offset-2"
         >
           Create an account

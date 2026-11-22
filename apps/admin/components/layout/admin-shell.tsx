@@ -8,7 +8,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Home01Icon, Briefcase01Icon, UserGroupIcon, File01Icon, Money01Icon, UserAdd01Icon, Delete02Icon, Clock01Icon, ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { initials } from "@repo/experts-shared/format";
 import { adminSignOutAction } from "@/app/login/actions";
-import { DuskerBrand } from "@/components/ui/brand";
+import { DuskerBrand, DuskerMark } from "@/components/ui/brand";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarRail, SidebarTrigger, useSidebar } from "@/components/ui/shadcn/sidebar";
 import { TooltipProvider } from "@/components/ui/shadcn/tooltip";
 
@@ -31,8 +31,8 @@ function AdminWorkspace({ profile, children }: ShellProps) {
     <a href="#admin-content" className="admin-skip-link">Skip to content</a>
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-20 flex-row items-center justify-between border-b border-sidebar-border group-data-[collapsible=icon]:h-14">
-        <Link href="/" aria-label="Dusker Admin overview" className="px-2 group-data-[collapsible=icon]:hidden"><DuskerBrand /><span className="ml-10 mt-1 block text-xs text-muted-foreground">Admin console</span></Link>
-        <Link href="/" aria-label="Dusker Admin overview" className="hidden size-8 items-center justify-center rounded-control border border-border-strong text-sm font-medium group-data-[collapsible=icon]:flex">D</Link>
+        <Link href="/" aria-label="Dusker Admin overview" className="px-2 group-data-[collapsible=icon]:hidden"><DuskerBrand /><span className="ml-6 block text-xs text-muted-foreground">Admin console</span></Link>
+        <Link href="/" aria-label="Dusker Admin overview" className="hidden min-h-11 w-8 items-center justify-center rounded-control group-data-[collapsible=icon]:flex"><DuskerMark size={25} /></Link>
         <SidebarTrigger className="size-11 rounded-control md:hidden" aria-label="Close navigation" />
       </SidebarHeader>
       <SidebarContent className="py-2"><nav aria-label="Admin navigation" className="flex flex-col gap-2">
@@ -57,7 +57,7 @@ function AdminWorkspace({ profile, children }: ShellProps) {
       <SidebarRail />
     </Sidebar>
     <SidebarInset className="min-w-0">
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-border bg-background px-4 sm:px-6">
+      <header className="platform-header sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-background px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3"><SidebarTrigger className="size-11 rounded-control md:size-9" /><span aria-hidden="true" className="h-4 w-px bg-border" /><nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm"><Link href={current?.href ?? "/"} className={detail ? "text-muted-foreground hover:text-foreground" : "font-medium"}>{current?.label ?? "Console"}</Link>{detail ? <><span aria-hidden="true" className="text-muted-foreground">/</span><span className="truncate font-medium" aria-current="page">{pathname.endsWith("/new") ? "Create opportunity" : "Details"}</span></> : null}</nav></div>
         <span className="hidden text-xs text-muted-foreground sm:block">Dusker Experts administration</span>
       </header>

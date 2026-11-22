@@ -1,0 +1,47 @@
+/* Shared, restrained brand treatment from apps/web's ambient palette. */
+:root {
+  --brand-coral: #f66c53;
+  --brand-peach: #f9c4a1;
+  --brand-blue: #395ac9;
+  --brand-deep-blue: #294aab;
+}
+
+.platform-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 1px;
+  flex-shrink: 0;
+  color: var(--foreground);
+}
+.platform-wordmark {
+  font-family: "Space Grotesk Variable", var(--font-sans), sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+.platform-wash {
+  background-image: radial-gradient(ellipse at 100% 0%,
+    color-mix(in srgb, var(--brand-blue) 12%, transparent),
+    color-mix(in srgb, var(--brand-coral) 7%, transparent) 24%,
+    color-mix(in srgb, var(--brand-peach) 5%, transparent) 38%, transparent 62%);
+  background-repeat: no-repeat;
+  background-size: 100% 600px;
+}
+.platform-header {
+  background-image: linear-gradient(105deg, transparent 55%,
+    color-mix(in srgb, var(--brand-peach) 8%, transparent) 80%,
+    color-mix(in srgb, var(--brand-blue) 5%, transparent));
+}
+[data-slot="sidebar-menu-button"][data-active="true"] {
+  background: linear-gradient(100deg,
+    color-mix(in srgb, var(--brand-blue) 9%, var(--surface-raised)),
+    color-mix(in srgb, var(--brand-peach) 9%, var(--surface-raised)));
+  color: var(--brand-deep-blue);
+  box-shadow: inset 2px 0 0 var(--brand-blue);
+}
+.platform-step-complete {
+  background: linear-gradient(90deg, var(--brand-deep-blue), var(--brand-blue));
+}

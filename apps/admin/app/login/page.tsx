@@ -19,11 +19,13 @@ export default async function AdminLoginPage({
   const params = await searchParams;
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center px-5">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex flex-col items-center gap-2 text-center">
-          <DuskerBrand name="Dusker Admin" />
-          <p className="text-sm text-muted-foreground">Internal console — admins only.</p>
+    <main className="platform-wash flex min-h-svh flex-col items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-[440px] rounded-panel border border-border bg-surface-raised p-6 sm:p-8">
+        <div className="mb-8 flex flex-col items-start gap-2">
+          <DuskerBrand />
+          <p className="mb-4 text-xs font-medium text-muted-foreground">Admin console</p>
+          <h1 className="text-2xl font-medium tracking-tight">Welcome back</h1>
+          <p className="text-sm leading-6 text-muted-foreground">Sign in to manage opportunities and support your experts.</p>
         </div>
         {params.error && ERRORS[params.error] ? (
           <p
@@ -35,6 +37,6 @@ export default async function AdminLoginPage({
         ) : null}
         <AdminLoginForm next={params.next} />
       </div>
-    </div>
+    </main>
   );
 }

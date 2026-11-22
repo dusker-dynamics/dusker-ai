@@ -13,7 +13,7 @@ import {
   ArrowDown01Icon,
 } from "@hugeicons/core-free-icons";
 import { NotificationBell, type NotificationItem } from "./notification-bell";
-import { DuskerBrand } from "@/components/ui/brand";
+import { DuskerBrand, DuskerMark } from "@/components/ui/brand";
 import { signOutAction } from "@/app/(auth)/actions";
 import {
   Sidebar,
@@ -97,18 +97,11 @@ function ShellContent({
             className="flex min-h-11 items-center gap-3 overflow-hidden"
           >
             <span className="hidden size-8 shrink-0 items-center justify-center group-data-[collapsible=icon]:flex">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/dusker-logo.png"
-                alt=""
-                width={28}
-                height={28}
-                className="brightness-0"
-              />
+              <DuskerMark size={28} />
             </span>
             <span className="group-data-[collapsible=icon]:hidden">
               <DuskerBrand name="Dusker" />
-              <span className="ml-10 block text-xs text-muted-foreground">
+              <span className="ml-6 block text-xs text-muted-foreground">
                 Experts platform
               </span>
             </span>
@@ -219,7 +212,7 @@ function ShellContent({
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-w-0 bg-background">
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4 sm:px-8">
+        <header className="platform-header sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-4">
             <SidebarTrigger className="size-11 rounded-control" />
             <span className="h-4 w-px bg-border" aria-hidden="true" />

@@ -11,10 +11,13 @@ import { Input } from "@/components/ui/inputs";
 import { PasswordChecklist } from "@/components/auth/password-checklist";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import { signUpAction } from "@/app/(auth)/actions";
+import { flowDestination, withReturnPath } from "@/lib/navigation";
+import { useState } from "react";
 
 type SignUpValues = z.input<typeof signUpSchema>;
 
-export function SignupForm() {
+export function SignupForm({ next }: { next?: string }) {
+  const [awaitingEmail, setAwaitingEmail] = useState(false);
   const router = useRouter();
   const { pending, run, error } = useServerAction();
 
@@ -28,16 +31,18 @@ export function SignupForm() {
   const password = form.watch("password");
 
   const onSubmit = form.handleSubmit(async (values) => {
-    const result = await run(() => signUpAction(values), {
+    const result = await run(() => signUpAction(values, flowDestination(next)), {
       errorTitle: "Sign up failed",
     });
     if (result?.ok) {
-      router.replace(result.hasSession ? "/onboarding" : "/login");
+      if (result.hasSession) router.replace(withReturnPath("/onboarding", next));
+      else setAwaitingEmail(true);
     }
   });
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+      {awaitingEmail ? <p role="status" className="rounded-control border border-border bg-muted p-3 text-sm leading-6">Check your email to confirm your account, then sign in to continue your application.</p> : null}
       {error ? (
         <p
           role="alert"
@@ -87,13 +92,13 @@ export function SignupForm() {
         />
       </Field>
       <PasswordChecklist password={password ?? ""} />
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" disabled={pending || awaitingEmail}>
         {pending ? "Creating account…" : "Create account"}
       </Button>
       <p className="text-center text-[13px] text-muted-foreground">
         Already have an account?{" "}
         <a
-          href="/login"
+          href={withReturnPath("/login", next)}
           className="font-medium text-foreground underline underline-offset-2"
         >
           Sign in

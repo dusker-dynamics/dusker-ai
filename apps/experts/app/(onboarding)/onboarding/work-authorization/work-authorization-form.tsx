@@ -1,8 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { DatePicker } from "@/components/ui/date-picker";
 import { locationDetailsSchema } from "@repo/experts-shared/schemas";
+import { localDateOnly } from "@repo/experts-shared/date-only";
 import { COUNTRIES } from "@repo/experts-shared/constants";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,6 +15,7 @@ import { useServerAction } from "@/lib/hooks/use-server-action";
 import { formResolver } from "@/lib/forms";
 import { completeWorkAuthorizationAction } from "@/app/(onboarding)/onboarding/actions";
 import type { LocationRow } from "@/types/profile";
+import { flowDestination } from "@/lib/navigation";
 
 /** Flat form shape: the server-side schema's union is resolved on submit. */
 type Values = {
@@ -31,7 +34,7 @@ type Values = {
   signatureName: string;
 };
 
-export function WorkAuthorizationForm({ location }: { location: LocationRow | null }) {
+export function WorkAuthorizationForm({ location, next }: { location: LocationRow | null; next?: string }) {
   const router = useRouter();
   const { pending, run } = useServerAction();
 
@@ -62,8 +65,8 @@ export function WorkAuthorizationForm({ location }: { location: LocationRow | nu
       errorTitle: "Save failed",
     });
     if (result?.ok) {
-      toastSuccess("You're all set", "Your profile is ready. Explore opportunities next.");
-      router.push("/explore");
+      toastSuccess("You're all set", "Your profile is ready. Continue with your application or workspace.");
+      router.push(flowDestination(next));
       router.refresh();
     }
   });
@@ -132,7 +135,9 @@ export function WorkAuthorizationForm({ location }: { location: LocationRow | nu
         <fieldset className="flex flex-col gap-4">
           <legend className="text-sm font-medium">Legal attestation</legend>
           <Field label="Date of birth" required error={form.formState.errors.dateOfBirth?.message} htmlFor="onbDob">
-            <Input id="onbDob" type="date" {...form.register("dateOfBirth")} />
+            <Controller control={form.control} name="dateOfBirth" render={({ field }) => (
+              <DatePicker {...field} id="onbDob" label="date of birth" max={localDateOnly(new Date())} />
+            )} />
           </Field>
           <Checkbox
             label="I confirm that I am legally authorized to work from my country of residence, and that the information above is accurate."

@@ -43,6 +43,7 @@ export function AddReferralForm() {
     });
     if (result?.ok) {
       toastSuccess("Referral record added");
+      form.reset();
       setOpen(false);
       router.refresh();
     }
@@ -64,7 +65,7 @@ export function AddReferralForm() {
           >
             <Input id="refUserId" placeholder="UUID" {...form.register("referrerId")} />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Referred name" required error={form.formState.errors.referredName?.message} htmlFor="refName">
               <Input id="refName" {...form.register("referredName")} />
             </Field>
@@ -77,7 +78,7 @@ export function AddReferralForm() {
               <Input id="refEmail" type="email" {...form.register("referredEmail")} />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Status" htmlFor="refStatus">
               <Select id="refStatus" {...form.register("status")}>
                 <option value="pending">Pending</option>
@@ -98,14 +99,14 @@ export function AddReferralForm() {
               ))}
             </Select>
           </Field>
-          <Field label="Notes (optional)" htmlFor="refNotes">
+          <Field label="Notes (optional)" htmlFor="refNotes" error={form.formState.errors.notes?.message}>
             <Input id="refNotes" {...form.register("notes")} />
           </Field>
           <div className="flex items-center gap-2">
             <Button type="submit" disabled={pending}>
               {pending ? "Adding…" : "Add record"}
             </Button>
-            <Button variant="ghost" onClick={() => setOpen(false)}>
+            <Button variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
               Cancel
             </Button>
           </div>

@@ -9,9 +9,9 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-svh flex-col bg-background">
+    <div className="platform-wash flex min-h-svh flex-col bg-background">
       <header className="flex h-16 shrink-0 items-center border-b border-border px-4 sm:px-8">
-        <Link href="/login" aria-label="Dusker home" className="inline-flex">
+        <Link href="/" aria-label="Dusker home" className="inline-flex">
           <DuskerBrand />
         </Link>
       </header>

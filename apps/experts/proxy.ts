@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { createLogger } from "@/lib/logger";
 import { getSupabaseEnv } from "@/lib/supabase/env";
-import { safeReturnPath } from "@/lib/navigation";
+import { safeReturnPath, withReturnPath } from "@/lib/navigation";
 
 const logger = createLogger("proxy");
 
@@ -15,6 +15,7 @@ const PUBLIC_PATHS = [
   "/reset-password",
   "/verify-email",
   "/jobs",
+  "/explore",
   "/banned",
   "/not-configured",
   "/api/auth/callback",
@@ -146,7 +147,7 @@ export async function proxy(request: NextRequest) {
 
   // Enforce the three-step onboarding before anything else (Q5).
   if (!profile.onboarding_completed_at) {
-    return NextResponse.redirect(new URL("/onboarding", request.url));
+    return NextResponse.redirect(new URL(withReturnPath("/onboarding", pathname + request.nextUrl.search), request.url));
   }
 
   // After onboarding, an unverified phone still blocks the product.

@@ -1,4 +1,5 @@
 import "server-only";
+import { isDateOnly } from "@repo/experts-shared/date-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -477,7 +478,7 @@ export async function completeStep(
       if (question.type === "number" && !Number.isFinite(Number(value))) {
         return { ok: false, error: "Enter a valid number." };
       }
-      if (question.type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      if (question.type === "date" && !isDateOnly(value)) {
         return { ok: false, error: "Enter a valid date." };
       }
     }

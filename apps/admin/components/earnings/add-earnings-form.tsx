@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { DatePicker } from "@/components/ui/date-picker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { earningsRecordSchema } from "@repo/experts-shared/schemas";
+import { localDateOnly } from "@repo/experts-shared/date-only";
 import { CURRENCIES } from "@repo/experts-shared/constants";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -31,7 +33,7 @@ export function AddEarningsForm() {
       currency: "USD",
       kind: "earnings",
       description: "",
-      effectiveDate: new Date().toISOString().slice(0, 10),
+      effectiveDate: localDateOnly(new Date()),
       status: "recorded",
       notes: "",
     },
@@ -50,7 +52,7 @@ export function AddEarningsForm() {
         currency: "USD",
         kind: "earnings",
         description: "",
-        effectiveDate: new Date().toISOString().slice(0, 10),
+        effectiveDate: localDateOnly(new Date()),
         status: "recorded",
         notes: "",
       });
@@ -80,7 +82,7 @@ export function AddEarningsForm() {
               {...form.register("userId")}
             />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Amount" required error={form.formState.errors.amount?.message} htmlFor="earnAmount">
               <Input id="earnAmount" type="number" min={0} step="any" {...form.register("amount")} />
             </Field>
@@ -94,7 +96,7 @@ export function AddEarningsForm() {
               </Select>
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Kind" htmlFor="earnKind">
               <Select id="earnKind" {...form.register("kind")}>
                 <option value="earnings">Earnings</option>
@@ -116,16 +118,18 @@ export function AddEarningsForm() {
           >
             <Input id="earnDescription" placeholder="e.g. Project work, June" {...form.register("description")} />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
               label="Effective date"
               required
               error={form.formState.errors.effectiveDate?.message}
               htmlFor="earnDate"
             >
-              <Input id="earnDate" type="date" {...form.register("effectiveDate")} />
+              <Controller control={form.control} name="effectiveDate" render={({ field }) => (
+                <DatePicker {...field} id="earnDate" label="effective date" />
+              )} />
             </Field>
-            <Field label="Notes (optional)" htmlFor="earnNotes">
+            <Field label="Notes (optional)" htmlFor="earnNotes" error={form.formState.errors.notes?.message}>
               <Input id="earnNotes" {...form.register("notes")} />
             </Field>
           </div>
@@ -133,7 +137,7 @@ export function AddEarningsForm() {
             <Button type="submit" disabled={pending}>
               {pending ? "Adding…" : "Add record"}
             </Button>
-            <Button variant="ghost" onClick={() => setOpen(false)}>
+            <Button variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
               Cancel
             </Button>
           </div>
