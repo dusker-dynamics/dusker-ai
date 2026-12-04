@@ -39,8 +39,8 @@ export default async function OnboardingPhonePage({
           Verify your phone
         </h1>
         <p className="text-sm text-muted-foreground">
-          We&apos;ll text you a 6-digit code to confirm your number (India
-          only).
+          We&apos;ll send you a 6-digit code on WhatsApp to confirm your number
+          (India only).
         </p>
       </div>
       <VerifyPhoneForm

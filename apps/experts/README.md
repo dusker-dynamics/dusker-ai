@@ -8,7 +8,7 @@ The user-facing hiring platform: reusable expert profiles, opportunity discovery
 - Next.js 16 (App Router, React 19), Tailwind 4, shadcn/ui (Base UI), gooey-toast
 - Supabase (Postgres + Auth + Storage) — RLS-first, accessed only through `services/`
 - react-hook-form + zod (`@repo/experts-shared`) on every form
-- Twilio Verify (+91 SMS OTP), Resend (transactional email, SMS stubbed)
+- Meta WhatsApp Cloud API (+91 phone OTP), Resend (transactional email)
 
 ## Structure
 
@@ -33,7 +33,9 @@ Everything is optional at build time — the app renders "not configured" states
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only (phone OTP throttle, verification, notifications) |
-| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_VERIFY_SERVICE_SID` | Phone OTP (India only) |
+| `WHATSAPP_ACCESS_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` | WhatsApp Cloud API phone OTP (India only) |
+| `WHATSAPP_OTP_TEMPLATE_NAME` / `WHATSAPP_OTP_TEMPLATE_LANGUAGE` | Approved Authentication template with Copy code button; exact language code |
+| `WHATSAPP_OTP_SECRET` | Server-only random OTP hashing secret, at least 32 characters |
 | `RESEND_API_KEY` | Transactional email (logged to `email_log` when absent) |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for OAuth redirects / OG |
 
@@ -54,12 +56,30 @@ events; signatures are checked against the raw request body. Subscribe to
 `messages` and ensure the app is subscribed to the WhatsApp Business Account.
 Complete Meta's publication requirements for production events.
 
-This endpoint currently acknowledges authenticated events only; it does not
-store messages or delivery statuses. Phone verification still uses Twilio SMS.
-WhatsApp OTP requires an approved Authentication template plus a separate secure
-OTP generation, storage, expiry, and verification implementation. Keep
-`WHATSAPP_OTP_TEMPLATE_NAME` and `WHATSAPP_OTP_TEMPLATE_LANGUAGE` empty until the
-template is created. All WhatsApp credentials are server-only.
+This endpoint acknowledges authenticated events only; it does not store messages
+or delivery statuses. Phone verification sends through WhatsApp Cloud API v24.0.
+Use an approved Authentication template with a Copy code button, for example
+`duskerexpertsotp`. Confirm the exact language code (`en` and `en_US` differ).
+
+Before enabling OTP, apply `supabase/migrations/0016_whatsapp_otp.sql` after the
+existing migrations. Set all WhatsApp OTP variables above, plus
+`SUPABASE_SERVICE_ROLE_KEY`. Generate `WHATSAPP_OTP_SECRET` with
+`openssl rand -hex 32`; it must be separate from the Meta access token and webhook
+verify token. Keep it stable across app instances; rotating it invalidates pending
+codes. Local development uses the same secure flow, with no displayed mock code
+and no automatic SMS fallback. Restart the server after changing environment values.
+
+Codes use cryptographic randomness and keyed hashes, expire after five minutes,
+and are bound to the signed-in account and destination number. Resends invalidate
+the previous code. Database transactions enforce a 60-second resend cooldown,
+five sends per hour per account/recipient, five guesses per challenge, and eight
+checks per account per hour. Successful verification consumes the challenge and
+updates the profile atomically; pending/failed sends preserve an existing verified
+number. API acceptance is not a delivery guarantee; ensure the sender, access
+token permissions, billing, and Meta production requirements are configured.
+Expired challenge rows are unusable and overwritten on the next request; configure
+retention cleanup for old challenges and `otp_rate_limits` in your hosting environment.
+All WhatsApp credentials are server-only. Never expose them using `NEXT_PUBLIC_`.
 
 ## Commands
 

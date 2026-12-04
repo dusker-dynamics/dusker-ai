@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     return new Response("Invalid signature", { status: 401 });
   }
 
-  // Setup-only receiver: acknowledge events without storing personal message
-  // data. Delivery tracking and OTP sending/verification are not wired yet.
+  // Acknowledge authenticated delivery events without storing message data.
+  // OTP validation is independent of asynchronous delivery receipts.
   return new Response("EVENT_RECEIVED");
 }

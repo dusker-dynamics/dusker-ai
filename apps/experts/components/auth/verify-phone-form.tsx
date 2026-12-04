@@ -38,7 +38,6 @@ export function VerifyPhoneForm({
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState(initialPhone);
   const [cooldown, setCooldown] = useState(0);
-  const [devCode, setDevCode] = useState<string | null>(null);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -71,7 +70,6 @@ export function VerifyPhoneForm({
         return data.ok
           ? {
               ok: true as const,
-              devCode: (data.devCode as string | undefined) ?? null,
             }
           : {
               ok: false as const,
@@ -83,7 +81,7 @@ export function VerifyPhoneForm({
     if (result?.ok) {
       setStep("code");
       setCooldown(60);
-      setDevCode(result.devCode ?? null);
+      codeForm.reset();
     }
   });
 
@@ -134,7 +132,6 @@ export function VerifyPhoneForm({
         return data.ok
           ? {
               ok: true as const,
-              devCode: (data.devCode as string | undefined) ?? null,
             }
           : {
               ok: false as const,
@@ -145,7 +142,7 @@ export function VerifyPhoneForm({
     );
     if (result?.ok) {
       setCooldown(60);
-      setDevCode(result.devCode ?? null);
+      codeForm.reset();
     } else {
       toastError(
         "Could not resend",
@@ -164,34 +161,12 @@ export function VerifyPhoneForm({
           {error}
         </p>
       ) : null}
-      {step === "code" && devCode ? (
-        <p className="rounded-control border border-warning/50 bg-warning/5 px-3.5 py-2.5 text-[13px] text-muted-foreground">
-          <span className="font-medium text-foreground">Dev mode</span> — no
-          Twilio configured, so your code is{" "}
-          <span className="font-mono text-base tracking-[0.3em] text-foreground">
-            {devCode}
-          </span>{" "}
-          (
-          <button
-            type="button"
-            onClick={() => {
-              codeForm.setValue("code", devCode);
-              void codeForm.trigger("code");
-            }}
-            className="underline underline-offset-2"
-          >
-            fill it in
-          </button>
-          )
-        </p>
-      ) : null}
-
       {step === "phone" ? (
         <form onSubmit={onPhone} className="flex flex-col gap-4" noValidate>
           <Field
             label="Phone number"
             required
-            hint="We send a 6-digit code by SMS to this number."
+            hint="Request a 6-digit verification code on WhatsApp. The code expires in 5 minutes."
             error={phoneForm.formState.errors.phone?.message}
             htmlFor="phone"
           >
@@ -212,13 +187,13 @@ export function VerifyPhoneForm({
             />
           </Field>
           <Button type="submit" size="lg" disabled={pending}>
-            {pending ? "Sending…" : "Send code"}
+            {pending ? "Sending…" : "Send WhatsApp code"}
           </Button>
         </form>
       ) : (
         <form onSubmit={onCode} className="flex flex-col gap-4" noValidate>
           <p className="text-sm text-muted-foreground">
-            Sent to <span className="font-medium text-foreground">{phone}</span>
+            Sent on WhatsApp to <span className="font-medium text-foreground">{phone}</span>
             {" · "}
             <button
               type="button"

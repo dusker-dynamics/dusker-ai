@@ -38,6 +38,10 @@ try {
   console.log("Access boundary assertions passed on isolated PostgreSQL.");
   sql(readFileSync(new URL("../tests/database/submission.sql", import.meta.url), "utf8"));
   console.log("Atomic submission and historical snapshot assertions passed.");
+  // SQL Editor setup may be partial: the OTP migration must also be rerunnable.
+  sql(readFileSync(new URL("../supabase/migrations/0016_whatsapp_otp.sql", import.meta.url), "utf8"));
+  sql(readFileSync(new URL("../tests/database/whatsapp-otp.sql", import.meta.url), "utf8"));
+  console.log("WhatsApp OTP isolation, expiry, consumption and rate-limit assertions passed.");
 } finally {
   spawnSync("docker", ["rm", "--force", container], { stdio: "ignore", timeout: 10_000 });
 }
