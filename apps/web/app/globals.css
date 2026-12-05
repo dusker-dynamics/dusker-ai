@@ -5,6 +5,8 @@
 @import "shadcn/tailwind.css";
 
 .site-shell {
+  --font-sans: var(--font-geist), sans-serif;
+  --font-display: "Bricolage Grotesque Variable", var(--font-geist), sans-serif;
   --ambient-orange: #f66c53;
   --ambient-peach: #f9c4a1;
   --ambient-blue: #395ac9;
@@ -15,7 +17,7 @@
 
 .site-shell::before,
 .site-shell::after {
-  content: "";
+  content: none;
   position: fixed;
   z-index: -1;
   top: 0;
@@ -169,31 +171,33 @@ header[data-scrolled="true"] > .site-header-blur {
 }
 
 :root {
+  --font-sans: var(--font-geist), sans-serif;
+  --font-display: "Bricolage Grotesque Variable", var(--font-geist), sans-serif;
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #242422;
-  --surface: #f0f0ec;
-  --surface-raised: #ffffff;
-  --surface-hover: #e8e8e2;
+  --background: #f2f2f0;
+  --foreground: #1b1b1b;
+  --surface: #eaeaea;
+  --surface-raised: #fafaf9;
+  --surface-hover: #e3e3e3;
   --card: #ffffff;
-  --card-foreground: #242422;
-  --popover: #ffffff;
-  --popover-foreground: #242422;
-  --primary: #242422;
-  --primary-hover: #41413b;
+  --card-foreground: #1b1b1b;
+  --popover: #fafaf9;
+  --popover-foreground: #1b1b1b;
+  --primary: #242424;
+  --primary-hover: #414141;
   --primary-foreground: #ffffff;
   --primary-soft: var(--surface);
   --primary-ink: var(--foreground);
   --secondary: #f0f0ec;
   --secondary-foreground: #242422;
   --muted: #eeeee9;
-  --muted-foreground: #64645f;
-  --subtle-foreground: #70706a;
+  --muted-foreground: #656563;
+  --subtle-foreground: #6c6c6a;
   --accent: var(--surface);
   --accent-foreground: var(--foreground);
   --destructive: #dc2626;
-  --border: #ddddd6;
-  --border-strong: #c7c7be;
+  --border: #dededb;
+  --border-strong: #c6c6c3;
   --input: #c7c7be;
   --ring: var(--foreground);
   --radius: 0.375rem;

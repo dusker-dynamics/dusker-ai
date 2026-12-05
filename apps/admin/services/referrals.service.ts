@@ -35,6 +35,7 @@ export async function listReferrals(options: {
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
   if (options.status && options.status !== "all")

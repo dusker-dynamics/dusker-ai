@@ -40,8 +40,7 @@ export async function getOverviewStats(): Promise<OverviewStats> {
     appsAccepted,
     appsRejected,
     deletionsPending,
-    earningsRecorded,
-    earningsPaid,
+    earnings,
   ] = await Promise.all([
     admin.from("profiles").select("id", { count: "exact", head: true }),
     admin
@@ -84,18 +83,10 @@ export async function getOverviewStats(): Promise<OverviewStats> {
       .from("deletion_requests")
       .select("id", { count: "exact", head: true })
       .eq("status", "pending"),
-    admin
-      .from("earnings_records")
-      .select("amount", { count: "exact" })
-      .eq("status", "recorded"),
-    admin
-      .from("earnings_records")
-      .select("amount", { count: "exact" })
-      .eq("status", "paid"),
+    admin.rpc("admin_earnings_totals"),
   ]);
 
-  const sum = (rows: Array<{ amount: unknown }> | null) =>
-    (rows ?? []).reduce((acc, row) => acc + Number(row.amount ?? 0), 0);
+  if (earnings.error) throw new Error("Could not load earnings totals.");
 
   return {
     usersTotal: usersTotal.count ?? 0,
@@ -109,8 +100,8 @@ export async function getOverviewStats(): Promise<OverviewStats> {
     applicationsAccepted: appsAccepted.count ?? 0,
     applicationsRejected: appsRejected.count ?? 0,
     deletionRequestsPending: deletionsPending.count ?? 0,
-    earningsRecorded: sum(earningsRecorded.data),
-    earningsPaid: sum(earningsPaid.data),
+    earningsRecorded: Number(earnings.data.recorded),
+    earningsPaid: Number(earnings.data.paid),
   };
 }
 

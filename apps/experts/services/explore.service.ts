@@ -2,7 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { single } from "@/lib/supabase/embed";
-import { BADGES, PAGE_SIZE } from "@repo/experts-shared/constants";
+import { BADGES } from "@repo/experts-shared/constants";
 
 export type OpportunityCard = {
   id: string;
@@ -78,123 +78,15 @@ export async function listOpportunities(
     data: { user },
   } = await supabase.auth.getUser();
 
-  let query = supabase
-    .from("opportunities")
-    .select("*", { count: "exact" })
-    .eq("status", "published")
-    .range((merged.page - 1) * PAGE_SIZE, merged.page * PAGE_SIZE - 1);
-
-  if (merged.tab !== "all") query = query.eq("type", merged.tab);
-  if (merged.query) {
-    query = query.or(
-      `title.ilike.%${merged.query}%,location_label.ilike.%${merged.query}%`,
-    );
-  }
-  if (merged.payMin != null || merged.sort === "pay_desc") {
-    query = query.eq("currency", ["USD", "INR"].includes(merged.currency) ? merged.currency : "USD")
-      .eq("pay_unit", ["hour", "task", "year"].includes(merged.payUnit) ? merged.payUnit : "hour");
-  }
-  if (merged.payMin != null && Number.isFinite(merged.payMin)) {
-    query = query.gte("pay_min", merged.payMin);
-  }
-  if (merged.sort === "recent") {
-    query = query.order("published_at", { ascending: false });
-  } else {
-    query = query.order("pay_max", { ascending: false });
-  }
-
-  // Resolve member context before applying pagination, so counts and pages
-  // describe the filtered set rather than filtering an already sliced page.
-  const [stepsData, savedData, profile] = await Promise.all([
-    supabase.from("opportunity_steps").select("opportunity_id, step_id"),
-    user
-      ? supabase
-          .from("saved_opportunities")
-          .select("opportunity_id")
-          .eq("user_id", user.id)
-      : Promise.resolve({ data: [] as Array<{ opportunity_id: string }> }),
-    user
-      ? supabase
-          .from("location_details")
-           .select("country, physical_country, physical_same")
-          .eq("user_id", user.id)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-  ]);
-
-  const completions = user
-    ? await supabase
-        .from("user_step_completions")
-        .select("step_id")
-        .eq("user_id", user.id)
-    : { data: [] as Array<{ step_id: string }> };
-
-  const completedSet = new Set(
-    (completions.data ?? []).map((row) => row.step_id as string),
-  );
-  const savedSet = new Set(
-    (savedData.data ?? []).map((row) => row.opportunity_id as string),
-  );
-
-  const stepsByOpportunity = new Map<string, string[]>();
-  for (const row of stepsData.data ?? []) {
-    const list = stepsByOpportunity.get(row.opportunity_id) ?? [];
-    list.push(row.step_id);
-    stepsByOpportunity.set(row.opportunity_id, list);
-  }
-
-  const location = profile.data as { country?: string; physical_country?: string; physical_same?: boolean } | null;
-  const userCountry = (location?.physical_same ? location.country : location?.physical_country) ?? "";
-
-  if (merged.eligibleOnly) {
-    if (userCountry) {
-      const [open, gated] = await Promise.all([
-        supabase.from("opportunities").select("id").eq("status", "published").eq("country_gating", "{}"),
-        supabase.from("opportunities").select("id").eq("status", "published").contains("country_gating", [userCountry]),
-      ]);
-      if (open.error || gated.error) throw new Error("Could not determine eligible opportunities.");
-      const ids = [...new Set([...(open.data ?? []), ...(gated.data ?? [])].map((row) => row.id))];
-      if (!ids.length) return { items: [], total: 0, page: 1 };
-      query = query.in("id", ids);
-    } else query = query.eq("country_gating", "{}");
-  }
-  if (merged.stepsRemaining) {
-    const ids = [...stepsByOpportunity].filter(([, ids]) => ids.some((id) => !completedSet.has(id))).map(([id]) => id);
-    if (!ids.length) return { items: [], total: 0, page: 1 };
-    query = query.in("id", ids);
-  }
-  const literalSearch = (value: string) => value.replace(/[\\%_]/g, " ").slice(0, 100);
-  if (merged.domain) query = query.ilike("description_md", `%${literalSearch(merged.domain)}%`);
-  if (merged.workArrangement) query = query.ilike("location_label", `%${literalSearch(merged.workArrangement)}%`);
-  const { data, count, error } = await query.order("id", { ascending: false });
+  if (!user) return { items: [], total: 0, page: merged.page };
+  merged.currency = ["USD", "INR"].includes(merged.currency) ? merged.currency : "USD";
+  merged.payUnit = ["hour", "task", "year"].includes(merged.payUnit) ? merged.payUnit : "hour";
+  if (merged.payMin != null && !Number.isFinite(merged.payMin)) merged.payMin = null;
+  // Filtering, member joins, step counts and slicing all happen in PostgreSQL.
+  const { data, error } = await supabase.rpc("browse_member_opportunities", { p_filters: merged });
   if (error) throw new Error("Could not load opportunities. Please try again.");
-  const rows = data ?? [];
-  const items: OpportunityCard[] = rows.map((row) => {
-    const stepIds = stepsByOpportunity.get(row.id) ?? [];
-    return {
-      id: row.id,
-      slug: row.slug,
-      title: row.title,
-      type: row.type,
-      currency: row.currency,
-      pay_min: Number(row.pay_min),
-      pay_max: Number(row.pay_max),
-      pay_unit: row.pay_unit,
-      contract_label: row.contract_label,
-      location_label: row.location_label,
-      country_gating: row.country_gating ?? [],
-      status: row.status,
-      published_at: row.published_at,
-      created_at: row.created_at,
-      description_md: row.description_md,
-      steps_total: stepIds.length,
-      steps_completed: stepIds.filter((stepId) => completedSet.has(stepId))
-        .length,
-      is_saved: savedSet.has(row.id),
-    };
-  });
-
-  return { items, total: count ?? items.length, page: merged.page };
+  const result = data as { items: OpportunityCard[]; total: number };
+  return { items: result.items.map((row) => ({ ...row, pay_min: Number(row.pay_min), pay_max: Number(row.pay_max) })), total: result.total, page: merged.page };
 }
 
 export async function getOpportunityBySlug(slug: string) {
@@ -274,6 +166,7 @@ export async function getOpportunityBySlug(slug: string) {
         .from("user_step_completions")
         .select("step_id")
         .eq("user_id", user.id)
+        .in("step_id", stepIds)
     : { data: [] as Array<{ step_id: string }> };
 
   const completedSet = new Set(
@@ -373,37 +266,17 @@ export async function listSimilarOpportunities(
   }));
 }
 
-export async function listSavedOpportunities(): Promise<OpportunityCard[]> {
+export async function listSavedOpportunities(page = 1): Promise<{ items: OpportunityCard[]; total: number }> {
   const supabase = await createClient();
-  if (!supabase) return [];
+  if (!supabase) return { items: [], total: 0 };
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return [];
-
-  const { data: saved } = await supabase
-    .from("saved_opportunities")
-    .select("opportunity_id, saved_at")
-    .eq("user_id", user.id)
-    .order("saved_at", { ascending: false });
-
-  if (!saved || saved.length === 0) return [];
-  const ids = saved.map((row) => row.opportunity_id);
-
-  const { data: opportunities } = await supabase
-    .from("opportunities")
-    .select("*")
-    .in("id", ids)
-    .eq("status", "published");
-
-  return (opportunities ?? []).map((row) => ({
-    ...row,
-    pay_min: Number(row.pay_min),
-    pay_max: Number(row.pay_max),
-    steps_total: 0,
-    steps_completed: 0,
-    is_saved: true,
-  }));
+  if (!user) return { items: [], total: 0 };
+  const { data, error } = await supabase.rpc("member_saved_page", { p_page: page });
+  if (error) throw new Error("Could not load saved opportunities.");
+  const result = data as { items: OpportunityCard[]; total: number };
+  return { ...result, items: result.items.map((row) => ({ ...row, pay_min: Number(row.pay_min), pay_max: Number(row.pay_max) })) };
 }
 
 export async function toggleSaved(

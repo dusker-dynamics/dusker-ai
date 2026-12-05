@@ -1,4 +1,6 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
+import { sendDurableEmail } from "@repo/experts-shared/delivery";
 import { createLogger } from "@/lib/logger";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -53,66 +55,23 @@ export async function getResumeSignedUrl(path: string): Promise<string | null> {
   return data?.signedUrl ?? null;
 }
 
-/**
- * Email service (transactional). Resend-backed when configured; the SMS
- * channel is stubbed for a later phase.
- */
+/** Queue first, attempt immediately; Admin's scheduled worker retries failures. */
 export async function sendEmail(input: {
   to: string;
   subject: string;
   html: string;
   kind: string;
   userId?: string;
-}): Promise<{ sent: boolean }> {
-  const apiKey = getResendApiKey();
+  idempotencyKey?: string;
+}): Promise<{ sent: boolean; queued?: boolean }> {
   const admin = createAdminClient();
-
-  if (!apiKey || !admin) {
-    if (admin && input.userId) {
-      await admin.from("email_log").insert({
-        user_id: input.userId,
-        kind: input.kind,
-        to_email: input.to,
-        error: "resend_not_configured",
-      });
-    }
-    logger.warn("Email skipped — Resend not configured", { kind: input.kind });
-    return { sent: false };
-  }
-
+  if (!admin || !input.userId) return { sent: false };
   try {
-    const { Resend } = await import("resend");
-    const resend = new Resend(apiKey);
-    const { data, error } = await resend.emails.send({
-      from: "Dusker Experts <noreply@dusker.ai>",
-      to: [input.to],
-      subject: input.subject,
-      html: input.html,
-    });
-
-    await admin.from("email_log").insert({
-      user_id: input.userId ?? null,
-      kind: input.kind,
-      to_email: input.to,
-      provider_id: data?.id ?? null,
-      error: error?.message ?? null,
-    });
-
-    if (error) {
-      logger.error("Resend rejected an email", { kind: input.kind, message: error.message });
-    } else {
-      logger.info("Email sent", { kind: input.kind });
-    }
-
-    return { sent: !error };
-  } catch (error) {
-    await admin.from("email_log").insert({
-      user_id: input.userId ?? null,
-      kind: input.kind,
-      to_email: input.to,
-      error: error instanceof Error ? error.message : "send_failed",
-    });
-    logger.error("Email delivery threw", { kind: input.kind, error });
+    return await sendDurableEmail({ db: admin, apiKey: getResendApiKey(), input: {
+      ...input, userId: input.userId, key: input.idempotencyKey ?? `experts-email/${randomUUID()}`,
+    } });
+  } catch {
+    logger.error("Email queue or immediate delivery failed", { kind: input.kind });
     return { sent: false };
   }
 }

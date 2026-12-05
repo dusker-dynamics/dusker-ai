@@ -65,7 +65,26 @@ deployment decision.
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Auth + role gate |
 | `SUPABASE_SERVICE_ROLE_KEY` | All console reads/writes (service role, RLS bypass) |
 | `RESEND_API_KEY` | Status-change + deletion-decision emails |
+| `CRON_SECRET` | At least 32 random characters; authenticates scheduled delivery/cleanup routes |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL |
+
+## Scheduled operations and rollout
+
+Apply shared migrations through `0018_database_pagination.sql` before deploying
+the latest Experts and Admin together. Decisions, notifications, email queue
+admission and audit records are transactional; repeating publish does not repeat
+its announcement (including after close/reopen). Decision emails are asynchronous.
+
+`vercel.json` schedules `/api/cron/deliveries` every five minutes and
+`/api/cron/cleanup` hourly. Set `CRON_SECRET` and `RESEND_API_KEY` on Admin; both
+apps must use the same Supabase project and Resend account. These sub-daily
+schedules require Vercel Pro/Enterprise. On Hobby, remove the cron declarations
+and configure an external authenticated scheduler instead; otherwise deployment
+will fail. Schedules only run on Production, not local development or Preview.
+
+See [the operations rollout](../../docs/plans/platform-operations-rollout.md) for
+retry/retention limits, dead-letter monitoring, migration order, external
+scheduling and staging checks. No worker automatically deletes user accounts.
 
 ## Commands
 

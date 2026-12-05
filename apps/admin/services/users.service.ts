@@ -4,7 +4,6 @@ import { isOwnedStoragePath } from "@repo/experts-shared/access";
 import { createLogger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { single } from "@/lib/supabase/embed";
-import { PAGE_SIZE } from "@repo/experts-shared/constants";
 import { recordAdminAction } from "./audit.service";
 import { deleteUserAndFiles } from "./user-deletion.service";
 import { hasActiveAdminSession } from "./auth.service";
@@ -32,104 +31,13 @@ export async function listUsers(options: {
   const admin = createAdminClient();
   if (!admin) return { items: [], total: 0 };
 
-  const page = Math.max(1, Math.trunc(options.page ?? 1));
-  const term = (options.search ?? "")
-    .trim()
-    .toLowerCase()
-    .slice(0, 100)
-    .replace(/[^\p{L}\p{N}@._+\-\s]/gu, " ");
-  const searching = term.length > 0;
-
-  let query = admin
-    .from("profiles")
-    .select(
-      "id, full_name, status, role, phone, phone_verified_at, created_at",
-      {
-        count: "exact",
-      },
-    )
-    .order("created_at", { ascending: false });
-
-  if (options.status && options.status !== "all") {
-    query = query.eq("status", options.status);
-  }
-
-  if (searching) {
-    query = query.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%`);
-  }
-
-  const profileResult = searching
-    ? await query.limit(500)
-    : await query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-  let rows = profileResult.data ?? [];
-
-  if (searching) {
-    // Emails live in auth, not profiles: merge an email search into name/phone hits.
-    const { data: authUsers } = await admin.auth.admin.listUsers({
-      perPage: 1000,
-    });
-    const emailMatchIds = (authUsers?.users ?? [])
-      .filter((user) => (user.email ?? "").toLowerCase().includes(term))
-      .map((user) => user.id);
-    const missing = emailMatchIds.filter(
-      (id) => !rows.some((row) => row.id === id),
-    );
-    if (missing.length > 0) {
-      let extraQuery = admin
-        .from("profiles")
-        .select(
-          "id, full_name, status, role, phone, phone_verified_at, created_at",
-        )
-        .in("id", missing);
-      if (options.status && options.status !== "all") {
-        extraQuery = extraQuery.eq("status", options.status);
-      }
-      const { data: extra } = await extraQuery;
-      rows = [...rows, ...(extra ?? [])];
-    }
-  }
-
-  const total = searching ? rows.length : (profileResult.count ?? 0);
-  const paged = searching
-    ? rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-    : rows;
-  const ids = paged.map((row) => row.id);
-
-  const [authUsers, { data: counts }] = await Promise.all([
-    Promise.all(ids.map((id) => admin.auth.admin.getUserById(id as string))),
-    ids.length > 0
-      ? admin.from("applications").select("user_id").in("user_id", ids)
-      : Promise.resolve({ data: [] as Array<{ user_id: string }> }),
-  ]);
-
-  const emailById = new Map(
-    authUsers.flatMap((result) => {
-      const user = result.data.user;
-      return user ? [[user.id, user.email ?? ""] as const] : [];
-    }),
-  );
-  const countByUser = new Map<string, number>();
-  for (const row of counts ?? []) {
-    countByUser.set(
-      row.user_id as string,
-      (countByUser.get(row.user_id as string) ?? 0) + 1,
-    );
-  }
-
-  return {
-    items: paged.map((row) => ({
-      id: row.id as string,
-      full_name: (row.full_name as string) ?? "",
-      email: emailById.get(row.id as string) ?? "",
-      status: (row.status as string) ?? "active",
-      role: (row.role as string) ?? "user",
-      phone: (row.phone as string | null) ?? null,
-      phone_verified_at: (row.phone_verified_at as string | null) ?? null,
-      created_at: row.created_at as string,
-      applications_count: countByUser.get(row.id as string) ?? 0,
-    })),
-    total,
-  };
+  const { data, error } = await admin.rpc("search_admin_users", {
+    p_search: (options.search ?? "").trim().slice(0, 100),
+    p_status: options.status ?? "all",
+    p_page: Number.isFinite(options.page) ? Math.max(1, Math.trunc(options.page!)) : 1,
+  });
+  if (error) throw new Error("Could not load users. Please try again.");
+  return data as { items: AdminUserRow[]; total: number };
 }
 
 export async function getUserDetail(userId: string) {

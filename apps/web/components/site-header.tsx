@@ -10,6 +10,17 @@ import {
   ArrowUpRight01Icon,
   Cancel01Icon,
   Menu01Icon,
+  Database01Icon,
+  ChartHistogramIcon,
+  BookOpen01Icon,
+  File01Icon,
+  Building03Icon,
+  Briefcase01Icon,
+  Mail01Icon,
+  Shield01Icon,
+  CpuIcon,
+  Layers01Icon,
+  CodeIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -24,12 +35,80 @@ const isCurrentPath = (pathname: string, href: string) => {
   return path === "/" ? pathname === path : pathname.startsWith(path);
 };
 
+const menuDetails = {
+  "Agent evaluation": {
+    icon: Shield01Icon,
+    description: "See where your agent stands.",
+  },
+  "Enterprise agents": {
+    icon: CpuIcon,
+    description: "Built around your real workflows.",
+  },
+  "Fine-tuning": {
+    icon: Layers01Icon,
+    description: "Close the gaps in capability.",
+  },
+  Monitoring: {
+    icon: ChartHistogramIcon,
+    description: "Protect quality with every release.",
+  },
+  Datasets: {
+    icon: Database01Icon,
+    description: "Expert-built tasks. Open samples.",
+  },
+  Benchmarks: {
+    icon: ChartHistogramIcon,
+    description: "Real attempts. Inspectable results.",
+  },
+  Research: {
+    icon: BookOpen01Icon,
+    description: "The methods behind the evidence.",
+  },
+  Blogs: {
+    icon: File01Icon,
+    description: "Ideas and field notes from Dusker.",
+  },
+  About: { icon: Building03Icon, description: "The people behind the work." },
+  Careers: {
+    icon: Briefcase01Icon,
+    description: "Help make AI more reliable.",
+  },
+  Contact: {
+    icon: Mail01Icon,
+    description: "Bring us your next hard problem.",
+  },
+};
+
+const menuFeatures = {
+  solutions: {
+    title: "From a task to a trustworthy agent.",
+    text: "One partner, across the lifecycle.",
+    href: "/solutions",
+    action: "Explore our solutions",
+  },
+  explore: {
+    title: "Look inside a real evaluation.",
+    text: "The task, the attempt, the verdict.",
+    href: "/benchmarks",
+    action: "Inspect the evidence",
+  },
+  company: {
+    title: "Expertise is the starting point.",
+    text: "Meet the team building the evidence.",
+    href: "/company/about",
+    action: "Get to know Dusker",
+  },
+};
+
 export function SiteHeader() {
   const pathname = usePathname();
   const [desktopGroup, setDesktopGroup] = useState<
     NavigationGroup["id"] | null
   >(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileGroup, setMobileGroup] = useState<NavigationGroup["id"] | null>(
+    null,
+  );
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
@@ -50,7 +129,10 @@ export function SiteHeader() {
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
     const closeOnDesktop = () => {
-      if (desktop.matches) setMobileOpen(false);
+      if (desktop.matches) {
+        setMobileOpen(false);
+        setDesktopGroup(null);
+      }
     };
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
@@ -92,6 +174,7 @@ export function SiteHeader() {
       ref={headerRef}
       className={`${styles.header} sticky top-0 z-50 isolate bg-transparent`}
       data-scrolled={scrolled}
+      data-mobile-open={mobileOpen}
       onKeyDown={(event) => {
         if (!mobileOpen || event.key !== "Tab") return;
         const elements = [
@@ -116,7 +199,9 @@ export function SiteHeader() {
         <span />
         <span />
       </div>
-      <div className="relative z-10 mx-auto flex h-[72px] w-full max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
+      <div
+        className={`${styles.frame} relative z-10 mx-auto flex h-[72px] w-full max-w-[1320px] items-center justify-between gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]`}
+      >
         <BrandLogo />
 
         <nav
@@ -156,9 +241,10 @@ export function SiteHeader() {
             return (
               <div
                 key={entry.id}
-                className="relative"
-                onMouseEnter={() => setDesktopGroup(entry.id)}
-                onMouseLeave={() => setDesktopGroup(null)}
+                className={styles.menuGroup}
+                onMouseEnter={() => {
+                  if (desktopGroup) setDesktopGroup(entry.id);
+                }}
                 onBlur={(event) => {
                   if (!event.currentTarget.contains(event.relatedTarget)) {
                     setDesktopGroup(null);
@@ -196,31 +282,100 @@ export function SiteHeader() {
                 {open ? (
                   <div
                     id={`desktop-${entry.id}-menu`}
-                    className="absolute left-1/2 top-full w-60 -translate-x-1/2 pt-3"
+                    className={styles.megaPosition}
+                    data-menu={entry.id}
                   >
-                    <div className="rounded-panel border border-border bg-background p-2 shadow-[0_8px_24px_rgb(36_36_34/0.06)]">
-                      <p className="px-3 pb-2 pt-3 font-mono text-[11px] text-muted-foreground">
-                        {entry.label}
-                      </p>
-                      {entry.items.map((item) => {
-                        const itemActive = isCurrentPath(pathname, item.href);
-                        return (
+                    <div className={styles.megaMenu}>
+                      <div className={styles.menuLinks}>
+                        <p className={styles.menuEyebrow}>{entry.label}</p>
+                        <div className={styles.menuLinkGrid}>
+                          {entry.items.map((item) => {
+                            const itemActive = isCurrentPath(
+                              pathname,
+                              item.href,
+                            );
+                            const detail =
+                              menuDetails[
+                                item.label as keyof typeof menuDetails
+                              ];
+                            return (
+                              <Link
+                                key={item.href}
+                                href={item.href}
+                                aria-current={itemActive ? "page" : undefined}
+                                onClick={() => setDesktopGroup(null)}
+                                className={styles.dropdownLink}
+                              >
+                                <span className={styles.menuIcon}>
+                                  <HugeiconsIcon
+                                    icon={detail?.icon ?? File01Icon}
+                                    size={21}
+                                    aria-hidden="true"
+                                  />
+                                </span>
+                                <span className={styles.menuLinkCopy}>
+                                  <strong>{item.label}</strong>
+                                  <small>{detail?.description}</small>
+                                </span>
+                                <HugeiconsIcon
+                                  icon={ArrowUpRight01Icon}
+                                  size={14}
+                                  aria-hidden="true"
+                                  className={styles.menuLinkArrow}
+                                />
+                              </Link>
+                            );
+                          })}
+                        </div>
+                        <div className={styles.menuBottom}>
                           <Link
-                            key={item.href}
-                            href={item.href}
-                            aria-current={itemActive ? "page" : undefined}
+                            href={
+                              entry.id === "company"
+                                ? "/company/contact"
+                                : "/datasets/explore"
+                            }
                             onClick={() => setDesktopGroup(null)}
-                            className={`${styles.dropdownLink} flex min-h-11 items-center justify-between gap-4 rounded-control px-3 py-2.5 text-[13px] hover:bg-surface/50 focus-visible:bg-surface/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${itemActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                           >
-                            {item.label}
-                            <HugeiconsIcon
-                              icon={ArrowRight01Icon}
-                              size={14}
-                              aria-hidden="true"
-                            />
+                            {entry.id === "company"
+                              ? "Talk to our team"
+                              : "Explore public tasks"}{" "}
+                            <span aria-hidden="true">↗</span>
                           </Link>
-                        );
-                      })}
+                        </div>
+                      </div>
+                      <Link
+                        className={styles.menuFeature}
+                        href={menuFeatures[entry.id].href}
+                        onClick={() => setDesktopGroup(null)}
+                      >
+                        <div className={styles.menuArt} aria-hidden="true">
+                          <div>
+                            <HugeiconsIcon icon={CodeIcon} size={17} />
+                            <span>instruction.md</span>
+                            <i />
+                          </div>
+                          <div>
+                            <HugeiconsIcon icon={CpuIcon} size={17} />
+                            <span>environment/</span>
+                            <i />
+                          </div>
+                          <div>
+                            <HugeiconsIcon icon={Shield01Icon} size={17} />
+                            <span>verifier/grade.json</span>
+                            <i />
+                          </div>
+                        </div>
+                        <strong>{menuFeatures[entry.id].title}</strong>
+                        <p>{menuFeatures[entry.id].text}</p>
+                        <span>
+                          {menuFeatures[entry.id].action}
+                          <HugeiconsIcon
+                            icon={ArrowUpRight01Icon}
+                            size={15}
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </Link>
                     </div>
                   </div>
                 ) : null}
@@ -254,7 +409,10 @@ export function SiteHeader() {
           aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={mobileOpen}
           aria-controls="mobile-navigation"
-          onClick={() => setMobileOpen((open) => !open)}
+          onClick={() => {
+            setDesktopGroup(null);
+            setMobileOpen((open) => !open);
+          }}
         >
           <HugeiconsIcon
             icon={mobileOpen ? Cancel01Icon : Menu01Icon}
@@ -269,9 +427,10 @@ export function SiteHeader() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="mobile-nav-enter fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-y-auto bg-background px-5 pb-8 pt-8 sm:px-8 lg:hidden"
+          className={styles.mobileNavigation}
         >
-          <div className="mx-auto flex min-h-full max-w-2xl flex-col">
+          <div className={styles.mobileInner}>
+            <p className={styles.mobileIntro}>REAL WORK. RELIABLE AI.</p>
             <div className="divide-y divide-border border-y border-border">
               {navigation.map((entry) => {
                 if (entry.type === "link") {
@@ -296,28 +455,66 @@ export function SiteHeader() {
                 }
 
                 return (
-                  <div key={entry.id} className="py-4">
-                    <p className="flex min-h-10 items-center font-mono text-xs text-subtle-foreground">
+                  <div key={entry.id} className={styles.mobileGroup}>
+                    <button
+                      type="button"
+                      className={styles.mobileGroupToggle}
+                      aria-expanded={mobileGroup === entry.id}
+                      aria-controls={`mobile-${entry.id}-links`}
+                      onClick={() =>
+                        setMobileGroup(
+                          mobileGroup === entry.id ? null : entry.id,
+                        )
+                      }
+                    >
                       {entry.label}
-                    </p>
-
-                    <div className="mt-2 grid gap-2">
-                      {entry.items.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          aria-current={
-                            isCurrentPath(pathname, item.href)
-                              ? "page"
-                              : undefined
-                          }
-                          onClick={closeMobileMenu}
-                          className="flex min-h-12 items-center rounded-[4px] px-4 py-3 text-sm text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-                    </div>
+                      <HugeiconsIcon
+                        icon={ArrowDown01Icon}
+                        size={19}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {mobileGroup === entry.id && (
+                      <div
+                        id={`mobile-${entry.id}-links`}
+                        className={styles.mobileGroupLinks}
+                      >
+                        {entry.items.map((item) => {
+                          const detail =
+                            menuDetails[item.label as keyof typeof menuDetails];
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              aria-current={
+                                isCurrentPath(pathname, item.href)
+                                  ? "page"
+                                  : undefined
+                              }
+                              onClick={closeMobileMenu}
+                              className={styles.mobileDetailLink}
+                            >
+                              <span className={styles.menuIcon}>
+                                <HugeiconsIcon
+                                  icon={detail?.icon ?? File01Icon}
+                                  size={20}
+                                  aria-hidden="true"
+                                />
+                              </span>
+                              <span>
+                                <strong>{item.label}</strong>
+                                <small>{detail?.description}</small>
+                              </span>
+                              <HugeiconsIcon
+                                icon={ArrowUpRight01Icon}
+                                size={15}
+                                aria-hidden="true"
+                              />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 );
               })}

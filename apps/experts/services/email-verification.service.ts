@@ -87,18 +87,22 @@ export function verificationLink(token: string): string {
   return `${origin}/api/email/verify?token=${encodeURIComponent(token)}`;
 }
 
-/** True when a verification email already went out recently (throttle). */
-async function recentlySent(toEmail: string): Promise<boolean> {
+/** Throttle both queued and already accepted verification requests. */
+async function recentlySent(userId: string, toEmail: string): Promise<boolean> {
   const admin = createAdminClient();
   if (!admin) return false;
   const since = new Date(Date.now() - RESEND_COOLDOWN_MS).toISOString();
-  const { count } = await admin
+  const [logged, queued] = await Promise.all([admin
     .from("email_log")
     .select("id", { count: "exact", head: true })
     .eq("kind", "email_verification")
     .eq("to_email", toEmail)
-    .gte("sent_at", since);
-  return (count ?? 0) > 0;
+    .gte("sent_at", since),
+  admin.from("delivery_outbox").select("id", { count: "exact", head: true })
+    .eq("kind", "email_verification").eq("user_id", userId)
+    .contains("payload", { to: toEmail }).gte("created_at", since),
+  ]);
+  return Boolean(logged.error || queued.error) || (logged.count ?? 0) > 0 || (queued.count ?? 0) > 0;
 }
 
 /** Sends the verification email. Returns an error string when throttled. */
@@ -111,11 +115,11 @@ export async function sendEmailVerification(
     logger.error("Verification email skipped — site URL is not configured");
     return { ok: false, error: "Email verification is not configured yet." };
   }
-  if (await recentlySent(toEmail)) {
+  if (await recentlySent(userId, toEmail)) {
     logger.warn("Verification email resend throttled", { toEmail });
     return {
       ok: false,
-      error: "A verification email was just sent. Wait a minute.",
+      error: "A verification email was just requested. Wait a minute.",
     };
   }
 
@@ -146,14 +150,14 @@ export async function sendEmailVerification(
     `,
   });
 
-  if (!result.sent) {
+  if (!result.sent && !result.queued) {
     logger.error("Verification email not sent", { toEmail });
     return {
       ok: false,
       error: "Email sending is not configured yet. Try again later.",
     };
   }
-  logger.info("Verification email sent", { toEmail, userId });
+  logger.info(result.sent ? "Verification email accepted" : "Verification email queued", { userId });
   return { ok: true };
 }
 

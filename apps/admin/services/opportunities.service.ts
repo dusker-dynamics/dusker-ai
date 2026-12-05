@@ -47,33 +47,19 @@ export async function listOpportunities(options: {
       `id, slug, title, type, status, currency, pay_min, pay_max, pay_unit,
        contract_label, location_label, country_gating, description_md, requirements_md,
        published_at, created_at, updated_at,
-       applications:applications (count)`,
+        applications:applications (count), steps:opportunity_steps (count)`,
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
   if (options.status && options.status !== "all") {
     query = query.eq("status", options.status);
   }
 
-  const { data, count } = await query;
-
-  const ids = (data ?? []).map((row) => row.id as string);
-  const { data: steps } = await admin
-    .from("opportunity_steps")
-    .select("opportunity_id")
-    .in(
-      "opportunity_id",
-      ids.length > 0 ? ids : ["00000000-0000-0000-0000-000000000000"],
-    );
-  const stepsCount = new Map<string, number>();
-  for (const row of steps ?? []) {
-    stepsCount.set(
-      row.opportunity_id as string,
-      (stepsCount.get(row.opportunity_id as string) ?? 0) + 1,
-    );
-  }
+  const { data, count, error } = await query;
+  if (error) throw new Error("Could not load opportunities.");
 
   return {
     items: (data ?? []).map((row) => ({
@@ -84,7 +70,7 @@ export async function listOpportunities(options: {
       applications_count:
         ((row.applications as Array<{ count: number }> | null)?.[0]
           ?.count as number) ?? 0,
-      steps_count: stepsCount.get(row.id as string) ?? 0,
+      steps_count: (row.steps as Array<{ count: number }> | null)?.[0]?.count ?? 0,
     })) as AdminOpportunityRow[],
     total: count ?? 0,
   };
@@ -304,72 +290,12 @@ export async function setOpportunityStatus(
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Console is not configured." };
 
-  const { data: current } = await admin
-    .from("opportunities")
-    .select("title, slug, status, published_at")
-    .eq("id", id)
-    .single();
-  if (!current) return { ok: false, error: "Opportunity not found." };
-
-  const { error } = await admin
-    .from("opportunities")
-    .update({
-      status,
-      published_at:
-        status === "published" && !current.published_at
-          ? new Date().toISOString()
-          : current.published_at,
-    })
-    .eq("id", id);
-  if (error) return { ok: false, error: error.message };
-
-  await recordAdminAction({
-    adminId,
-    action: `opportunity_${status}`,
-    targetType: "opportunity",
-    targetId: id,
-    details: { title: current.title, from: current.status },
+  if (!(await hasActiveAdminSession())) return { ok: false, error: "Active admin session required." };
+  const { error } = await admin.rpc("transition_opportunity", {
+    p_actor: adminId, p_id: id, p_status: status,
   });
-
-  // Manual close only — publish fans out to opted-in users (decision #29).
-  if (status === "published") {
-    await notifyMatchingUsers(
-      id,
-      String(current.title),
-      String(current.slug ?? ""),
-    );
-  }
-
+  if (error) return { ok: false, error: error.message };
   return { ok: true };
-}
-
-async function notifyMatchingUsers(
-  opportunityId: string,
-  title: string,
-  slug: string,
-): Promise<void> {
-  const admin = createAdminClient();
-  if (!admin) return;
-
-  const { data: optedIn } = await admin
-    .from("communication_prefs")
-    .select("user_id, looking_for_work, notify_jobs, unsubscribe_all")
-    .eq("looking_for_work", true)
-    .eq("notify_jobs", true)
-    .eq("unsubscribe_all", false);
-
-  const userIds = (optedIn ?? []).map((row) => row.user_id as string);
-  if (userIds.length === 0) return;
-
-  await admin.from("notifications").insert(
-    userIds.map((userId) => ({
-      user_id: userId,
-      kind: "job_published",
-      title: `New opportunity: ${title}`,
-      body: "A new project just opened for applications.",
-      link: `/jobs/${slug}`,
-    })),
-  );
 }
 
 /* ------------------------- Steps & questions ------------------------- */

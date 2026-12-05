@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { single } from "@/lib/supabase/embed";
 import { createLogger } from "@/lib/logger";
-import { createNotification } from "./notifications.service";
 
 const logger = createLogger("applications");
 
@@ -41,73 +40,16 @@ export type ApplicationListItem = {
  * The user's applications with reusable-step progress:
  * steps attach to the listing, completion lives with the user.
  */
-export async function listUserApplications(): Promise<ApplicationListItem[]> {
+export async function listUserApplications(group: "active" | "past" = "active", page = 1): Promise<{ items: ApplicationListItem[]; total: number }> {
   const supabase = await createClient();
-  if (!supabase) return [];
+  if (!supabase) return { items: [], total: 0 };
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return [];
-
-  const { data: applications } = await supabase
-    .from("applications")
-    .select(
-      `id, opportunity_id, status, started_at, submitted_at, updated_at, review_note,
-       opportunity:opportunities (
-         id, slug, title, status, type, currency, pay_min, pay_max, pay_unit, location_label
-       )`,
-    )
-    .eq("user_id", user.id)
-    .order("updated_at", { ascending: false });
-
-  if (!applications || applications.length === 0) return [];
-
-  const [allSteps, completions] = await Promise.all([
-    supabase.from("opportunity_steps").select("opportunity_id, step_id"),
-    supabase
-      .from("user_step_completions")
-      .select("step_id")
-      .eq("user_id", user.id),
-  ]);
-
-  const completedSet = new Set(
-    (completions.data ?? []).map((row) => row.step_id as string),
-  );
-
-  const stepsByOpportunity = new Map<string, string[]>();
-  for (const row of allSteps.data ?? []) {
-    const list = stepsByOpportunity.get(row.opportunity_id) ?? [];
-    list.push(row.step_id);
-    stepsByOpportunity.set(row.opportunity_id, list);
-  }
-
-  return applications.map((application) => {
-    const stepIds = stepsByOpportunity.get(application.opportunity_id) ?? [];
-    const opportunity = single<{
-      id: string;
-      slug: string;
-      title: string;
-      status: string;
-      type: string;
-      currency: string;
-      pay_min: number;
-      pay_max: number;
-      pay_unit: string;
-      location_label: string;
-    }>(application.opportunity);
-    return {
-      id: application.id,
-      status: application.status,
-      started_at: application.started_at,
-      submitted_at: application.submitted_at,
-      updated_at: application.updated_at,
-      review_note: application.review_note,
-      opportunity,
-      steps_total: stepIds.length,
-      steps_completed: stepIds.filter((stepId) => completedSet.has(stepId))
-        .length,
-    };
-  });
+  if (!user) return { items: [], total: 0 };
+  const { data, error } = await supabase.rpc("member_application_page", { p_group: group, p_page: page });
+  if (error) throw new Error("Could not load applications.");
+  return data as { items: ApplicationListItem[]; total: number };
 }
 
 /** Steps (with template info + questions) for one opportunity. */
@@ -117,8 +59,7 @@ export async function getOpportunitySteps(opportunityId: string) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Please sign in to load application steps.");
 
-  const [stepsResult, completionsResult] = await Promise.all([
-    supabase
+  const stepsResult = await supabase
       .from("opportunity_steps")
       .select(
         `id, sort, step_id,
@@ -127,17 +68,17 @@ export async function getOpportunitySteps(opportunityId: string) {
          )`,
       )
       .eq("opportunity_id", opportunityId)
-      .order("sort", { ascending: true }),
-    supabase
-      .from("user_step_completions")
-      .select("step_id, payload, completed_at").eq("user_id", user.id),
-  ]);
+      .order("sort", { ascending: true });
 
-  if (stepsResult.error || completionsResult.error) throw new Error("Could not load application progress.");
+  if (stepsResult.error) throw new Error("Could not load application progress.");
   const stepRows = stepsResult.data ?? [];
   const stepIds = stepRows
     .map((row) => row.step_id as string)
     .filter(Boolean);
+  const completionsResult = stepIds.length ? await supabase.from("user_step_completions")
+    .select("step_id, payload, completed_at").eq("user_id", user.id).in("step_id", stepIds)
+    : { data: [], error: null };
+  if (completionsResult.error) throw new Error("Could not load application progress.");
 
   // quiz_questions references step_templates, not opportunity_steps, so an
   // embedded select on opportunity_steps fails. Fetch and group separately.

@@ -1,133 +1,415 @@
-.header::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: var(--border);
-  opacity: 0;
-  transition: opacity 180ms ease;
+.header {
+  background: #f2f2f0ed;
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid #dededb;
 }
-.header[data-scrolled="true"]::after {
-  opacity: 0.6;
+.frame {
+  border-inline: 1px solid #dededb;
+  padding-inline: 64px;
 }
-
 .navItem {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 14px;
-  border-radius: var(--shape-control);
-  color: var(--muted-foreground);
-  font-size: 13px;
-  cursor: pointer;
-  transition: color 180ms ease;
+  padding: 0 13px;
+  border-radius: 5px;
+  color: #5c5c5a;
+  font-size: 12px;
+  transition:
+    color 0.18s,
+    background 0.18s;
 }
 .navItem:hover,
 .navItem[aria-current="page"],
 .navItem[aria-expanded="true"] {
-  color: var(--foreground);
-}
-.navItem::after {
-  content: "";
-  position: absolute;
-  inset: auto 14px 6px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 180ms ease;
-}
-.navItem[aria-current="page"]::after,
-.navItem[aria-expanded="true"]::after {
-  transform: scaleX(1);
+  color: #1b1b1b;
+  background: #e7e7e466;
 }
 .navItem:focus-visible,
 .contactAction:focus-visible {
-  outline: 2px solid var(--ring);
+  outline: 2px solid #3268d8;
   outline-offset: 4px;
 }
-
 .contactAction {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 39px;
   align-items: stretch;
   overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--shape-control);
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-mono), monospace;
-  font-size: 12px;
-  transition: border-color 180ms ease;
+  border: 1px solid #333;
+  border-radius: 6px;
+  color: #fff;
+  background: linear-gradient(#353535, #191919);
+  box-shadow:
+    inset 0 1px 0 #ffffff26,
+    0 2px 3px #00000014,
+    0 5px 12px -5px #00000040;
+  font-size: 11px;
 }
 .contactLabel {
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: center;
-  padding: 0 16px;
+  padding: 0 15px;
 }
 .contactArrow {
   display: grid;
-  width: 38px;
+  width: 33px;
   flex-shrink: 0;
   place-items: center;
-  border-left: 1px dashed var(--border-strong);
-  background: color-mix(in srgb, var(--ambient-blue) 4%, var(--background));
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
+  border-left: 1px solid #ffffff20;
 }
 .contactArrow svg {
-  transition: transform 180ms ease;
-}
-.contactAction:hover {
-  border-color: var(--foreground);
-}
-.contactAction:hover .contactArrow {
-  color: var(--ambient-blue);
-  background: color-mix(in srgb, var(--ambient-blue) 8%, var(--background));
+  transition: transform 0.18s;
 }
 .contactAction:hover .contactArrow svg {
   transform: translate(1px, -1px);
 }
-
+.menuGroup {
+  position: static;
+  display: flex;
+  align-items: center;
+  height: 72px;
+}
+.megaPosition {
+  position: absolute;
+  left: 50%;
+  width: min(840px, calc(100% - 48px));
+  transform: translateX(-50%);
+  top: 100%;
+  padding-top: 10px;
+}
+.megaMenu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid #d9d9d6;
+  border-radius: 10px;
+  background: #fdfdfc;
+  box-shadow:
+    0 20px 50px -15px #00000030,
+    0 3px 8px #00000006;
+  animation: menu-enter 0.18s ease both;
+}
+.menuLinks {
+  min-width: 0;
+}
+.menuEyebrow {
+  font-size: 11px;
+  color: #858582;
+  margin-bottom: 8px;
+  padding-left: 8px;
+}
+.menuLinkGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 10px;
+}
 .dropdownLink {
-  transition:
-    color 180ms ease,
-    background-color 180ms ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 66px;
+  padding: 9px 7px;
+  border-radius: 7px;
+  transition: background 0.18s;
 }
-.dropdownLink svg {
+.dropdownLink:hover,
+.dropdownLink:focus-visible {
+  background: #f1f1ef;
+}
+.dropdownLink:focus-visible,
+.menuFeature:focus-visible,
+.menuBottom a:focus-visible {
+  outline: 2px solid #3268d8;
+  outline-offset: 3px;
+}
+.menuIcon {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  place-items: center;
+  background: linear-gradient(#fff, #f8f8f8);
+  border: 1px solid #e1e1df;
+  border-radius: 7px;
+  box-shadow:
+    0 1px 2px #0000000d,
+    inset 0 1px 0 #fff;
+  color: #484846;
+}
+.menuLinkCopy {
+  min-width: 0;
+}
+.menuLinkCopy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+.menuLinkCopy small {
+  display: block;
+  color: #777774;
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.menuLinkArrow {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: #888;
   opacity: 0;
-  transform: translateX(-3px);
   transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+    opacity 0.18s,
+    transform 0.18s;
 }
-.dropdownLink:is(:hover, :focus-visible) svg {
+.dropdownLink:hover .menuLinkArrow,
+.dropdownLink:focus-visible .menuLinkArrow {
   opacity: 1;
-  transform: translateX(0);
+  transform: translate(1px, -1px);
 }
-
-@media (hover: hover) {
-  .navItem:hover::after {
-    transform: scaleX(1);
+.menuBottom {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 8px 0;
+  margin-top: 8px;
+  border-top: 1px solid #e8e8e5;
+  font-size: 11px;
+  color: #888885;
+}
+.menuBottom a {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  color: #464644;
+  min-height: 30px;
+}
+.menuFeature {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  background: linear-gradient(140deg, #f1f1f1 40%, #e2e6f1);
+  border: 1px solid #e4e4e4;
+  border-radius: 9px;
+}
+.menuFeature::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 190px;
+  height: 100px;
+  bottom: -85px;
+  right: -10px;
+  background: linear-gradient(100deg, #ffae00, #ff3616, #3268d8);
+  filter: blur(35px);
+}
+.menuArt {
+  position: relative;
+  height: 75px;
+  flex-shrink: 0;
+  margin-bottom: 14px;
+}
+.menuArt > div {
+  position: absolute;
+  left: 0;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 8px;
+  font:
+    7px var(--font-mono),
+    monospace;
+  background: #ffffffed;
+  border: 1px solid #dedede;
+  border-radius: 6px;
+  box-shadow: 0 5px 12px #00000008;
+  color: #606060;
+}
+.menuArt > div:first-child {
+  top: 0;
+  transform: rotate(-4deg);
+}
+.menuArt > div:nth-child(2) {
+  top: 22px;
+  left: 8px;
+  right: 7px;
+  transform: rotate(1deg);
+}
+.menuArt > div:last-child {
+  top: 44px;
+  left: 15px;
+  right: 0;
+  transform: rotate(-1deg);
+}
+.menuArt i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8c9dd2;
+  margin-left: auto;
+}
+.menuFeature > strong {
+  font-family: var(--font-display), sans-serif;
+  display: block;
+  max-width: 205px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+.mobileNavigation {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .header {
+    backdrop-filter: none;
+    background: #f2f2f0;
+  }
+  .header[data-mobile-open="true"] {
+    z-index: 80;
+  }
+  .mobileNavigation {
+    display: block;
+    position: fixed;
+    z-index: 40;
+    inset: 72px 0 0;
+    height: calc(100dvh - 72px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #f2f2f0;
+    padding: 25px 24px max(24px, env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobileInner {
+    display: flex;
+    min-height: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    flex-direction: column;
+  }
+  .mobileIntro {
+    color: #888;
+    font:
+      9px var(--font-mono),
+      monospace;
+    letter-spacing: 0.07em;
+    margin: 3px 0 25px;
+  }
+  .mobileGroupToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 64px;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+  .mobileGroupToggle svg {
+    transition: transform 0.2s;
+  }
+  .mobileGroupToggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .mobileGroupToggle:focus-visible {
+    outline: 2px solid #3268d8;
+    outline-offset: -2px;
+  }
+  .mobileGroupLinks {
+    padding: 0 0 15px;
+  }
+  .mobileDetailLink {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 0;
+    min-height: 68px;
+  }
+  .mobileDetailLink > span:nth-child(2) {
+    flex: 1;
+  }
+  .mobileDetailLink strong {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .mobileDetailLink small {
+    display: block;
+    font-size: 10px;
+    color: #777;
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+  .mobileDetailLink:focus-visible {
+    outline: 2px solid #3268d8;
+    outline-offset: 3px;
+  }
+}
+.menuFeature > p {
+  font-size: 11px;
+  color: #777;
+  margin-top: 6px;
+  line-height: 1.6;
+}
+.menuFeature > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+.megaPosition[data-menu="company"] {
+  width: min(620px, calc(100% - 48px));
+}
+.megaPosition[data-menu="company"] .menuLinkGrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@keyframes menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1100px) {
+  .frame {
+    padding-inline: 40px;
+  }
+  .megaMenu {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 16px;
+    padding: 16px;
+  }
+  .menuLinkGrid {
+    gap: 6px;
+  }
+}
+@media (max-width: 767px) {
+  .frame {
+    width: calc(100% - 30px);
+    padding-inline: 22px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .header::after,
-  .navItem,
-  .navItem::after,
-  .contactAction,
-  .contactArrow,
-  .contactArrow svg,
-  .dropdownLink,
-  .dropdownLink svg {
-    transition: none;
+  .megaMenu {
+    animation: none;
   }
-  .contactAction:hover .contactArrow svg {
-    transform: none;
+  .header *,
+  .header *::after {
+    transition: none !important;
   }
 }

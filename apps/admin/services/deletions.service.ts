@@ -2,9 +2,6 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { recordAdminAction } from "./audit.service";
-import { sendEmail } from "./email.service";
-import { createNotification } from "@/services/notifications.service";
-import { escapeHtml } from "@/lib/html";
 import { deleteUserAndFiles } from "./user-deletion.service";
 import { hasActiveAdminSession } from "./auth.service";
 import { createLogger } from "@/lib/logger";
@@ -124,59 +121,10 @@ export async function rejectDeletionRequest(input: {
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Console is not configured." };
-
-  const { data: request } = await admin
-    .from("deletion_requests")
-    .select("id, user_id, status")
-    .eq("id", input.requestId)
-    .single();
-  if (!request) return { ok: false, error: "Request not found." };
-  if (request.status !== "pending") {
-    return { ok: false, error: "This request was already processed." };
-  }
-
-  await admin
-    .from("deletion_requests")
-    .update({
-      status: "rejected",
-      processed_at: new Date().toISOString(),
-      note: input.note,
-    })
-    .eq("id", input.requestId);
-
-  const userId = request.user_id as string;
-  const { data: authUser } = await admin.auth.admin.getUserById(userId);
-  const email = authUser?.user?.email;
-
-  await createNotification({
-    userId,
-    kind: "deletion_rejected",
-    title: "Your deletion request was declined",
-    body:
-      input.note ||
-      "An administrator reviewed your request and declined it. Contact support for details.",
-    options: { ignorePreferences: true },
+  if (!(await hasActiveAdminSession())) return { ok: false, error: "Active admin session required." };
+  const { error } = await admin.rpc("reject_deletion_request", {
+    p_actor: input.adminId, p_id: input.requestId, p_note: input.note,
   });
-
-  if (email) {
-    await sendEmail({
-      userId,
-      to: email,
-      kind: "deletion_rejected",
-      subject: "About your deletion request — Dusker Experts",
-      html: `<p>Your account deletion request was reviewed and declined.</p>${
-        input.note ? `<p><em>Note:</em> ${escapeHtml(input.note)}</p>` : ""
-      }<p style="color:#64645f">Dusker Experts</p>`,
-    });
-  }
-
-  await recordAdminAction({
-    adminId: input.adminId,
-    action: "deletion_request_rejected",
-    targetType: "deletion_request",
-    targetId: input.requestId,
-    details: { note: input.note },
-  });
-
+  if (error) return { ok: false, error: error.message };
   return { ok: true };
 }

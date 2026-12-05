@@ -37,6 +37,7 @@ export async function listEarnings(options: {
       { count: "exact" },
     )
     .order("effective_date", { ascending: false })
+    .order("id", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
   if (options.status && options.status !== "all")
@@ -142,23 +143,10 @@ export async function earningsTotals(): Promise<{
   if (!admin) {
     return { recordedUsd: 0, paidUsd: 0, recordedInr: 0, paidInr: 0 };
   }
-  const { data } = await admin
-    .from("earnings_records")
-    .select("amount, currency, status");
-
-  let recordedUsd = 0;
-  let paidUsd = 0;
-  let recordedInr = 0;
-  let paidInr = 0;
-  for (const row of data ?? []) {
-    const amount = Number(row.amount ?? 0);
-    if (row.currency === "INR") {
-      if (row.status === "paid") paidInr += amount;
-      else recordedInr += amount;
-    } else {
-      if (row.status === "paid") paidUsd += amount;
-      else recordedUsd += amount;
-    }
-  }
-  return { recordedUsd, paidUsd, recordedInr, paidInr };
+  const { data, error } = await admin.rpc("admin_earnings_totals");
+  if (error) throw new Error("Could not load earnings totals.");
+  return {
+    recordedUsd: Number(data.recordedUsd), paidUsd: Number(data.paidUsd),
+    recordedInr: Number(data.recordedInr), paidInr: Number(data.paidInr),
+  };
 }

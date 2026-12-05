@@ -49,14 +49,12 @@ export async function listAuditEntries(
   const admin = createAdminClient();
   if (!admin) return { items: [], total: 0 };
 
-  const [{ data, count }, admins] = await Promise.all([
-    admin
-      .from("admin_actions")
-      .select("*", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
-    admin.from("profiles").select("id, full_name"),
-  ]);
+  const { data, count, error } = await admin.from("admin_actions").select("*", { count: "exact" })
+    .order("created_at", { ascending: false }).order("id", { ascending: false })
+    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  if (error) throw new Error("Could not load audit entries.");
+  const ids = [...new Set((data ?? []).map((row) => row.admin_id as string | null).filter((id): id is string => Boolean(id)))];
+  const admins = ids.length ? await admin.from("profiles").select("id, full_name").in("id", ids) : { data: [] };
 
   const names = new Map(
     (admins.data ?? []).map((row) => [

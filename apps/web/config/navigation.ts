@@ -5,7 +5,7 @@ export type NavigationItem = Readonly<{
 
 export type NavigationGroup = Readonly<{
   type: "group";
-  id: "explore" | "company";
+  id: "solutions" | "explore" | "company";
   label: string;
   items: readonly NavigationItem[];
 }>;
@@ -24,8 +24,15 @@ export const primaryNavigationAction = {
 
 export const navigation: readonly NavigationEntry[] = [
   {
-    type: "link",
-    item: { label: "Solutions", href: "/solutions" },
+    type: "group",
+    id: "solutions",
+    label: "Solutions",
+    items: [
+      { label: "Agent evaluation", href: "/solutions#evaluation" },
+      { label: "Enterprise agents", href: "/solutions#enterprise-agents" },
+      { label: "Fine-tuning", href: "/solutions#fine-tuning" },
+      { label: "Monitoring", href: "/solutions#monitoring" },
+    ],
   },
   {
     type: "group",

@@ -15,9 +15,11 @@ records, migrations, messages, or deployments were changed by this audit.
 
 - Experts and Admin: `npm run build --workspace=<name>` and
   `npm run lint --workspace=<name>` pass. Production builds include TypeScript checks.
-- Experts: all 11 unit tests pass; shared package: all 9 unit tests pass.
-- Isolated PostgreSQL: migrations 0001–0016 apply, including an OTP migration
-  rerun; access boundaries, submission snapshots, and OTP security assertions pass.
+- Experts: all 11 unit tests pass; shared package includes delivery-worker tests
+  in addition to the original nine unit tests.
+- Isolated PostgreSQL: migrations 0001–0018 apply, including an OTP migration
+  rerun; access boundaries, submission snapshots, OTP, retry leases, concurrent
+  publish/review/claims and >1,000-row pagination assertions are covered.
 - `npm audit --omit=dev --audit-level=high` reports zero vulnerabilities at audit time.
   This is a registry advisory check, not a full security audit.
 - Local secret files are Git-ignored; commit only `.env.example`, never `.env.local`.
@@ -87,6 +89,10 @@ Both projects:
 - `RESEND_API_KEY`: authorized to send from `noreply@dusker.ai`.
 - `LOG_LEVEL`: choose production logging level and a log/alert destination.
 
+Admin additionally requires `CRON_SECRET` (at least 32 random characters) for the
+new delivery and retention schedules. See `platform-operations-rollout.md` for
+the Vercel Pro/Enterprise requirement or an external-scheduler alternative on Hobby.
+
 Experts only:
 
 - `WHATSAPP_ACCESS_TOKEN`: production-appropriate system-user credential with
@@ -106,7 +112,7 @@ variables to enable phone verification; the current implementation uses WhatsApp
 
 ## 4. Finish external service setup
 
-- Supabase: verify all migrations through `0016_whatsapp_otp.sql` are applied in
+- Supabase: verify all migrations through `0018_database_pagination.sql` are applied in
   the target environment, including both OTP RPCs and their service-only grants.
   Do not blindly rerun historical migrations against an existing live database.
 - Validate legacy owner-path constraints after the inspection/repair steps in
@@ -140,9 +146,8 @@ variables to enable phone verification; the current implementation uses WhatsApp
   are not an authorization boundary; retain action/route/database guards.
 - Set up Supabase backups/restore testing, provider-error monitoring, log privacy,
   and a recovery procedure for interrupted account-deletion jobs.
-- Schedule retention cleanup for expired OTP challenges and old `otp_rate_limits`
-  rows. Expired challenges already fail validation, but cleanup is not scheduled
-  by repository code.
+- Enable the configured hourly retention cleanup and five-minute email worker,
+  verify their bearer authorization and monitor queue age/terminal failures.
 - Existing per-account/recipient OTP throttles are not a complete public abuse
   defense. Configure signup/auth rate limits and bot protection/cost alerts.
 
@@ -151,18 +156,16 @@ variables to enable phone verification; the current implementation uses WhatsApp
 These are not compile failures. Prioritize based on launch size and reliability
 requirements; they remain open rather than being silently treated as fixed.
 
-- `apps/admin/services/opportunities.service.ts`: publish, audit and notification
-  fan-out are separate operations; repeated publish requests can repeat fan-out.
-  Add an idempotent/transactional publish/outbox path for dependable delivery.
-- `apps/admin/services/applications.service.ts`: review status commits before
-  notification/email/audit work. Failed delivery is logged but has no durable
-  automatic retry/outbox. A retry after a terminal decision does not recreate it.
+- Publish/review/rejection transactions, durable email retries, primary list
+  pagination and retention schedules are now implemented; apply 0017–0018 and
+  complete the operational rollout rather than treating committed code as a
+  configured production scheduler. Retry windows and terminal failures are bounded.
 - Admin deletion cleanup is resumable but runs inside the request, with no
   exclusive retry-worker admission; test interruption and concurrent retries.
   Large accounts may require a bounded background worker.
-- Several member/admin queries fetch collections then filter/aggregate in memory
-  or rely on PostgREST's row cap. Exercise more than 1,000 rows and move critical
-  filters/counts/aggregations to database-side pagination before scaling.
+- Explore/Home, private user search, earnings aggregation and incomplete-deletion
+  queues now use database-side pages/counts. Continue load-testing deep offsets
+  and per-profile detail/editor collections; these are not unlimited export APIs.
 - Historical submitted answers/listing/question snapshots exist, but resume-file
   retention after replacement/deletion still needs a defined product policy.
 - OTP provider failures return a generic user message; current send logs do not

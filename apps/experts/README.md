@@ -81,6 +81,19 @@ Expired challenge rows are unusable and overwritten on the next request; configu
 retention cleanup for old challenges and `otp_rate_limits` in your hosting environment.
 All WhatsApp credentials are server-only. Never expose them using `NEXT_PUBLIC_`.
 
+## Reliable email and paginated lists
+
+The latest app also requires migrations `0017_delivery_outbox.sql` and
+`0018_database_pagination.sql`. Apply them before deploying both apps together.
+Explore/Home queries page and count in the database instead of loading capped
+global collections. App-owned email is queued durably before an immediate attempt;
+Admin's scheduled worker retries failures. Both apps must use the same Supabase
+project and Resend account. Configure Admin's `CRON_SECRET`, provider key and
+schedule even if Experts is a separate Vercel project.
+
+See [operations rollout](../../docs/plans/platform-operations-rollout.md) for
+configuration, retry limits, retention and required staging verification.
+
 ## Commands
 
 ```sh

@@ -6,12 +6,14 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteStructuredData } from "@/components/seo/structured-data";
 import { createPageMetadata } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
+import { DevelopmentFeedback } from "@/components/development-feedback";
+import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/space-grotesk";
 import "./globals.css";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff2",
-  variable: "--font-sans",
+  variable: "--font-geist",
 });
 const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff2",
@@ -38,6 +40,7 @@ export default function RootLayout({
             <main className="site-main flex-1">{children}</main>
             <SiteFooter />
           </div>
+          {process.env.NODE_ENV === "development" && <DevelopmentFeedback />}
         </RootProvider>
       </body>
     </html>

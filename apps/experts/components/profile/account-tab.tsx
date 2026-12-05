@@ -170,7 +170,7 @@ export function AccountTab({
           </div>
           {resendState === "sent" ? (
             <p className="text-[13px] text-muted-foreground">
-              Verification email sent — check your inbox.
+              Verification email requested — check your inbox shortly.
             </p>
           ) : null}
           {resendState === "error" ? (

@@ -4,10 +4,6 @@ import { decodeChoices } from "@repo/experts-shared/answers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { single } from "@/lib/supabase/embed";
 import { PAGE_SIZE } from "@repo/experts-shared/constants";
-import { recordAdminAction } from "./audit.service";
-import { sendEmail } from "./email.service";
-import { createNotification } from "@/services/notifications.service";
-import { escapeHtml } from "@/lib/html";
 import { hasActiveAdminSession } from "./auth.service";
 
 export type AdminApplicationRow = {
@@ -24,21 +20,6 @@ export type AdminApplicationRow = {
     title: string;
     status: string;
   } | null;
-};
-
-const STATUS_TITLES: Record<string, string> = {
-  in_review: "Your application is in review",
-  accepted: "You've been accepted 🎉",
-  rejected: "Update on your application",
-  withdrawn: "Your application was withdrawn",
-};
-
-const STATUS_BODIES: Record<string, string> = {
-  in_review: "The recruiting team is reviewing your application now.",
-  accepted:
-    "Congratulations — the team wants to move forward. Watch your email for next steps.",
-  rejected:
-    "After careful review, the team has decided not to move forward this time. Keep applying — new projects open regularly.",
 };
 
 export async function listApplications(options: {
@@ -61,6 +42,7 @@ export async function listApplications(options: {
       { count: "exact" },
     )
     .order("updated_at", { ascending: false })
+    .order("id", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
   if (options.opportunityId)
@@ -223,84 +205,19 @@ export async function setApplicationStatus(input: {
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Console is not configured." };
-
+  if (!(await hasActiveAdminSession())) return { ok: false, error: "Active admin session required." };
   const { data: current } = await admin
     .from("applications")
     .select("id, status, user_id, opportunity_id")
     .eq("id", input.applicationId)
     .single();
   if (!current) return { ok: false, error: "Application not found." };
-  if (!["submitted", "in_review"].includes(current.status)) return { ok: false, error: "Only submitted applications can be reviewed." };
-  if (current.status === input.status) return { ok: true };
-
-  const { data: changed, error } = await admin
-    .from("applications")
-    .update({
-      status: input.status,
-      review_note: input.note ?? "",
-    })
-    .eq("id", input.applicationId)
-    .eq("status", current.status)
-    .select("id").maybeSingle();
+  const { error } = await admin.rpc("review_application", {
+    p_actor: input.adminId, p_id: input.applicationId, p_status: input.status,
+    p_expected: current.status, p_note: input.note ?? "",
+  });
   if (error) return { ok: false, error: error.message };
-  if (!changed) return { ok: false, error: "This application changed while you were reviewing. Refresh before trying again." };
-
-  const { data: opportunity } = await admin
-    .from("opportunities")
-    .select("title")
-    .eq("id", current.opportunity_id as string)
-    .single();
-
-  const title = opportunity?.title ?? "your application";
-  const userId = current.user_id as string;
-
-  await createNotification({
-    userId,
-    kind: `application_${input.status}`,
-    title: STATUS_TITLES[input.status] ?? "Update on your application",
-    body: `${STATUS_BODIES[input.status] ?? ""} (${title})`.trim(),
-    link: `/applications/${input.applicationId}`,
-    options: { ignorePreferences: true },
-  });
-
-  const email = await userEmail(admin, userId);
-  if (email) {
-    await sendEmail({
-      userId,
-      to: email,
-      kind: `application_${input.status}`,
-      subject: `${STATUS_TITLES[input.status] ?? "Update"} — ${title}`,
-      html: buildStatusEmailHtml(title, input.status, input.note ?? ""),
-    });
-  }
-
-  await recordAdminAction({
-    adminId: input.adminId,
-    action: `application_${input.status}`,
-    targetType: "application",
-    targetId: input.applicationId,
-    details: { note: input.note ?? "", previousStatus: current.status },
-  });
-
   return { ok: true };
-}
-
-function buildStatusEmailHtml(
-  title: string,
-  status: string,
-  note: string,
-): string {
-  const heading = STATUS_TITLES[status] ?? "Update on your application";
-  const body = STATUS_BODIES[status] ?? "";
-  const safeTitle = escapeHtml(title);
-  const safeNote = escapeHtml(note);
-  return [
-    `<h2>${heading}</h2>`,
-    `<p>Regarding your application to <strong>${safeTitle}</strong>:</p>`,
-    `<p>${body}</p>`,
-    note ? `<p><em>Recruiter note:</em> ${safeNote}</p>` : "",
-    `<p style="color:#64645f">Dusker Experts</p>`,
-  ].join("\n");
 }
 
 async function userEmail(

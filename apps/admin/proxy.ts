@@ -10,6 +10,8 @@ const OPEN_PATHS = ["/login", "/api/auth/callback"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Cron routes validate their own bearer secret; Vercel cannot supply a session.
+  if (pathname === "/api/cron/deliveries" || pathname === "/api/cron/cleanup") return NextResponse.next();
   const env = getSupabaseEnv();
 
   if (!env) {

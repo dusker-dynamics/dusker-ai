@@ -2,19 +2,20 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatRelativeTime } from "@repo/experts-shared/format";
 import { getCurrentProfile } from "@/services/auth.service";
-import { listNotifications } from "@/services/notifications.service";
+import { listNotificationsPage, countUnread } from "@/services/notifications.service";
 import { Badge } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { markAllReadAction, markReadAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function NotificationsPage() {
+export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const params = await searchParams;
+  const page = Number.isFinite(Number(params.page)) ? Math.min(100000, Math.max(1, Math.trunc(Number(params.page)))) : 1;
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login?next=/notifications");
 
-  const notifications = await listNotifications(50);
-  const unread = notifications.filter((item) => !item.read_at);
+  const [{ items: notifications, total }, unread] = await Promise.all([listNotificationsPage(page), countUnread()]);
 
   return (
     <div className="page-container max-w-3xl">
@@ -22,10 +23,10 @@ export default async function NotificationsPage() {
         <div>
           <h1 className="page-heading">Notifications</h1>
           <p className="text-sm text-muted-foreground">
-            {unread.length > 0 ? `${unread.length} unread` : "You're all caught up."}
+            {unread > 0 ? `${unread} unread` : "You're all caught up."}
           </p>
         </div>
-        {unread.length > 0 ? (
+        {unread > 0 ? (
           <form action={markAllReadAction}>
             <SubmitButton>
               Mark all read
@@ -79,6 +80,11 @@ export default async function NotificationsPage() {
           ))}
         </ul>
       )}
+      <nav aria-label="Notifications pages" className="flex flex-wrap items-center gap-4 text-sm">
+        {page > 1 ? <Link className="inline-flex min-h-11 items-center underline" href={`?page=${page - 1}`}>Previous notifications</Link> : null}
+        <span className="text-muted-foreground">Page {page} · {total} total</span>
+        {page * 25 < total ? <Link className="inline-flex min-h-11 items-center underline" href={`?page=${page + 1}`}>Next notifications</Link> : null}
+      </nav>
     </div>
   );
 }

@@ -84,15 +84,17 @@ export async function retryDeletionJob(id: string): Promise<Result> {
   return runDeletion(admin, data);
 }
 
-export async function listDeletionJobs() {
-  if (!(await hasActiveAdminSession())) return [];
+export async function listDeletionJobs(page = 1) {
+  if (!(await hasActiveAdminSession())) return { items: [], pendingTotal: 0 };
   const admin = createAdminClient();
-  if (!admin) return [];
+  if (!admin) return { items: [], pendingTotal: 0 };
   const columns = "id, status, created_at, completed_at, failure_stage";
   const [pending, completed] = await Promise.all([
-    admin.from("account_deletion_jobs").select(columns).neq("status", "completed").order("created_at"),
-    admin.from("account_deletion_jobs").select(columns).eq("status", "completed").order("completed_at", { ascending: false }).limit(25),
+    admin.from("account_deletion_jobs").select(columns, { count: "exact" }).neq("status", "completed")
+      .order("created_at").order("id").range((page - 1) * 25, page * 25 - 1),
+    admin.from("account_deletion_jobs").select(columns).eq("status", "completed")
+      .order("completed_at", { ascending: false }).order("id").limit(25),
   ]);
   if (pending.error || completed.error) throw new Error("Could not load deletion operations.");
-  return [...(pending.data ?? []), ...(completed.data ?? [])];
+  return { items: [...(pending.data ?? []), ...(completed.data ?? [])], pendingTotal: pending.count ?? 0 };
 }

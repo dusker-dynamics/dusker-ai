@@ -39,14 +39,30 @@ const STATUS_TONES: Record<
   withdrawn: "neutral",
 };
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: {
+  searchParams: Promise<{ activePage?: string; pastPage?: string; savedPage?: string }>;
+}) {
+  const params = await searchParams;
+  const pageNumber = (value?: string) => Number.isFinite(Number(value)) ? Math.min(100000, Math.max(1, Math.trunc(Number(value)))) : 1;
+  const activePage = pageNumber(params.activePage);
+  const pastPage = pageNumber(params.pastPage);
+  const savedPage = pageNumber(params.savedPage);
+  const pageLink = (key: string, page: number) => `/home?${new URLSearchParams({ activePage: String(activePage), pastPage: String(pastPage), savedPage: String(savedPage), [key]: String(page) })}`;
+  const pages = (label: string, key: string, page: number, total: number, size: number) => (
+    <nav aria-label={`${label} pages`} className="flex flex-wrap items-center gap-4 text-sm">
+      {page > 1 ? <Link className="inline-flex min-h-11 items-center underline" href={pageLink(key, page - 1)}>Previous {label.toLowerCase()}</Link> : null}
+      <span className="text-muted-foreground">Page {page} · {total} total</span>
+      {page * size < total ? <Link className="inline-flex min-h-11 items-center underline" href={pageLink(key, page + 1)}>Next {label.toLowerCase()}</Link> : null}
+    </nav>
+  );
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login?next=/home");
 
-  const [bundle, applications, saved] = await Promise.all([
+  const [bundle, activeResult, pastResult, savedResult] = await Promise.all([
     getProfileBundle(),
-    listUserApplications(),
-    listSavedOpportunities(),
+    listUserApplications("active", activePage),
+    listUserApplications("past", pastPage),
+    listSavedOpportunities(savedPage),
   ]);
 
   const hasActiveResume = bundle.resumes.some((resume) => resume.is_active);
@@ -100,16 +116,9 @@ export default async function HomePage() {
   ];
 
   const remainingTasks = tasks.filter((task) => !task.done);
-  const activeApplications = applications.filter(
-    (application) =>
-      application.status === "in_progress" ||
-      application.status === "submitted" || application.status === "in_review",
-  );
-  const pastApplications = applications.filter(
-    (application) =>
-      application.status !== "in_progress" &&
-      application.status !== "submitted" && application.status !== "in_review",
-  );
+  const activeApplications = activeResult.items;
+  const pastApplications = pastResult.items;
+  const saved = savedResult.items;
 
   const firstName = (profile.full_name || "there").split(/\s+/)[0];
 
@@ -248,15 +257,16 @@ export default async function HomePage() {
         )}
       </section>
 
-      {pastApplications.length > 0 ? (
+      {pages("Active applications", "activePage", activePage, activeResult.total, 24)}
+      {pastResult.total > 0 || pastPage > 1 ? (
         <section aria-label="Past applications" className="flex flex-col gap-3">
           <h2 className="text-lg font-medium tracking-[-0.01em]">
             Past applications
           </h2>
           <details className="rounded-panel border border-border bg-surface-raised">
             <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
-              {pastApplications.length} processed application
-              {pastApplications.length === 1 ? "" : "s"}
+              {pastResult.total} processed application
+              {pastResult.total === 1 ? "" : "s"}
             </summary>
             <div className="flex flex-col divide-y divide-border border-t border-border">
               {pastApplications.map((application) => (
@@ -282,10 +292,11 @@ export default async function HomePage() {
               ))}
             </div>
           </details>
+          {pages("Past applications", "pastPage", pastPage, pastResult.total, 24)}
         </section>
       ) : null}
 
-      {saved.length > 0 ? (
+      {savedResult.total > 0 || savedPage > 1 ? (
         <section
           aria-label="Saved opportunities"
           className="flex flex-col gap-3"
@@ -294,7 +305,7 @@ export default async function HomePage() {
             Saved opportunities
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {saved.slice(0, 6).map((opportunity) => (
+            {saved.map((opportunity) => (
               <Link
                 key={opportunity.id}
                 href={`/jobs/${opportunity.slug}`}
@@ -315,6 +326,7 @@ export default async function HomePage() {
               </Link>
             ))}
           </div>
+          {pages("Saved opportunities", "savedPage", savedPage, savedResult.total, 6)}
         </section>
       ) : null}
     </div>
