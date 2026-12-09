@@ -1,0 +1,25 @@
+.gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin-top:32px; }
+.tile { display:block; border:1px solid #dededc; border-radius:12px; overflow:hidden; background:#fafaf9; color:#222; }
+.canvas { position:relative; min-height:245px; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; background:radial-gradient(ellipse at 100% 120%, #f3dbca, transparent 48%),linear-gradient(145deg,#eeefed,#f6f6f5); }
+.sheet,.receipt { position:relative; width:82%; max-width:340px; border:1px solid #dededc; border-radius:8px; background:white; box-shadow:0 10px 24px -17px #1a1a1a55; }
+.sheet { align-self:flex-start; padding:12px 16px 18px; }
+.heading,.row,.receipt { display:flex; align-items:center; gap:10px; }
+.heading { font-size:15px; font-weight:550; padding-bottom:8px; }
+.heading code { border-radius:4px; background:#efefed; padding:2px 5px; }
+.row { border-top:1px solid #eee; padding:6px 0; justify-content:space-between; font-size:13px; }
+.canvas code { font:12px/1.5 ui-monospace,monospace; color:#676765; }
+.receipt { align-self:flex-end; width:auto; margin-top:14px; padding:9px 12px; font-size:13px; }
+.receipt::before { content:''; position:absolute; bottom:100%; left:20px; height:15px; border-left:1px solid #ababaa; }
+.receipt i { width:6px; height:6px; border-radius:50%; background:#80756b; }
+.copy { padding:20px 24px 24px; }
+.copy h3 { display:flex; justify-content:space-between; font-size:21px; font-weight:500; letter-spacing:-.035em; }
+.copy h3 span { color:#777; }
+.copy p { margin-top:6px; font-size:14px; line-height:1.55; color:#626260; }
+@media (prefers-reduced-motion:no-preference) {
+  .receipt i { animation:signal 5s ease-in-out infinite; }
+  .tile:nth-child(even) .receipt i { animation-delay:-2.5s; }
+  .sheet,.receipt { transition:transform .25s; }
+  .tile:hover .sheet,.tile:focus-visible .sheet { transform:translateY(-3px); }
+  @keyframes signal { 50% { box-shadow:0 0 0 4px #80756b20; } }
+}
+@media(max-width:760px) { .gallery { grid-template-columns:1fr; gap:16px; } .canvas { padding:18px; } .sheet { width:88%; } }

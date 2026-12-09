@@ -94,6 +94,15 @@ schedule even if Experts is a separate Vercel project.
 See [operations rollout](../../docs/plans/platform-operations-rollout.md) for
 configuration, retry limits, retention and required staging verification.
 
+## Resume uploads
+
+New PDF resumes are limited to **4 MiB (4,194,304 bytes)** in the UI, server,
+registration RPC and private storage bucket. Apply
+`supabase/migrations/0019_resume_upload_limit.sql` after 0018 to update the live
+database/storage limits. Existing larger resumes remain intact and selectable.
+Next's 4.25 MiB request limit reserves multipart overhead below Vercel's default
+4.5 MB ingress cap; verify exact-boundary uploads in Preview before launch.
+
 ## Commands
 
 ```sh

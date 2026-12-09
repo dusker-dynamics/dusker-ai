@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import catalogStyles from "@/components/datasets/datasets.module.css";
-
-const EXPERTS_PORTAL_URL = "https://experts.dusker.ai";
+import { expertsPortalUrl } from "@/config/experts";
 
 const opportunities = [
   {
@@ -67,6 +65,7 @@ export function OpportunitiesBoard() {
     >
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
+          <p className="mb-3 font-mono text-xs text-muted-foreground">01 / PROJECT DIRECTORY</p>
           <h2
             id="opportunities-heading"
             className="text-[30px] font-medium tracking-[-0.035em] sm:text-[32px]"
@@ -78,7 +77,7 @@ export function OpportunitiesBoard() {
           </p>
         </div>
         <a
-          href={EXPERTS_PORTAL_URL}
+          href={expertsPortalUrl}
           target="_blank"
           rel="noreferrer"
           className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control font-mono text-xs text-primary-ink hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -114,22 +113,22 @@ export function OpportunitiesBoard() {
         {visible.length} opportunities in {category}
       </p>
 
-      <div id="opportunity-results" className="mt-6 grid gap-4 md:grid-cols-2">
+      <div id="opportunity-results" className="mt-6 divide-y divide-border border border-border bg-[#fdfdfb]">
         {visible.map((opportunity) => (
           <article
             key={opportunity.name}
-            className={`${catalogStyles.libraryCard} flex flex-col overflow-hidden rounded-panel border border-dashed border-border-strong bg-surface-raised p-5 sm:p-6`}
+            className="grid items-center gap-3 p-5 sm:p-6 lg:grid-cols-[8rem_minmax(0,1fr)_13rem] lg:gap-x-6 lg:gap-y-1"
           >
             <span className="font-mono text-xs text-primary-ink">
               {opportunity.category}
             </span>
 
-            <h3 className="mt-5 text-[22px] font-medium leading-snug tracking-[-0.025em]">
+            <h3 className="text-[22px] font-medium leading-snug tracking-[-0.025em]">
               {opportunity.name}
             </h3>
 
             <ul
-              className="mb-6 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs leading-5 text-muted-foreground"
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs leading-5 text-muted-foreground lg:col-start-2 lg:row-start-2"
               aria-label="Required skills"
             >
               {opportunity.skills.map((skill, index) => (
@@ -144,7 +143,7 @@ export function OpportunitiesBoard() {
               ))}
             </ul>
 
-            <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t border-border pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 lg:col-start-3 lg:row-span-2 lg:row-start-1">
               <div>
                 <p className="font-mono text-xs text-muted-foreground">
                   Estimated pay
@@ -152,7 +151,7 @@ export function OpportunitiesBoard() {
                 <p className="mt-1 text-base font-medium">{opportunity.pay}</p>
               </div>
               <a
-                href={EXPERTS_PORTAL_URL}
+                href={expertsPortalUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Apply for ${opportunity.name}`}

@@ -29,9 +29,7 @@
 }
 
 .serviceRow[aria-pressed="true"] {
-  border-color: var(--ambient-blue);
-  border-style: solid;
-  box-shadow: inset 3px 0 0 var(--ambient-blue);
+  background-color: #dce3e1;
 }
 
 .serviceRow[aria-pressed="true"] .serviceNumber {
@@ -56,11 +54,6 @@
 
 .visualCanvas > div {
   background-color: var(--background);
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--ambient-blue) 16%, transparent) 0.7px,
-    transparent 0.7px
-  );
-  background-size: 8px 8px;
 }
 
 .previewFooter {
@@ -88,13 +81,14 @@
   }
 
   .desktopPreview {
-    height: min(calc(100svh - 120px), 800px);
+    max-height: calc(100svh - 120px);
+    overflow-y: auto;
   }
 
   .desktopPreview .visual {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    min-height: 100%;
   }
 
   .desktopPreview .visual > :first-child,

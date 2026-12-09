@@ -10,7 +10,6 @@ import {
 } from "@/app/company/contact/actions";
 import { contactInterestOptions, type ContactInterest } from "@/config/contact";
 import { siteConfig } from "@/config/site";
-import catalogStyles from "@/components/datasets/datasets.module.css";
 
 const initialState: ContactFormState = { status: "idle" };
 
@@ -54,7 +53,7 @@ function SubmitButton() {
 }
 
 const fieldClassName =
-  "mt-2 min-h-12 w-full rounded-control border border-border-strong bg-background px-4 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary-ink focus:ring-2 focus:ring-ring/20 aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/20 motion-reduce:transition-none";
+  "mt-2 min-h-12 w-full rounded-control border-0 bg-[#e6e6e2] px-4 text-base text-foreground shadow-none placeholder:text-[#61615c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-destructive";
 
 export function ContactForm({
   initialInterest,
@@ -75,25 +74,20 @@ export function ContactForm({
       action={formAction}
       noValidate
       aria-labelledby="project-form-heading"
-      className="min-w-0 overflow-hidden rounded-panel border border-border-strong bg-background"
+      className="min-w-0 rounded-none border border-border bg-background p-5 sm:p-8"
     >
-      <div
-        className={`${catalogStyles.exploreCta} border-b border-border px-6 py-7 sm:px-8`}
-      >
-        <p className="font-mono text-xs text-muted-foreground">
-          Your next AI project
-        </p>
+      <div>
         <h2
           id="project-form-heading"
-          className="mt-3 text-2xl font-medium tracking-[-0.025em]"
+          className="text-2xl font-medium tracking-[-0.025em]"
         >
-          Tell us a little more.
+          Your project brief
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
           All fields are required. Select at least one area of interest.
         </p>
       </div>
-      <div className="p-6 sm:p-8">
+      <div className="mt-6">
         <div
           ref={statusRef}
           tabIndex={-1}
@@ -102,10 +96,10 @@ export function ContactForm({
         >
           {state.message ? (
             <div
-              className={`mb-8 rounded-md border px-4 py-4 text-[15px] leading-6 ${
+              className={`mb-8 text-[15px] leading-6 ${
                 state.status === "error"
-                  ? "border-destructive/30 bg-destructive/5 text-destructive"
-                  : "border-border bg-background text-foreground"
+                  ? "text-destructive"
+                  : "text-foreground"
               }`}
             >
               {state.message}
@@ -235,7 +229,7 @@ export function ContactForm({
         </div>
 
         <fieldset
-          className="mt-8 border-t border-border pt-6"
+          className="mt-8"
           aria-describedby={errors?.interests ? "interests-error" : undefined}
         >
           <legend className="text-sm font-medium text-foreground">
@@ -251,7 +245,7 @@ export function ContactForm({
                   defaultChecked={interest.value === initialInterest}
                   className="peer sr-only"
                 />
-                <span className="inline-flex min-h-11 items-center rounded-control border border-border-strong bg-background py-2.5 pl-3 pr-9 text-sm text-foreground transition-colors hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 motion-reduce:transition-none">
+                <span className="inline-flex min-h-11 items-center rounded-full bg-[#e6e6e2] py-2.5 pl-4 pr-9 text-sm text-foreground hover:bg-[#dbdbd6] peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
                   {interest.label}
                 </span>
                 <HugeiconsIcon
@@ -267,7 +261,7 @@ export function ContactForm({
           <FieldError id="interests-error" errors={errors?.interests} />
         </fieldset>
 
-        <div className="mt-8 border-t border-border pt-6">
+        <div className="mt-8">
           <label
             htmlFor="project"
             className="text-sm font-medium text-foreground"
@@ -305,7 +299,7 @@ export function ContactForm({
           </div>
         </div>
 
-        <div className="mt-8 border-t border-border pt-6">
+        <div className="mt-8">
           <p className="mb-4 max-w-md text-sm leading-6 text-muted-foreground">
             This form checks your details but does not send them. To reach us,
             email{" "}

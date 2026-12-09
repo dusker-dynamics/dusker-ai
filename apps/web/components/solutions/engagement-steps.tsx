@@ -1,5 +1,4 @@
 import styles from "./solutions.module.css";
-import catalogStyles from "@/components/datasets/datasets.module.css";
 
 const steps = [
   {
@@ -36,7 +35,7 @@ export function EngagementSteps() {
     >
       <div className="max-w-2xl">
         <p className="font-mono text-xs leading-5 text-muted-foreground">
-          How an engagement runs
+          02 / ENGAGEMENT STEPS
         </p>
         <h2
           id="engagement-heading"
@@ -46,11 +45,11 @@ export function EngagementSteps() {
         </h2>
       </div>
 
-      <ol className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="mt-8 grid gap-px border border-border bg-border sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step) => (
           <li
             key={step.index}
-            className={`${catalogStyles.comingSoonCard} flex min-w-0 flex-col overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-6`}
+            className="flex min-w-0 flex-col bg-[#e8e8e4] p-6"
           >
             <p
               className={`${styles.stepNumber} font-mono text-xs tabular-nums`}
@@ -63,7 +62,7 @@ export function EngagementSteps() {
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               {step.description}
             </p>
-            <p className="mt-6 border-t border-border pt-4 font-mono text-xs text-primary-ink">
+            <p className="mt-auto pt-6 font-mono text-xs text-primary-ink">
               {step.output}
             </p>
           </li>

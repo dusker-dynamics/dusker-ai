@@ -9,15 +9,8 @@ import {
   CheckIcon,
 } from "@hugeicons/core-free-icons";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { BenchmarkVisual } from "./visuals/benchmark-visual";
-import { EvalReportVisual } from "./visuals/eval-report-visual";
-import { AgentRunVisual } from "./visuals/agent-run-visual";
-import { ReadinessVisual } from "./visuals/readiness-visual";
-import { RegressionBoardVisual } from "./visuals/regression-board-visual";
-import { TrainingCurveVisual } from "./visuals/training-curve-visual";
-import { BarWaveVisual } from "./visuals/bar-wave-visual";
+import { ServiceWorkspace } from "./service-workspace";
 import styles from "./solutions.module.css";
-import catalogStyles from "@/components/datasets/datasets.module.css";
 
 const services = [
   {
@@ -30,7 +23,6 @@ const services = [
     line: "Real-world tasks. Reproducible scores.",
     deliverable:
       "A task suite, a repeatable harness, and a baseline you can compare against.",
-    Visual: BenchmarkVisual,
   },
   {
     id: "evaluation",
@@ -42,7 +34,6 @@ const services = [
     line: "Clear rubrics. Evidence behind every verdict.",
     deliverable:
       "Evaluation rubrics and trace-level reports that explain where an agent fails.",
-    Visual: EvalReportVisual,
   },
   {
     id: "enterprise-agents",
@@ -54,7 +45,6 @@ const services = [
     line: "Your workflows, with the right tools and oversight.",
     deliverable:
       "Workflow-specific agents with tool integrations and human review points.",
-    Visual: AgentRunVisual,
   },
   {
     id: "readiness",
@@ -66,7 +56,6 @@ const services = [
     line: "Find failure modes before you ship.",
     deliverable:
       "A risk assessment with failure modes and criteria for deployment readiness.",
-    Visual: ReadinessVisual,
   },
   {
     id: "monitoring",
@@ -78,7 +67,6 @@ const services = [
     line: "Catch regressions with every release.",
     deliverable:
       "Regression suites and release comparisons built around your production workflows.",
-    Visual: RegressionBoardVisual,
   },
   {
     id: "fine-tuning",
@@ -90,7 +78,6 @@ const services = [
     line: "Better behavior, measured on unseen tasks.",
     deliverable:
       "Training and checkpoint selection validated against held-out tasks.",
-    Visual: TrainingCurveVisual,
   },
   {
     id: "physical-ai",
@@ -102,21 +89,13 @@ const services = [
     line: "From human demonstrations to robot policies.",
     deliverable:
       "Demonstration data and evaluation workflows for embodied systems.",
-    Visual: BarWaveVisual,
   },
 ] as const;
 
-function ServicePreview({
-  service,
-  reduced,
-}: {
-  service: (typeof services)[number];
-  reduced: boolean | null;
-}) {
-  const Visual = service.Visual;
+function ServicePreview({ service }: { service: (typeof services)[number] }) {
   return (
     <div
-      className={`${styles.visual} overflow-hidden rounded-panel border border-border-strong bg-background`}
+      className={`${styles.visual} overflow-hidden border border-border bg-background`}
     >
       <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4 font-mono text-xs sm:px-8">
         <p className="text-muted-foreground">
@@ -125,7 +104,7 @@ function ServicePreview({
         <p className="text-primary-ink">Inside the work</p>
       </div>
       <div className={styles.visualCanvas}>
-        <Visual reduced={reduced} />
+        <ServiceWorkspace key={service.id} id={service.id} />
       </div>
       <div
         className={`${styles.previewFooter} border-t border-border px-5 py-5 sm:px-8`}
@@ -298,7 +277,7 @@ export function ServiceScroller() {
       </p>
       <ol
         aria-label="Choose a service to preview"
-        className={`${styles.serviceList} grid min-w-0 gap-3`}
+        className={`${styles.serviceList} grid min-w-0`}
       >
         {services.map((service, index) => (
           <li
@@ -315,7 +294,7 @@ export function ServiceScroller() {
               onClick={() => select(index)}
               aria-pressed={index === active}
               aria-label={`Preview ${service.title}`}
-              className={`${styles.serviceRow} ${catalogStyles.libraryCard} group flex w-full cursor-pointer items-start gap-4 overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:p-6`}
+              className={`${styles.serviceRow} flex w-full cursor-pointer items-start gap-4 border-b border-border bg-[#fdfdfb] p-5 text-left hover:bg-[#e8e8e4] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:p-6`}
             >
               <span
                 className={`${styles.serviceNumber} pt-1 font-mono text-xs text-muted-foreground`}
@@ -347,7 +326,7 @@ export function ServiceScroller() {
                 aria-label={`Service preview: ${service.title}`}
                 className="mt-3 lg:hidden"
               >
-                <ServicePreview service={service} reduced={reduced} />
+                <ServicePreview service={service} />
               </div>
             ) : null}
           </li>
@@ -361,7 +340,7 @@ export function ServiceScroller() {
           data-service={current.id}
           className={styles.desktopPreview}
         >
-          <ServicePreview service={current} reduced={reduced} />
+          <ServicePreview service={current} />
         </div>
       </div>
     </div>

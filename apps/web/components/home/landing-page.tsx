@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { expertsPortalUrl } from "@/config/experts";
 import { motion, useReducedMotion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -17,203 +18,14 @@ import { sampleDatasets } from "@/lib/dataset-samples";
 import { benchmarkSource } from "@/lib/benchmark-results";
 import { FlutedGlass } from "./fluted-glass";
 import { FlowConnections } from "./flow-connections";
-import { RLEnvironment } from "./rl-environment";
-import { ResultOverlay, TaskPackage } from "./task-package";
+import { EvidenceReview } from "./evidence-review";
+import { EvaluationTerminal } from "./evaluation-terminal";
+import { ServiceScenes } from "./service-scenes";
 import styles from "./landing.module.css";
 
 const taskSource = `${benchmarkSource}/swe-bench/sqlglot-window-visibility`;
-const stages = [
-  {
-    name: "The task",
-    title: "Real work. Clear requirements.",
-    text: "Implement SQL window functions in a real Python query engine.",
-    file: "instruction.md",
-  },
-  {
-    name: "The environment",
-    title: "An environment. Not just a prompt.",
-    text: "Reset a pinned workspace. Let the agent act. Capture observations and verify the outcome—the building blocks of an RL rollout.",
-    file: "environment/",
-  },
-  {
-    name: "The verdict",
-    title: "Every edge case counts.",
-    text: "Hidden tests check the fix. Regression tests protect what already works.",
-    file: "verifier/grade.json",
-  },
-];
-
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <span aria-hidden="true">{diagonal ? "↗" : "→"}</span>;
-}
-
-function TaskWindow({
-  compact = false,
-  stage: controlledStage,
-}: {
-  compact?: boolean;
-  stage?: number;
-}) {
-  const [selectedStage, setSelectedStage] = useState(0);
-  const stage = controlledStage ?? selectedStage;
-  return (
-    <div className={`${styles.taskWindow} ${compact ? styles.compact : ""}`}>
-      <div className={styles.windowBar}>
-        <span className={styles.windowDots} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className={styles.windowBreadcrumb}>
-          Dusker <span>/</span> Evaluation workspace
-        </span>
-        <span className={styles.windowIndex}>
-          SQLGlot <Arrow diagonal />
-        </span>
-      </div>
-      <div className={styles.windowBody}>
-        <aside className={styles.fileTree} aria-label="Task package contents">
-          <span className={styles.treeHeading}>WORKSPACE</span>
-          <div className={styles.projectTitle}>
-            <HugeiconsIcon icon={CodeIcon} size={18} /> SQLGlot
-          </div>
-          {stages.map((item, index) => (
-            <button
-              type="button"
-              key={item.file}
-              aria-pressed={stage === index}
-              onClick={() => setSelectedStage(index)}
-            >
-              <HugeiconsIcon
-                icon={
-                  index === 1
-                    ? Folder01Icon
-                    : index === 2
-                      ? ChartHistogramIcon
-                      : File01Icon
-                }
-                size={15}
-                aria-hidden="true"
-              />
-              {item.name}
-            </button>
-          ))}
-          <span className={styles.treeHeading}>TASK PACKAGE</span>
-          <div className={styles.treeFile}>
-            <HugeiconsIcon icon={Folder01Icon} size={14} /> environment/
-          </div>
-          <div className={styles.treeFile}>
-            <HugeiconsIcon icon={Folder01Icon} size={14} /> tests/
-          </div>
-          <div className={styles.treeFile}>
-            <HugeiconsIcon icon={File01Icon} size={14} /> provenance.json
-          </div>
-          <div className={styles.treeBottom}>
-            <span className={styles.projectAvatar}>D</span>
-            <span>
-              Dusker AI<small>Public task library</small>
-            </span>
-          </div>
-        </aside>
-        <div className={styles.taskContent}>
-          {!compact && (
-            <div
-              className={styles.mobileTabs}
-              role="group"
-              aria-label="Evaluation preview"
-            >
-              {stages.map((item, index) => (
-                <button
-                  type="button"
-                  key={item.name}
-                  aria-pressed={stage === index}
-                  onClick={() => setSelectedStage(index)}
-                >
-                  {item.name}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className={styles.taskMeta}>
-            <span>
-              <HugeiconsIcon icon={CodeIcon} size={13} /> Repository engineering
-            </span>
-            <span>Python / 01</span>
-          </div>
-          <h2>
-            {stage === 0
-              ? "Make every row count."
-              : stage === 1
-                ? "Built to run again."
-                : "One missed case is a failure."}
-          </h2>
-          <p className={styles.taskDescription}>
-            {stage === 0
-              ? "Native window-function execution for SQLGlot."
-              : stage === 1
-                ? "Pinned baseline. Network-isolated verification."
-                : "Claude Sonnet 5.5 · four recorded attempts."}
-          </p>
-          {stage === 0 ? (
-            <div className={styles.codeBlock}>
-              <span className={styles.codeLabel}>
-                EXAMPLE QUERY / SQL WINDOW FUNCTIONS
-              </span>
-              <pre>
-                <code>
-                  <em>SELECT</em> department, salary,{"\n"} <b>RANK</b>(){" "}
-                  <em>OVER</em> ({"\n"} <em>PARTITION BY</em> department{"\n"}{" "}
-                  <em>ORDER BY</em> salary <em>DESC</em>
-                  {"\n"} ) <em>AS</em> rank{"\n"}
-                  <em>FROM</em> employees;
-                </code>
-              </pre>
-              <span className={styles.codeFoot}>
-                Preserve row identity. Handle ties. Keep existing behavior.
-              </span>
-            </div>
-          ) : stage === 1 ? (
-            <div className={styles.environment}>
-              {[
-                ["Runtime", "Python 3.12.11"],
-                ["Baseline", "0ebcabfc"],
-                ["Agent", "2 CPU / 4 GB"],
-                ["Network", "Disabled"],
-                ["Verifier", "Separate environment"],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <span>{label}</span>
-                  <strong>{value}</strong>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className={styles.trials}>
-              {[true, true, true, false].map((pass, index) => (
-                <div key={index}>
-                  <span>Trial 0{index + 1}</span>
-                  <span>
-                    {pass ? "104 / 104" : "103 / 104"} <small>new tests</small>
-                  </span>
-                  <strong data-pass={pass}>{pass ? "Pass ↗" : "Fail ×"}</strong>
-                </div>
-              ))}
-              <p>Trial 04 missed row identity over a join input.</p>
-            </div>
-          )}
-          <div className={styles.taskBottom}>
-            <span>
-              <i />
-              Public evaluation sample
-            </span>
-            <a href={taskSource} target="_blank" rel="noreferrer">
-              View source <Arrow diagonal />
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function EvaluationFlow() {
@@ -350,27 +162,8 @@ function EvaluationFlow() {
 
 export function LandingPage() {
   const [datasetIndex, setDatasetIndex] = useState(0);
-  const [stage, setStage] = useState(0);
-  const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
   const reducedMotion = useReducedMotion();
   const dataset = sampleDatasets[datasetIndex]!;
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible)
-          setStage(Number((visible.target as HTMLElement).dataset.step));
-      },
-      { rootMargin: "-25% 0px -35% 0px", threshold: [0, 0.3, 0.6] },
-    );
-    stepRefs.current.forEach((element) => {
-      if (element) observer.observe(element);
-    });
-    return () => observer.disconnect();
-  }, []);
 
   const reveal = {
     initial: { opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 18 },
@@ -387,32 +180,60 @@ export function LandingPage() {
           <span />
         </div>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>EXPERT DATA. RELIABLE AGENTS.</p>
           <h1 id="hero-heading">
-            Real work.
-            <br />A better test of AI.
+            <span className={styles.headlineLine}>
+              <strong>Dusker</strong> turns
+            </span>{" "}
+            <span className={styles.headlineLine}>
+              human expertise{" "}
+              <svg
+                className={styles.headlineSignal}
+                viewBox="0 0 80 32"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path d="M0 20H13L19 14L26 23L36 6L44 24L52 13L58 17H80" />
+              </svg>
+            </span>{" "}
+            <span className={styles.headlineLine}>
+              into real-world tests for AI.
+            </span>
           </h1>
-          <p className={styles.heroDescription}>
-            Expert-built datasets and evaluations.
-            <br />
-            Know what your agent can actually do.
-          </p>
-          <div className={styles.actions}>
-            <Link className={styles.button} href="/datasets/explore">
-              Explore datasets <Arrow />
-            </Link>
-            <Link className={styles.textLink} href="/company/contact">
-              Let’s talk <Arrow diagonal />
-            </Link>
-          </div>
+          <nav className={styles.heroDirectory} aria-label="Explore Dusker">
+            {(
+              [
+                [
+                  "Experts",
+                  "Meet the people who design the tasks.",
+                  "/experts",
+                ],
+                [
+                  "Datasets",
+                  "Explore tasks and their verification criteria.",
+                  "/datasets/explore",
+                ],
+                [
+                  "Talk to us",
+                  "Plan an evaluation for your agent.",
+                  "/company/contact",
+                ],
+              ] as const
+            ).map(([label, description, href]) => (
+              <Link key={href} href={href}>
+                <span>
+                  <strong>{label}</strong>
+                  <small>{description}</small>
+                </span>
+              </Link>
+            ))}
+          </nav>
         </div>
         <motion.div {...reveal} className={styles.heroProduct}>
-          <TaskWindow />
-          <ResultOverlay />
+          <EvaluationTerminal />
         </motion.div>
         <div className={styles.heroFoot}>
-          <Link href="/benchmarks">
-            SQLGlot · 3 of 4 recorded attempts passed ↗
+          <Link href="/datasets/explore">
+            Explore the task library ↗
           </Link>
           <a href="#inside">
             Look inside a task <span aria-hidden="true">↓</span>
@@ -429,68 +250,18 @@ export function LandingPage() {
       >
         <div className={styles.sectionHeading}>
           <p className={styles.eyebrow}>01 / THE EVIDENCE</p>
-          <h2 id="inside-heading">
-            Inside the task.
-            <br />
-            Beyond the score.
-          </h2>
+          <h2 id="inside-heading">How a task becomes a score.</h2>
           <Link href="/benchmarks" className={styles.textLink}>
             Explore benchmarks <Arrow diagonal />
           </Link>
         </div>
-        <div className={styles.walkthrough}>
-          <div className={styles.stickyWindow}>
-            {stage === 1 ? (
-              <RLEnvironment />
-            ) : stage === 2 ? (
-              <TaskWindow compact stage={stage} />
-            ) : (
-              <TaskPackage key={stage} stage={stage} />
-            )}
-            <p className={styles.disclaimer}>
-              Selected sample, not a model ranking.{" "}
-              <a href={taskSource} target="_blank" rel="noreferrer">
-                Run settings and records ↗
-              </a>
-            </p>
-          </div>
-          <div className={styles.steps}>
-            {stages.map((item, index) => (
-              <div
-                key={item.name}
-                ref={(element) => {
-                  stepRefs.current[index] = element;
-                }}
-                data-step={index}
-                data-active={stage === index}
-                className={styles.step}
-              >
-                <span className={styles.stepNumber}>0{index + 1}</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-                <div className={styles.mobileEvidence}>
-                  {index === 1 ? (
-                    <RLEnvironment />
-                  ) : index === 0 ? (
-                    <TaskPackage />
-                  ) : (
-                    <TaskWindow compact stage={index} />
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <EvidenceReview source={taskSource} />
       </section>
 
       <section className={styles.datasets} aria-labelledby="datasets-heading">
         <motion.div {...reveal} className={styles.sectionHeading}>
           <p className={styles.eyebrow}>02 / THE DATASETS</p>
-          <h2 id="datasets-heading">
-            Start with
-            <br />
-            something real.
-          </h2>
+          <h2 id="datasets-heading">Explore the task collections.</h2>
           <Link href="/datasets" className={styles.textLink}>
             All datasets <Arrow diagonal />
           </Link>
@@ -555,8 +326,10 @@ export function LandingPage() {
             aria-labelledby={`dataset-tab-${datasetIndex}`}
             tabIndex={0}
           >
+            <div className={styles.libraryBar}><span>Task library</span><code>Public collections</code></div>
             <span className={styles.previewLabel}>
-              COLLECTION / 0{datasetIndex + 1}
+              COLLECTION / 0{datasetIndex + 1} · {dataset.tasks.length} PUBLIC{" "}
+              {dataset.tasks.length === 1 ? "SAMPLE" : "SAMPLES"}
             </span>
             <h3>{dataset.name}</h3>
             <p>{dataset.description}</p>
@@ -566,7 +339,7 @@ export function LandingPage() {
                   key={task.path}
                   href={`/datasets/explore?dataset=${dataset.id}`}
                 >
-                  <span aria-hidden="true">↳</span>
+                  <HugeiconsIcon icon={Folder01Icon} size={16} aria-hidden="true" />
                   {task.name}
                   <Arrow diagonal />
                 </Link>
@@ -588,52 +361,26 @@ export function LandingPage() {
       <section className={styles.services} aria-labelledby="services-heading">
         <motion.div {...reveal} className={styles.servicesIntro}>
           <p className={styles.eyebrow}>03 / WORK WITH DUSKER</p>
-          <h2 id="services-heading">
-            From the first test.
-            <br />
-            To the next release.
-          </h2>
+          <h2 id="services-heading">Where does your agent need work?</h2>
           <p>
-            Start with one problem.
-            <br />
-            Build on what you learn.
+            Choose a starting point: a workflow to automate, a capability to
+            improve, or a release to verify.
           </p>
           <Link className={styles.textLink} href="/solutions">
             Our solutions <Arrow diagonal />
           </Link>
         </motion.div>
-        <div className={styles.serviceRows}>
-          {[
-            ["Measure", "Find the gaps before your users do.", "benchmarking"],
-            [
-              "Build",
-              "Turn your workflow into a working agent.",
-              "enterprise-agents",
-            ],
-            ["Improve", "Better data. More capable models.", "fine-tuning"],
-            [
-              "Operate",
-              "Keep quality intact with every release.",
-              "monitoring",
-            ],
-          ].map(([name, description, slug], index) => (
-            <Link href={`/solutions#${slug}`} key={name}>
-              <span className={styles.datasetNumber}>0{index + 1}</span>
-              <div>
-                <h3>{name}</h3>
-                <p>{description}</p>
-              </div>
-              <Arrow diagonal />
-            </Link>
-          ))}
-        </div>
+        <ServiceScenes />
       </section>
-      <div className={styles.expertLine}>
-        <span>Human expertise. In every task.</span>
-        <Link href="/experts" className={styles.textLink}>
-          Meet the expert network <Arrow diagonal />
-        </Link>
-      </div>
+      <section className={styles.expertFeature} aria-labelledby="experts-heading">
+        <div>
+          <p className={styles.eyebrow}>04 / THE EXPERT NETWORK</p>
+          <h2 id="experts-heading">Find paid AI projects in your field.</h2>
+        </div>
+        <a href={expertsPortalUrl} className={styles.textLink}>
+          Open expert platform <Arrow diagonal />
+        </a>
+      </section>
     </div>
   );
 }

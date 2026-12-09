@@ -1,0 +1,156 @@
+.workspace {
+  min-width: 0;
+  background: #fdfdfb;
+  color: #262724;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #dcdcd6;
+  font-size: 12px;
+}
+.toolbar strong {
+  font-weight: 500;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  background: #252623;
+  color: white;
+}
+.example {
+  margin-left: auto;
+  color: #656760;
+  font:
+    10px/1.5 var(--font-mono),
+    monospace;
+}
+.path {
+  padding: 10px 16px;
+  background: #efefeb;
+  color: #666861;
+  font:
+    11px/1.5 var(--font-mono),
+    monospace;
+  overflow-wrap: anywhere;
+}
+.summary {
+  padding: 20px 16px;
+}
+.summary > span,
+.note > span {
+  color: #64665f;
+  font:
+    10px/1.5 var(--font-mono),
+    monospace;
+}
+.summary strong {
+  display: block;
+  margin: 5px 0;
+  font:
+    450 clamp(23px, 2.5vw, 32px)/1.1 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.summary p,
+.note p {
+  color: #60625b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.tabs {
+  display: flex;
+  border-block: 1px solid #dcdcd6;
+  background: #f3f3ef;
+}
+.tabs button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-right: 1px solid #dcdcd6;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tabs button[aria-pressed="true"] {
+  background: #dce3e1;
+  color: #202720;
+}
+.tabs button:focus-visible {
+  outline: 2px solid #3268d8;
+  outline-offset: -3px;
+}
+.tableWrap {
+  overflow-x: auto;
+}
+.workspace table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.workspace th {
+  color: #6c6e67;
+  font-weight: 400;
+  font-family: var(--font-mono), monospace;
+}
+.workspace :is(th, td) {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e2dc;
+}
+.workspace td:first-child {
+  min-width: 145px;
+}
+.status {
+  display: inline-block;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: #edede8;
+  white-space: nowrap;
+}
+.status:is(
+  [data-state="Ready"],
+  [data-state="Passed"],
+  [data-state="Complete"]
+) {
+  background: #e1e9df;
+  color: #365136;
+}
+.status[data-state="Failed"] {
+  background: #f5e0d8;
+  color: #863b27;
+}
+.status[data-state="Review"] {
+  background: #eee7d4;
+  color: #705c27;
+}
+.code {
+  min-height: 198px;
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  font:
+    11px/1.9 var(--font-mono),
+    monospace;
+  background: #eef0eb;
+}
+.note {
+  padding: 14px 16px;
+}
+.note p {
+  margin-top: 5px;
+}
+@media (max-width: 420px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .example {
+    margin-left: 33px;
+  }
+  .workspace :is(th, td) {
+    padding-inline: 10px;
+  }
+}

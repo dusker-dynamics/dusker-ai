@@ -242,8 +242,13 @@ export function SiteHeader() {
               <div
                 key={entry.id}
                 className={styles.menuGroup}
-                onMouseEnter={() => {
-                  if (desktopGroup) setDesktopGroup(entry.id);
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setDesktopGroup(entry.id);
+                }}
+                onPointerLeave={(event) => {
+                  if (event.pointerType === "mouse" && !event.currentTarget.querySelector("a:focus-visible")) {
+                    setDesktopGroup((group) => group === entry.id ? null : group);
+                  }
                 }}
                 onBlur={(event) => {
                   if (!event.currentTarget.contains(event.relatedTarget)) {

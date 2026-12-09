@@ -34,11 +34,11 @@ const partnerBrands = [
 
 export function PartnerBrands() {
   return (
-    <ul className="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-px border border-border bg-border md:grid-cols-4">
       {partnerBrands.map((brand) => (
         <li
           key={brand.name}
-          className="flex h-24 min-w-0 items-center justify-center"
+          className="flex h-24 min-w-0 items-center justify-center bg-background px-5 md:h-32 md:px-8"
         >
           <Image
             src={brand.src}

@@ -84,10 +84,9 @@
 .megaMenu {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 210px;
-  gap: 18px;
-  padding: 18px;
+  overflow: hidden;
   border: 1px solid #d9d9d6;
-  border-radius: 10px;
+  border-radius: 5px;
   background: #fdfdfc;
   box-shadow:
     0 20px 50px -15px #00000030,
@@ -96,37 +95,50 @@
 }
 .menuLinks {
   min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
 }
 .menuEyebrow {
   font-size: 11px;
   color: #858582;
-  margin-bottom: 8px;
-  padding-left: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #e3e3df;
 }
 .menuLinkGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 4px 10px;
+  grid-auto-rows: 1fr;
+  gap: 1px;
+  background: #e3e3df;
 }
 .dropdownLink {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  min-height: 66px;
-  padding: 9px 7px;
-  border-radius: 7px;
+  min-height: 54px;
+  padding: 6px 14px;
+  background: #fdfdfc;
   transition: background 0.18s;
 }
 .dropdownLink:hover,
 .dropdownLink:focus-visible {
   background: #f1f1ef;
 }
+.mobileDetailLink + .mobileDetailLink {
+  position: relative;
+}
+.mobileDetailLink + .mobileDetailLink::before {
+  content: "";
+  position: absolute;
+  inset: 0 7px auto;
+  border-top: 1px solid #e3e3df;
+}
 .dropdownLink:focus-visible,
 .menuFeature:focus-visible,
 .menuBottom a:focus-visible {
   outline: 2px solid #3268d8;
-  outline-offset: 3px;
+  outline-offset: -3px;
 }
 .menuIcon {
   display: grid;
@@ -177,8 +189,7 @@
   justify-content: flex-end;
   align-items: center;
   gap: 12px;
-  padding: 7px 8px 0;
-  margin-top: 8px;
+  padding: 2px 14px;
   border-top: 1px solid #e8e8e5;
   font-size: 11px;
   color: #888885;
@@ -199,8 +210,7 @@
   flex-direction: column;
   align-self: stretch;
   background: linear-gradient(140deg, #f1f1f1 40%, #e2e6f1);
-  border: 1px solid #e4e4e4;
-  border-radius: 9px;
+  border-left: 1px solid #d9d9d6;
 }
 .menuFeature::before {
   content: "";
@@ -215,9 +225,9 @@
 }
 .menuArt {
   position: relative;
-  height: 75px;
+  height: 68px;
   flex-shrink: 0;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
 }
 .menuArt > div {
   position: absolute;
@@ -333,8 +343,8 @@
     display: flex;
     align-items: center;
     gap: 13px;
-    padding: 12px 0;
-    min-height: 68px;
+    padding: 9px 0;
+    min-height: 56px;
   }
   .mobileDetailLink > span:nth-child(2) {
     flex: 1;
@@ -391,11 +401,6 @@
   }
   .megaMenu {
     grid-template-columns: minmax(0, 1fr) 200px;
-    gap: 16px;
-    padding: 16px;
-  }
-  .menuLinkGrid {
-    gap: 6px;
   }
 }
 @media (max-width: 767px) {

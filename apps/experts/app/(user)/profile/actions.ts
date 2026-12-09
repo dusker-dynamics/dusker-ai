@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { profileEntityToRow } from "@repo/experts-shared/profile-fields";
+import { resumeUploadError } from "@repo/experts-shared/constants";
 import {
   awardSchema,
   certificationSchema,
@@ -408,17 +409,15 @@ export async function removeHobbyAction(id: string): Promise<ActionResult> {
   }
 }
 
-/** Resume upload: accepts FormData with a single "file" field (PDF ≤5MB). */
+/** Resume upload: accepts FormData with a single "file" field (PDF ≤4 MiB). */
 export async function uploadResumeAction(
   formData: FormData,
 ): Promise<ActionResult & { resume?: ResumeRow }> {
   const file = formData.get("file");
   if (!(file instanceof File))
     return { ok: false, error: "Choose a PDF file." };
-  if (file.type !== "application/pdf")
-    return { ok: false, error: "Only PDF resumes are supported." };
-  if (file.size > 5 * 1024 * 1024)
-    return { ok: false, error: "Resume must be 5MB or smaller." };
+  const uploadError = resumeUploadError(file);
+  if (uploadError) return { ok: false, error: uploadError };
 
   let uploadedPath: string | null = null;
   try {

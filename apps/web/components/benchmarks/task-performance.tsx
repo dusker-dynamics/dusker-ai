@@ -9,6 +9,7 @@ import {
   observedPassRate,
 } from "@/lib/benchmark-results";
 import styles from "./benchmarks.module.css";
+import { PassRateBar } from "./pass-rate-bar";
 
 export function TaskPerformance() {
   const [active, setActive] = useState(0);
@@ -106,19 +107,12 @@ export function TaskPerformance() {
                   );
                   return (
                     <div key={result.id} data-task-rate={rate}>
-                      <div className={styles.rowLabel}>
-                        <span>{result.model}</span>
-                        <strong>{rate}</strong>
-                      </div>
-                      <div
-                        className={`${styles.rail} ${styles.gridScale}`}
-                        aria-hidden="true"
-                      >
-                        <div
-                          className={`${styles.fill} ${result.id.includes("gpt") ? styles.blue : styles.coral}`}
-                          style={{ width: rate }}
-                        />
-                      </div>
+                      <PassRateBar
+                        model={result.model}
+                        passes={outcome.passes}
+                        attempts={outcome.attempts}
+                        blue={result.id.includes("gpt")}
+                      />
                     </div>
                   );
                 })}

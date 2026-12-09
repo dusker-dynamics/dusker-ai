@@ -16,8 +16,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { EnterpriseCapabilities } from "@/components/company/enterprise-capabilities";
 import { PartnerBrands } from "@/components/company/partner-brands";
 import { TeamMarquee } from "@/components/company/team-marquee";
-import { ContactPanel } from "@/components/contact/contact-panel";
-import catalogStyles from "@/components/datasets/datasets.module.css";
+import catalog from "@/components/datasets/datasets.module.css";
+import styles from "../company.module.css";
 
 export const metadata = createPageMetadata({
   path: "/company/about",
@@ -26,7 +26,7 @@ export const metadata = createPageMetadata({
     "Dusker AI provides expertly curated data for safe, responsible, and trustworthy AI development.",
 });
 
-const containerClass = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-10";
+const containerClass = styles.section;
 const labelClass = "font-mono text-xs leading-5 text-muted-foreground";
 const headingClass =
   "text-balance text-[30px] font-medium leading-[1.15] tracking-[-0.035em] sm:text-[32px]";
@@ -61,53 +61,48 @@ const principles = [
 
 export default function AboutPage() {
   return (
-    <div
-      className={`${catalogStyles.page} overflow-x-clip bg-background text-foreground`}
-    >
-      <div className={containerClass}>
-        <header className="py-16 sm:py-20 lg:py-24">
-          <p className={labelClass}>About Dusker AI</p>
-          <div className="mt-5 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16">
-            <h1 className="max-w-2xl text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
-              Better AI starts
-              <br />
-              with better data.
-            </h1>
-            <div>
-              <p className="max-w-lg text-base leading-7 text-muted-foreground">
-                Expert-curated data, human judgment, and engineering for AI you
-                can trust.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-                <Link
-                  href="/company/contact"
-                  className="action-button inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none"
-                >
-                  Work with us
-                  <HugeiconsIcon
-                    icon={ArrowUpRight01Icon}
-                    size={17}
-                    aria-hidden="true"
-                  />
-                </Link>
-                <a href="#approach" className={textLinkClass}>
-                  Our approach
-                  <HugeiconsIcon
-                    icon={ArrowRight01Icon}
-                    size={16}
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
+    <div className={styles.frame}>
+      <header className={styles.masthead}>
+        <p className={styles.label}>COMPANY / ABOUT</p>
+        <div className="mt-5 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16">
+          <h1 className="max-w-2xl text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
+            The people behind the benchmarks.
+          </h1>
+          <div>
+            <p className="max-w-lg text-base leading-7 text-muted-foreground">
+              Dusker brings engineers and domain experts together to turn
+              professional workflows into datasets and tests for AI agents.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+              <Link
+                href="/company/contact"
+                className="action-button inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none"
+              >
+                Work with us
+                <HugeiconsIcon
+                  icon={ArrowUpRight01Icon}
+                  size={17}
+                  aria-hidden="true"
+                />
+              </Link>
+              <a href="#approach" className={textLinkClass}>
+                Our approach
+                <HugeiconsIcon
+                  icon={ArrowRight01Icon}
+                  size={16}
+                  aria-hidden="true"
+                />
+              </a>
             </div>
           </div>
-        </header>
-
+        </div>
+      </header>
+      <div className={`${containerClass} pt-10`}>
         <TeamMarquee />
 
         <section aria-labelledby="perspective-heading" className="mt-6">
           <div
-            className={`${catalogStyles.sampleCard} grid gap-8 overflow-hidden rounded-panel border border-border p-6 sm:p-8 lg:grid-cols-2 lg:items-end lg:gap-16`}
+            className={`${styles.card} grid gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:items-end lg:gap-16`}
           >
             <div>
               <p className={labelClass}>The human side of AI</p>
@@ -119,6 +114,9 @@ export default function AboutPage() {
                 <br />
                 Evidence at every step.
               </h2>
+              <Link href="/company/careers" className={`${textLinkClass} mt-4`}>
+                Careers at Dusker <span aria-hidden="true">↗</span>
+              </Link>
             </div>
             <dl className="grid grid-cols-2 gap-6 border-t border-border pt-6 sm:grid-cols-3">
               <div className="flex flex-col">
@@ -156,7 +154,7 @@ export default function AboutPage() {
           >
             Working alongside teams shaping AI
           </h2>
-          <div className="mx-auto max-w-5xl">
+          <div>
             <PartnerBrands />
           </div>
         </section>
@@ -166,7 +164,7 @@ export default function AboutPage() {
           aria-labelledby="approach-heading"
           className="scroll-mt-24 border-t border-border py-16 sm:py-24"
         >
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <div className="grid gap-8">
             <div>
               <p className={labelClass}>What we believe</p>
               <h2
@@ -181,11 +179,11 @@ export default function AboutPage() {
                 The right experts. Clear standards. Quality you can measure.
               </p>
             </div>
-            <ol className="grid gap-4">
+            <ol className={styles.principles}>
               {principles.map((principle, index) => (
                 <li
                   key={principle.title}
-                  className={`${catalogStyles.libraryCard} flex gap-5 overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-6`}
+                  className="flex flex-col justify-between gap-8 p-6 sm:p-8"
                 >
                   <span className="shrink-0 pt-1 text-primary-ink">
                     <HugeiconsIcon
@@ -234,11 +232,11 @@ export default function AboutPage() {
               />
             </Link>
           </div>
-          <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
+          <ul className={`${catalog.page} mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5`}>
             {expertise.map((item) => (
               <li
                 key={item.title}
-                className={`${catalogStyles.comingSoonCard} min-w-0 overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-5 last:col-span-2 sm:p-6 lg:last:col-span-1`}
+                className={`${catalog.comingSoonCard} min-w-0 overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-5 last:col-span-2 sm:p-6 lg:last:col-span-1`}
               >
                 <HugeiconsIcon
                   icon={item.icon}
@@ -280,35 +278,6 @@ export default function AboutPage() {
           <EnterpriseCapabilities />
         </section>
 
-        <section
-          aria-labelledby="contact-heading"
-          className="border-t border-border pb-16 pt-12 sm:pt-16"
-        >
-          <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-24">
-            <ContactPanel
-              headingId="contact-heading"
-              eyebrow="Work with Dusker"
-              title="Let's build AI worth trusting."
-              description="Bring your data, your model, or the next problem to solve."
-            />
-            <div
-              className={`${catalogStyles.sampleCard} w-full overflow-hidden rounded-panel border border-border p-6 sm:p-8`}
-            >
-              <p className={labelClass}>Careers at Dusker</p>
-              <h3 className="mt-4 text-2xl font-medium leading-snug tracking-[-0.025em]">
-                Help build what comes next.
-              </h3>
-              <Link href="/company/careers" className={`${textLinkClass} mt-5`}>
-                View opportunities
-                <HugeiconsIcon
-                  icon={ArrowUpRight01Icon}
-                  size={17}
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
-          </div>
-        </section>
       </div>
     </div>
   );

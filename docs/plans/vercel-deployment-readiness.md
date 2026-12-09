@@ -4,7 +4,7 @@
 
 Both apps build successfully and can proceed to a protected Preview deployment.
 Do not treat a successful build or local signup as production sign-off. Resolve
-the upload transport mismatch and complete the provider/configuration and staging
+the migration/configuration and staging
 checks below before opening production to users.
 
 This is a repository audit, not an inspection of Vercel project settings or a
@@ -26,30 +26,20 @@ records, migrations, messages, or deployments were changed by this audit.
 - The user confirmed successful real WhatsApp OTP and signup locally. Full deployed
   Experts/Admin browser flows have not been tested by this audit.
 
-## 1. Resolve resume uploads before public production
+## 1. Apply the 4 MiB resume limit
 
-`apps/experts/app/(user)/profile/actions.ts` receives the complete PDF in a server
-action and allows 5 MiB. `apps/experts/next.config.mjs` raises Next's body limit to
-6 MB, but this does not raise Vercel's ingress limit.
+New resume uploads now allow **4 MiB (4,194,304 bytes)** in shared validation,
+profile/onboarding UI and server actions. Next's body limit is 4.25 MiB to allow
+multipart overhead while remaining below Vercel's default 4.5 MB ingress cap.
 
-[Vercel's current function limits](https://vercel.com/docs/functions/limitations#request-body-size)
-default to 4.5 MB. Consequently, valid near-limit resumes can fail with HTTP 413
-before reaching the action.
+Apply `apps/experts/supabase/migrations/0019_resume_upload_limit.sql` after 0018.
+It lowers the private storage bucket limit and resume-registration RPC limit.
+Existing larger resumes are not deleted and can still be activated. Do not edit
+historical migrations to change an already deployed database.
 
-Choose and verify one solution:
-
-1. Recommended: browser-to-Supabase uploads using an owner-scoped upload flow,
-   followed by server-side object/ownership/type/size validation and atomic resume
-   registration. Keep private storage and RLS protections; do not expose a service key.
-2. Lower the documented/UI/server limits consistently to a value safely below
-   Vercel's cap, allowing multipart overhead (e.g. 4 MiB).
-3. If available on your plan: Vercel documents a 20 MiB public-beta opt-in requiring
-   Fluid compute, Performance/4 GB memory on Pro/Enterprise, and
-   `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`. Verify eligibility and actual Next/server
-   action behavior in Preview; do not assume the beta is enabled.
-
-Test boundary-size PDFs from both profile and application flows after the choice.
-An increase to `bodySizeLimit` alone is not a fix.
+Test exact-boundary PDFs from the profile/onboarding upload flows in Preview.
+Requests with excess multipart metadata can still exceed the transport cap;
+direct-to-storage uploads remain an option if larger documents are needed later.
 
 ## 2. Create two Vercel projects from the same repository
 
@@ -90,8 +80,8 @@ Both projects:
 - `LOG_LEVEL`: choose production logging level and a log/alert destination.
 
 Admin additionally requires `CRON_SECRET` (at least 32 random characters) for the
-new delivery and retention schedules. See `platform-operations-rollout.md` for
-the Vercel Pro/Enterprise requirement or an external-scheduler alternative on Hobby.
+delivery worker. Use the Supabase Cron installer and Vault setup in
+`platform-operations-rollout.md`; the Vercel schedules have been removed.
 
 Experts only:
 
@@ -112,7 +102,7 @@ variables to enable phone verification; the current implementation uses WhatsApp
 
 ## 4. Finish external service setup
 
-- Supabase: verify all migrations through `0018_database_pagination.sql` are applied in
+- Supabase: verify all migrations through `0019_resume_upload_limit.sql` are applied in
   the target environment, including both OTP RPCs and their service-only grants.
   Do not blindly rerun historical migrations against an existing live database.
 - Validate legacy owner-path constraints after the inspection/repair steps in

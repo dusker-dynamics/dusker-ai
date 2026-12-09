@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TaskBrowser } from "@/components/datasets/task-browser";
 import { createPageMetadata } from "@/lib/seo";
-import styles from "@/components/datasets/datasets.module.css";
+import frame from "../../company/company.module.css";
 
 export const metadata = createPageMetadata({
   path: "/datasets/explore",
@@ -19,30 +19,24 @@ export default async function ExploreDatasetsPage({
   const initialDatasetId = typeof dataset === "string" ? dataset : undefined;
 
   return (
-    <div
-      className={`${styles.page} overflow-x-clip bg-background text-foreground`}
-    >
-      <div className="mx-auto w-full max-w-[1320px] px-5 pb-16 pt-6 sm:px-8 sm:pt-8 lg:px-10">
+    <div className={frame.frame}>
+      <div className={`${frame.section} pb-8 pt-3`}>
         <Link
           href="/datasets"
           className="inline-flex min-h-11 items-center gap-2 rounded-control font-mono text-xs text-primary-ink hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <span aria-hidden="true">←</span> All datasets
         </Link>
-        <header
-          className={`${styles.hero} mb-8 grid gap-6 pb-8 pt-8 sm:pb-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16`}
-        >
+        <header className="grid gap-3 pb-5 pt-2 sm:grid-cols-2 sm:items-end">
           <div>
-            <p className="font-mono text-xs text-muted-foreground">
-              Public samples
-            </p>
+            <p className={frame.label}>DATASETS / PUBLIC SAMPLES</p>
             <h1 className="mt-4 text-balance text-[40px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[52px]">
-              A closer look at the data.
+              Task explorer.
             </h1>
           </div>
           <p className="max-w-lg text-base leading-7 text-muted-foreground">
-            Explore real tasks from our public collections. Choose a dataset and
-            open any task on GitHub to inspect its source.
+            Choose a collection, search its tasks, and inspect the source on
+            GitHub.
           </p>
         </header>
         <TaskBrowser

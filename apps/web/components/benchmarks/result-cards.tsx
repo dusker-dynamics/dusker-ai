@@ -4,6 +4,7 @@ import {
   observedPassRate,
 } from "@/lib/benchmark-results";
 import styles from "./benchmarks.module.css";
+import { PassRateBar } from "./pass-rate-bar";
 
 export function ResultCards({ dark = false }: { dark?: boolean }) {
   return (
@@ -27,16 +28,7 @@ export function ResultCards({ dark = false }: { dark?: boolean }) {
                   className={styles.overallRow}
                   data-benchmark-rate={rate}
                 >
-                  <div className={styles.rowLabel}>
-                    <span>{result.model}</span>
-                    <strong>{rate}</strong>
-                  </div>
-                  <div className={styles.rail} aria-hidden="true">
-                    <div
-                      className={`${styles.fill} ${result.id.includes("gpt") ? styles.blue : styles.coral}`}
-                      style={{ width: rate }}
-                    />
-                  </div>
+                  <PassRateBar {...result} blue={result.id.includes("gpt")} />
                 </div>
               );
             })}

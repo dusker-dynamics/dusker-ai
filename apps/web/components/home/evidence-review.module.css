@@ -1,0 +1,15 @@
+.desk { margin-top:38px; border:1px solid #dcdcd8; border-radius:13px; overflow:hidden; background:#f6f6f4; font:14px/1.5 system-ui,sans-serif; }
+.toolbar,.foot,.sheet header,.verdict header,.reward,.sheet dl div { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.toolbar,.foot { padding:13px clamp(14px,3vw,34px); }
+.toolbar {border-bottom:1px solid #dededb;} .toolbar i {font-style:normal;color:#999;margin:0 6px;}
+.toolbar button {font:12px/1.4 ui-monospace,monospace; cursor:pointer; padding:5px 9px; border:1px solid transparent; border-radius:4px;}.toolbar button[aria-pressed=true] {border-color:#d1d1cf;background:white;color:#181818;}
+.scene {display:grid; grid-template-columns:minmax(0,1.08fr) clamp(32px,5vw,85px) minmax(0,.92fr); align-items:center; padding:clamp(25px,4vw,60px); background:radial-gradient(ellipse at 90% 130%,#efcfb9,transparent 43%),linear-gradient(125deg,#eaeae8,#f5f5f3);}
+.sheet,.verdict {background:white; border:1px solid #dededb; border-radius:10px; padding:clamp(20px,2.4vw,32px); box-shadow:0 16px 35px -25px #30302766;}
+.sheet header {justify-content:flex-start;} .icon {background:#eeefed;border-radius:6px;padding:8px;font:600 17px monospace;}
+.sheet h3,.verdict h3 {font-weight:550;letter-spacing:-.035em;font-size:20px;line-height:1.25;} .sheet p,.verdict p {color:#696966;margin:5px 0 0;}
+.sheet dl {margin:20px 0 0;} .sheet dl div {border-top:1px solid #ececea;padding:9px 0;}.sheet dd,.verdict code,.kicker {margin:0;color:#676765;font:12px/1.5 ui-monospace,monospace;}.sheet dd[data-fail=true] {color:#a0573e;}
+.wire {height:2px;background:#c7c7c3;position:relative;}.wire i {position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#ae7559;}
+.verdict h3 {margin:20px 0 8px;font-size:clamp(20px,2vw,28px);}.reward {border-top:1px solid #ddd;margin-top:18px;padding-top:12px;}.reward strong {font:500 22px ui-monospace,monospace;}
+.foot {color:#646460;font-size:13px;}.foot a {color:#292927;}
+@media(prefers-reduced-motion:no-preference){.wire i {animation:transfer 3s ease-in-out infinite;} @keyframes transfer {from{left:0;opacity:0;}30%,75%{opacity:1;}to{left:95%;opacity:0;}} .verdict {animation:appear .25s ease-out;}@keyframes appear {from{opacity:.55;transform:translateY(3px);}}}
+@media(max-width:680px){.scene {grid-template-columns:1fr;padding:18px;}.wire {height:24px;width:2px;margin:auto;}.wire i {display:none;}.toolbar,.foot {flex-wrap:wrap;} .sheet,.verdict {padding:18px;}}

@@ -89,6 +89,14 @@ try {
     end if;
   end $$;`);
   console.log("Overlapping workers claim each delivery exclusively.");
+  sql(readFileSync(new URL("../tests/database/resume-limit.sql", import.meta.url), "utf8"));
+  console.log("4 MiB resume boundary, bucket limit and legacy file retention assertions passed.");
+  sql(readFileSync(new URL("../tests/database/cron-stubs.sql", import.meta.url), "utf8"));
+  const cronInstaller = readFileSync(new URL("../supabase/operations/enable-cron.sql", import.meta.url), "utf8");
+  sql(cronInstaller);
+  sql(cronInstaller);
+  sql(readFileSync(new URL("../tests/database/cron.sql", import.meta.url), "utf8"));
+  console.log("Supabase Cron installer wiring, repeat installation and private Vault configuration assertions passed (extension test doubles; no HTTP).");
 } finally {
   spawnSync("docker", ["rm", "--force", container], { stdio: "ignore", timeout: 10_000 });
 }

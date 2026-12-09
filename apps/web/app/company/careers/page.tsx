@@ -2,7 +2,7 @@ import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import catalogStyles from "@/components/datasets/datasets.module.css";
+import styles from "../company.module.css";
 import {
   careerCategories,
   careerPositions,
@@ -18,26 +18,28 @@ export const metadata = createPageMetadata({
 
 export default function CareersPage() {
   return (
-    <div className={`${catalogStyles.page} bg-background text-foreground`}>
-      <div className="mx-auto w-full max-w-[1320px] px-5 pb-20 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:px-10">
-        <div className="grid gap-12 lg:grid-cols-[0.55fr_1fr] lg:gap-16 xl:gap-24">
-          <header className="lg:sticky lg:top-28 lg:self-start">
-            <p className="mb-5 font-mono text-xs text-muted-foreground">
-              Careers at Dusker AI
-            </p>
-            <h1 className="text-[40px] font-medium leading-[1.1] tracking-[-0.04em] sm:text-[56px]">
-              Careers
-            </h1>
-            <p className="mt-6 max-w-md text-base leading-7 text-muted-foreground">
-              Build better AI with us.
-            </p>
-            <p className="mt-6 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-primary"
-              />
-              {careerPositions.length} open positions
-            </p>
+    <div className={styles.frame}>
+      <header className={styles.masthead}>
+        <p className={`${styles.label} mb-5`}>COMPANY / CAREERS</p>
+        <h1 className="text-[40px] font-medium leading-[1.1] tracking-[-0.04em] sm:text-[56px]">
+          Work at Dusker.
+        </h1>
+        <p className="mt-6 max-w-md text-base leading-7 text-muted-foreground">
+          Help build the datasets, evaluations, and tools that put AI agents to
+          the test.
+        </p>
+        <p className="mt-6 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
+          <span
+            aria-hidden="true"
+            className="size-1.5 rounded-full bg-primary"
+          />
+          {careerPositions.length} open positions
+        </p>
+      </header>
+      <div className={styles.content}>
+        <div className="grid gap-10 lg:grid-cols-[0.55fr_1fr] lg:gap-16">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 className="text-3xl tracking-tight">Browse by team</h2>
             <nav
               aria-label="Browse roles by team"
               className="mt-8 flex flex-wrap gap-2 lg:flex-col lg:items-start"
@@ -48,11 +50,14 @@ export default function CareersPage() {
                   href={`#${category.id}`}
                   className="inline-flex min-h-11 items-center rounded-control px-3 text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                 >
-                  {category.label}
+                  {category.label}{" "}
+                  <span className="ml-3 font-mono text-xs">
+                    {getPositionsByCategory(category.id).length}
+                  </span>
                 </a>
               ))}
             </nav>
-          </header>
+          </div>
 
           <div>
             {careerCategories.map((category) => {
@@ -64,7 +69,7 @@ export default function CareersPage() {
                   id={category.id}
                   className="scroll-mt-28 pb-10 last:pb-0 sm:pb-12"
                 >
-                  <h2 className="flex items-center justify-between gap-4 text-xl font-medium tracking-[-0.02em]">
+                  <h2 className={`${styles.teamTitle} flex items-center justify-between gap-4 text-xl font-medium tracking-[-0.02em]`}>
                     {category.label}
                     <span className="font-mono text-xs font-normal tracking-normal text-muted-foreground">
                       {positions.length}{" "}
@@ -72,12 +77,12 @@ export default function CareersPage() {
                     </span>
                   </h2>
 
-                  <div className="mt-5 grid gap-3">
+                  <div className="grid">
                     {positions.map((position) => (
                       <article key={position.id}>
                         <Link
                           href={`/company/careers/${position.slug}`}
-                          className={`${catalogStyles.libraryCard} group flex min-h-20 items-center justify-between gap-4 overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-6`}
+                          className={`${styles.role} group flex min-h-20 items-center justify-between gap-4 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-6`}
                         >
                           <span className="flex min-w-0 flex-col gap-2">
                             <h3 className="text-lg font-medium leading-snug tracking-[-0.02em] sm:text-xl">

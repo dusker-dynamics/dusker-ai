@@ -1,7 +1,7 @@
 /** @type {import("next").NextConfig} */
 const nextConfig = {
-  // PDF resumes allow 5 MiB; reserve room for multipart headers.
-  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // 4 MiB PDFs plus 256 KiB multipart overhead; below Vercel's 4.5 MB ingress cap.
+  experimental: { serverActions: { bodySizeLimit: "4352kb" } },
 };
 
 export default nextConfig;

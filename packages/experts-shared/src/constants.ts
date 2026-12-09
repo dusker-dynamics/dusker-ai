@@ -224,7 +224,15 @@ export const BADGES = {
   EARLY_APPLICATIONS_THRESHOLD: 20,
 } as const;
 
-export const RESUME_MAX_BYTES = 5 * 1024 * 1024;
+export const RESUME_MAX_BYTES = 4 * 1024 * 1024;
+
+/** Shared client/server metadata checks; storage independently enforces limits. */
+export function resumeUploadError(file: { type: string; size: number }): string | null {
+  if (file.type !== "application/pdf") return "Only PDF resumes are supported.";
+  if (!Number.isSafeInteger(file.size) || file.size <= 0) return "Choose a non-empty PDF file.";
+  if (file.size > RESUME_MAX_BYTES) return "Resume must be 4 MiB or smaller.";
+  return null;
+}
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 
 export const PAGE_SIZE = 24;

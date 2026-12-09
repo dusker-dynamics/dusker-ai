@@ -12,6 +12,7 @@ import {
 import { createPageMetadata } from "@/lib/seo";
 import { blog, formatPostDate, getPublishedPosts } from "@/lib/blog";
 import { getMDXComponents } from "@/mdx-components";
+import styles from "../journal.module.css";
 
 type BlogPageProps = {
   params: Promise<{ slug: string[] }>;
@@ -59,7 +60,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
   const MDX = post.data.body;
 
   return (
-    <article className="bg-background text-foreground">
+    <article className={`${styles.frame} ${styles.reader}`}>
       <BlogStructuredData post={post} />
       <BreadcrumbStructuredData
         items={[
@@ -68,7 +69,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
           { name: post.data.title, path: post.url },
         ]}
       />
-      <header className="mx-auto grid w-full max-w-[1480px] gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-14 lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-10">
+      <header className={styles.readerHeader}>
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
             <Link
@@ -86,9 +87,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
             <span>{post.data.category}</span>
           </div>
 
-          <h1 className="mt-5 max-w-[22ch] text-balance text-[44px] font-medium leading-[1.1] tracking-[-0.04em] sm:text-[52px]">
-            {post.data.title}
-          </h1>
+          <h1>{post.data.title}</h1>
 
           <div className="mt-7 flex items-center gap-3">
             <span
@@ -123,7 +122,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
         ) : null}
       </header>
 
-      <div className="mx-auto grid w-full max-w-[1480px] min-w-0 gap-10 px-5 pb-16 sm:px-8 sm:pb-20 lg:grid-cols-[minmax(0,720px)_224px] lg:justify-center lg:gap-12 lg:px-10 xl:gap-20">
+      <div className={styles.readingGrid}>
         <div className="mx-auto w-full min-w-0 max-w-[720px] lg:col-start-1 lg:row-start-1">
           <p className="mb-8 text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
             {post.data.description}

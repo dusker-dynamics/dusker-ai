@@ -75,12 +75,14 @@ the latest Experts and Admin together. Decisions, notifications, email queue
 admission and audit records are transactional; repeating publish does not repeat
 its announcement (including after close/reopen). Decision emails are asynchronous.
 
-`vercel.json` schedules `/api/cron/deliveries` every five minutes and
-`/api/cron/cleanup` hourly. Set `CRON_SECRET` and `RESEND_API_KEY` on Admin; both
-apps must use the same Supabase project and Resend account. These sub-daily
-schedules require Vercel Pro/Enterprise. On Hobby, remove the cron declarations
-and configure an external authenticated scheduler instead; otherwise deployment
-will fail. Schedules only run on Production, not local development or Preview.
+Supabase Cron schedules delivery retries every five minutes (an authenticated
+HTTP call to `/api/cron/deliveries`) and cleanup hourly (direct SQL). No Vercel
+Cron configuration is required, so this works without Vercel Pro scheduling.
+Install the environment-specific jobs with
+`apps/experts/supabase/operations/enable-cron.sql` after configuring Supabase Vault
+and deploying Admin. The installer is not applied automatically by migrations.
+Set `CRON_SECRET` and `RESEND_API_KEY` on Admin; both apps must use the same
+Supabase project and Resend account. Cron cannot call localhost.
 
 See [the operations rollout](../../docs/plans/platform-operations-rollout.md) for
 retry/retention limits, dead-letter monitoring, migration order, external

@@ -5,6 +5,7 @@
 @import "shadcn/tailwind.css";
 
 .site-shell {
+  --dusker-spectrum: linear-gradient(111deg, #ffae00 10%, #ff791c 36%, #ff3616 53%, #6551f3 70%, #3268d8 90%);
   --font-sans: var(--font-geist), sans-serif;
   --font-display: "Bricolage Grotesque Variable", var(--font-geist), sans-serif;
   --ambient-orange: #f66c53;

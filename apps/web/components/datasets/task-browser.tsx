@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { sampleDatasets, sampleRepository } from "@/lib/dataset-samples";
-import styles from "./datasets.module.css";
 
 const pageSize = 15;
 const controlClass =
@@ -30,208 +29,212 @@ export function TaskBrowser({
   );
   const pageCount = Math.max(1, Math.ceil(tasks.length / pageSize));
   const visibleTasks = tasks.slice(page * pageSize, (page + 1) * pageSize);
+  function selectCollection(id: string) {
+    setDatasetId(id);
+    setQuery("");
+    setPage(0);
+    const url = new URL(window.location.href);
+    url.searchParams.set("dataset", id);
+    window.history.replaceState(null, "", url);
+  }
 
   return (
-    <div className="mt-6">
-      <div className="grid gap-4 rounded-panel border border-border bg-surface/60 p-4 sm:grid-cols-[minmax(0,320px)_minmax(0,1fr)] sm:p-5">
-        <div className="flex flex-col gap-2">
-          <label
-            htmlFor="sample-dataset"
-            className="font-mono text-xs text-muted-foreground"
-          >
-            Dataset
-          </label>
-          <select
-            id="sample-dataset"
-            className={controlClass}
-            value={datasetId}
-            onChange={(event) => {
-              setDatasetId(event.target.value);
-              setQuery("");
-              setPage(0);
-              const url = new URL(window.location.href);
-              url.searchParams.set("dataset", event.target.value);
-              window.history.replaceState(null, "", url);
-            }}
-          >
+    <div>
+      <div className="grid border border-border bg-[#fdfdfb] lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <aside
+          aria-label="Public collections"
+          className="border-b border-border bg-[#e8e8e4] lg:border-b-0 lg:border-r"
+        >
+          <div className="hidden lg:block">
+            <p className="px-4 py-3 font-mono text-xs text-muted-foreground">
+              COLLECTIONS / {sampleDatasets.length}
+            </p>
             {sampleDatasets.map((item) => (
-              <option key={item.id} value={item.id}>
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => selectCollection(item.id)}
+                aria-pressed={item.id === datasetId}
+                className="flex min-h-11 w-full items-center justify-between gap-2 border-t border-border px-4 py-3 text-left text-sm hover:bg-[#dededa] aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:-outline-offset-2"
+              >
                 {item.name}
-              </option>
+                <span className="font-mono text-xs">{item.tasks.length}</span>
+              </button>
             ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-2">
-          <label
-            htmlFor="sample-search"
-            className="font-mono text-xs text-muted-foreground"
-          >
-            Search tasks
-          </label>
-          <input
-            id="sample-search"
-            type="search"
-            placeholder="Search by task name…"
-            className={controlClass}
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(0);
-            }}
-          />
-        </div>
-      </div>
-
-      <section
-        aria-labelledby="selected-dataset-heading"
-        className="mt-7 overflow-hidden rounded-panel border border-border bg-surface-raised"
-      >
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-4 py-5 sm:px-6">
-          <div className="max-w-2xl">
+          </div>
+          <div className="flex flex-col gap-1 p-3 lg:hidden">
+            <label
+              htmlFor="sample-dataset"
+              className="font-mono text-xs text-muted-foreground"
+            >
+              Dataset
+            </label>
+            <select
+              id="sample-dataset"
+              className={controlClass}
+              value={datasetId}
+              onChange={(event) => selectCollection(event.target.value)}
+            >
+              {sampleDatasets.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </aside>
+        <div className="min-w-0">
+          <header className="border-b border-border px-4 py-4">
+            <p className="font-mono text-xs text-muted-foreground">
+              PUBLIC COLLECTION / {dataset.tasks.length}{" "}
+              {dataset.tasks.length === 1 ? "TASK" : "TASKS"}
+            </p>
             <h2
               id="selected-dataset-heading"
-              className="text-xl font-medium tracking-[-0.025em]"
+              className="mt-1 text-2xl tracking-tight"
             >
               {dataset.name}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            <p className="mt-1 max-w-2xl text-sm leading-5 text-muted-foreground">
               {dataset.description}
             </p>
+          </header>
+          <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
+            <label
+              htmlFor="sample-search"
+              className="font-mono text-xs text-muted-foreground"
+            >
+              Search tasks
+            </label>
+            <input
+              id="sample-search"
+              type="search"
+              placeholder="Search by task name…"
+              className={`${controlClass} min-w-0 flex-1`}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setPage(0);
+              }}
+            />
           </div>
-          <span className="rounded-full border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground">
-            Public samples
-          </span>
-        </div>
-        <table className="w-full table-fixed text-left text-sm">
-          <caption className="sr-only">
-            Public sample tasks in {dataset.name}
-          </caption>
-          <thead className="border-b border-border bg-surface font-mono text-xs text-muted-foreground">
-            <tr>
-              <th scope="col" className="px-4 py-4 font-normal sm:px-6">
-                Task
-              </th>
-              <th
-                scope="col"
-                className="w-32 px-4 py-4 text-right font-normal sm:w-44 sm:px-6"
-              >
-                Source
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {visibleTasks.map((task) => (
-              <tr
-                key={task.path}
-                className="bg-surface-raised transition-colors hover:bg-surface/60 focus-within:bg-surface/60"
-              >
-                <th
-                  scope="row"
-                  className="break-words px-4 py-3 font-normal leading-6 sm:px-6"
-                >
-                  {task.name}
-                </th>
-                <td className="px-4 py-3 text-right sm:px-6">
-                  <a
-                    href={`${sampleRepository}/tree/main/${task.path}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`View ${task.name} on GitHub (opens in a new tab)`}
-                    className={sourceLinkClass}
-                  >
-                    GitHub
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                </td>
-              </tr>
-            ))}
-            {tasks.length === 0 && (
-              <tr>
-                <td
-                  colSpan={2}
-                  className="px-6 py-12 text-center text-muted-foreground"
-                >
-                  No tasks match your search.
-                  <button
-                    type="button"
-                    className={`${linkClass} ml-3`}
-                    onClick={() => {
-                      setQuery("");
-                      setPage(0);
-                    }}
-                  >
-                    Clear search
-                  </button>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </section>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <p
-          role="status"
-          className="font-mono text-xs leading-6 text-muted-foreground"
-        >
-          {tasks.length === 0
-            ? "0 tasks"
-            : `${page * pageSize + 1}–${Math.min((page + 1) * pageSize, tasks.length)} of ${tasks.length} tasks`}
-        </p>
-        {pageCount > 1 && (
-          <nav aria-label="Task pagination" className="flex items-center gap-3">
-            <button
-              type="button"
-              className={`${controlClass} disabled:cursor-not-allowed disabled:opacity-40`}
-              disabled={page === 0}
-              onClick={() => setPage(page - 1)}
+          <section
+            aria-labelledby="selected-dataset-heading"
+            className="bg-surface-raised"
+          >
+            <table className="w-full table-fixed text-left text-sm">
+              <caption className="sr-only">
+                Public sample tasks in {dataset.name}
+              </caption>
+              <thead className="border-b border-border bg-surface font-mono text-xs text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-4 py-2 font-normal">
+                    Task
+                  </th>
+                  <th
+                    scope="col"
+                    className="w-24 px-4 py-2 text-right font-normal sm:w-32"
+                  >
+                    Source
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {visibleTasks.map((task) => (
+                  <tr
+                    key={task.path}
+                    className="bg-surface-raised transition-colors hover:bg-surface/60 focus-within:bg-surface/60"
+                  >
+                    <th
+                      scope="row"
+                      className="break-words px-4 py-1 font-mono text-xs font-normal leading-5"
+                    >
+                      {task.name}
+                    </th>
+                    <td className="px-2 py-1 text-right sm:px-4">
+                      <a
+                        href={`${sampleRepository}/tree/main/${task.path}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${task.name} on GitHub (opens in a new tab)`}
+                        className={sourceLinkClass}
+                      >
+                        GitHub
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+                {tasks.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={2}
+                      className="px-6 py-12 text-center text-muted-foreground"
+                    >
+                      No tasks match your search.
+                      <button
+                        type="button"
+                        className={`${linkClass} ml-3`}
+                        onClick={() => {
+                          setQuery("");
+                          setPage(0);
+                        }}
+                      >
+                        Clear search
+                      </button>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </section>
+
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border px-4 py-2">
+            <p
+              role="status"
+              className="font-mono text-xs leading-6 text-muted-foreground"
             >
-              Previous
-            </button>
-            <span className="font-mono text-xs text-muted-foreground">
-              {page + 1} / {pageCount}
-            </span>
-            <button
-              type="button"
-              className={`${controlClass} disabled:cursor-not-allowed disabled:opacity-40`}
-              disabled={page + 1 === pageCount}
-              onClick={() => setPage(page + 1)}
-            >
-              Next
-            </button>
-          </nav>
-        )}
+              {tasks.length === 0
+                ? "0 tasks"
+                : `${page * pageSize + 1}–${Math.min((page + 1) * pageSize, tasks.length)} of ${tasks.length} tasks`}
+            </p>
+            {pageCount > 1 && (
+              <nav
+                aria-label="Task pagination"
+                className="flex items-center gap-3"
+              >
+                <button
+                  type="button"
+                  className={`${controlClass} disabled:cursor-not-allowed disabled:opacity-40`}
+                  disabled={page === 0}
+                  onClick={() => setPage(page - 1)}
+                >
+                  Previous
+                </button>
+                <span className="font-mono text-xs text-muted-foreground">
+                  {page + 1} / {pageCount}
+                </span>
+                <button
+                  type="button"
+                  className={`${controlClass} disabled:cursor-not-allowed disabled:opacity-40`}
+                  disabled={page + 1 === pageCount}
+                  onClick={() => setPage(page + 1)}
+                >
+                  Next
+                </button>
+              </nav>
+            )}
+          </div>
+        </div>
       </div>
       <p className="mt-3 text-xs leading-5 text-muted-foreground">
         Dusker-authored samples, not official benchmark suite members. Public
         samples remain subject to the repository’s license.
       </p>
-      <section
-        aria-labelledby="dataset-cta-heading"
-        className={`${styles.exploreCta} mt-12 grid gap-6 overflow-hidden rounded-panel border border-border-strong bg-surface-raised p-6 sm:mt-16 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center`}
-      >
-        <div className="max-w-xl">
-          <p className="font-mono text-xs text-muted-foreground">
-            Go beyond the samples
-          </p>
-          <h2
-            id="dataset-cta-heading"
-            className="mt-3 text-[28px] font-medium leading-tight tracking-[-0.035em] sm:text-[32px]"
-          >
-            The right data for your next model.
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Interested in {dataset.name}? Talk to us about licensing the full
-            collection or building tasks for your workflow.
-          </p>
-        </div>
-        <Link
-          href="/company/contact"
-          className="inline-flex min-h-11 w-fit items-center justify-center gap-3 rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          Request this dataset <span aria-hidden="true">↗</span>
-        </Link>
-      </section>
+      <Link href="/company/contact" className={linkClass}>
+        Request this dataset <span aria-hidden="true">↗</span>
+      </Link>
     </div>
   );
 }

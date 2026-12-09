@@ -8,7 +8,8 @@ import { FaqAccordion, type FaqItem } from "@/components/experts/faq-accordion";
 import { HowItWorks } from "@/components/experts/how-it-works";
 import { OpportunitiesBoard } from "@/components/experts/opportunities-board";
 import { ContactPanel } from "@/components/contact/contact-panel";
-import catalogStyles from "@/components/datasets/datasets.module.css";
+import styles from "../company/company.module.css";
+import { expertsPortalUrl } from "@/config/experts";
 
 export const metadata = createPageMetadata({
   path: "/experts",
@@ -47,14 +48,11 @@ const faqs: FaqItem[] = [
 
 export default function ExpertsPage() {
   return (
-    <div
-      className={`${catalogStyles.page} overflow-x-clip bg-background text-foreground`}
-    >
-      <div className="mx-auto w-full max-w-[1320px] px-5 pb-16 sm:px-8 lg:px-10">
-        <header className="grid gap-8 py-16 sm:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16 lg:py-24">
+    <div className={styles.frame}>
+        <header className={`${styles.masthead} grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16`}>
           <div>
-            <p className="font-mono text-xs text-muted-foreground">
-              Dusker expert network
+            <p className={styles.label}>
+              DUSKER / EXPERT NETWORK
             </p>
             <h1 className="mt-5 max-w-[680px] text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
               Turn your expertise into better AI.
@@ -79,7 +77,7 @@ export default function ExpertsPage() {
                 />
               </a>
               <a
-                href="https://experts.dusker.ai"
+                href={expertsPortalUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex min-h-11 items-center gap-2 rounded-control font-mono text-xs text-primary-ink hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -95,6 +93,7 @@ export default function ExpertsPage() {
           </div>
         </header>
 
+      <div className={styles.content}>
         <OpportunitiesBoard />
 
         <HowItWorks />

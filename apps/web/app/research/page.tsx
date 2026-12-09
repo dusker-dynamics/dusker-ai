@@ -8,7 +8,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { PostCard } from "@/components/blog/post-card";
 import { getPublishedPosts } from "@/lib/blog";
 import { createPageMetadata } from "@/lib/seo";
-import styles from "@/components/datasets/datasets.module.css";
+import frame from "../company/company.module.css";
+import journal from "../blogs/journal.module.css";
 
 export const metadata = createPageMetadata({
   path: "/research",
@@ -47,22 +48,18 @@ export default function ResearchPage() {
   const latestPosts = getPublishedPosts().slice(0, 3);
 
   return (
-    <div
-      className={`${styles.page} overflow-x-clip bg-background text-foreground`}
-    >
-      <div className="mx-auto w-full max-w-[1320px] px-5 pb-16 sm:px-8 lg:px-10">
+    <div className={frame.frame}>
+      <div className={`${frame.section} pb-8`}>
         <header
           id="research"
-          className="grid scroll-mt-24 gap-8 py-16 sm:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16 lg:py-24"
+          className="grid scroll-mt-24 gap-4 border-b border-border py-8 md:grid-cols-2 md:items-end md:gap-10 sm:py-10"
         >
           <div>
             <p className="font-mono text-xs text-muted-foreground">
-              Research & benchmarks
+              DUSKER / RESEARCH
             </p>
             <h1 className="mt-5 max-w-2xl text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
-              Better questions.
-              <br />
-              More dependable AI.
+              Research notes.
             </h1>
           </div>
           <div className="max-w-lg lg:pb-1">
@@ -77,7 +74,7 @@ export default function ResearchPage() {
               >
                 Read our insights
               </Link>
-              <a href="#benchmarks" className={textLinkClass}>
+              <Link href="/benchmarks" className={textLinkClass}>
                 Explore benchmarks
                 <HugeiconsIcon
                   icon={ArrowRight01Icon}
@@ -85,15 +82,12 @@ export default function ResearchPage() {
                   aria-hidden="true"
                   className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
                 />
-              </a>
+              </Link>
             </div>
           </div>
         </header>
 
-        <section
-          aria-labelledby="updates-heading"
-          className="pb-16 pt-4 sm:pb-24"
-        >
+        <section aria-labelledby="updates-heading" className="py-6 sm:py-8">
           <h2
             id="updates-heading"
             className="text-[30px] font-medium tracking-[-0.035em] sm:text-[32px]"
@@ -105,21 +99,17 @@ export default function ResearchPage() {
             here.
           </p>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <div className="mt-4 grid gap-px border border-border bg-border md:grid-cols-2">
             {updates.map((item) => (
               <article
                 key={item.id}
                 id={item.id}
                 aria-labelledby={`${item.id}-heading`}
-                className={`${styles.comingSoonCard} flex scroll-mt-24 flex-col overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-6 sm:p-8`}
+                className="flex scroll-mt-24 flex-col bg-[#fdfdfb] p-4 sm:p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted-foreground">
                   <p>{item.label}</p>
                   <p className="inline-flex items-center gap-2">
-                    <span
-                      aria-hidden="true"
-                      className={styles.developmentMark}
-                    />
                     {item.status}
                   </p>
                 </div>
@@ -128,20 +118,20 @@ export default function ResearchPage() {
                   size={32}
                   strokeWidth={1.5}
                   aria-hidden="true"
-                  className="mt-10 text-primary-ink"
+                  className="mt-4 text-primary-ink"
                 />
                 <h3
                   id={`${item.id}-heading`}
-                  className="mt-6 max-w-sm text-balance text-2xl font-medium leading-snug tracking-[-0.025em]"
+                  className="mt-2 text-xl font-medium leading-snug tracking-[-0.025em]"
                 >
                   {item.title}
                 </h3>
-                <p className="mb-8 mt-3 max-w-lg text-[15px] leading-7 text-muted-foreground">
+                <p className="mb-3 mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                   {item.description}
                 </p>
                 <ul
                   aria-label={`${item.label} topics`}
-                  className="mt-auto flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 font-mono text-xs text-muted-foreground"
+                  className="mt-auto flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-3 font-mono text-xs text-muted-foreground"
                 >
                   {item.topics.map((topic) => (
                     <li key={topic}>{topic}</li>
@@ -154,11 +144,9 @@ export default function ResearchPage() {
 
         <section
           aria-labelledby="insights-heading"
-          className="border-t border-border pt-12 sm:pt-16"
+          className="border-t border-border pt-6"
         >
-          <div
-            className={`${styles.sampleCard} grid gap-6 overflow-hidden rounded-panel border border-border p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center lg:p-10`}
-          >
+          <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="font-mono text-xs text-muted-foreground">
                 From the blog
@@ -167,7 +155,7 @@ export default function ResearchPage() {
                 id="insights-heading"
                 className="mt-4 text-balance text-[30px] font-medium leading-tight tracking-[-0.035em] sm:text-[32px]"
               >
-                Ideas you can explore today.
+                Published notes
               </h2>
               <p className="mt-3 text-[15px] leading-6 text-muted-foreground">
                 Notes on AI evaluation, data, and engineering.
@@ -183,7 +171,7 @@ export default function ResearchPage() {
               />
             </Link>
           </div>
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className={`${journal.archive} mt-6`}>
             {latestPosts.map((post) => (
               <PostCard key={post.url} post={post} />
             ))}

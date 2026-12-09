@@ -5,7 +5,6 @@ import {
   UserCheck01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import catalogStyles from "@/components/datasets/datasets.module.css";
 
 const steps = [
   {
@@ -33,7 +32,7 @@ const steps = [
 export function HowItWorks() {
   return (
     <section aria-labelledby="how-it-works-heading" className="pb-16 sm:pb-24">
-      <p className="font-mono text-xs text-muted-foreground">How it works</p>
+      <p className="font-mono text-xs text-muted-foreground">02 / HOW IT WORKS</p>
       <h2
         id="how-it-works-heading"
         className="mt-3 text-[30px] font-medium leading-tight tracking-[-0.035em] sm:text-[32px]"
@@ -41,11 +40,11 @@ export function HowItWorks() {
         Four simple steps.
       </h2>
 
-      <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="mt-8 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step, index) => (
           <li
             key={step.title}
-            className={`${catalogStyles.comingSoonCard} flex flex-col overflow-hidden rounded-panel border border-dashed border-border-strong bg-surface/40 p-6`}
+            className="flex flex-col bg-[#e8e8e4] p-6"
           >
             <div className="flex items-center justify-between">
               <span className="text-primary-ink">

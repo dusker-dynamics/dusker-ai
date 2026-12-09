@@ -13,8 +13,9 @@
    transactional emails immediately; Admin's worker drains the shared queue.
 5. Set a new server-only `CRON_SECRET` (at least 32 characters) on **Admin**.
    Generate it with `openssl rand -hex 32`. Do not expose it to clients.
-6. Deploy with Admin Root Directory `apps/admin`, so its `vercel.json` is read.
-   Schedules run on the production deployment, not on local development/Preview.
+6. Deploy Admin to a stable public HTTPS origin. Enable Supabase Cron, pg_net and
+   Vault. Configure Vault and run the installer described below. The checked-in
+   Vercel cron entries have been removed; no Vercel paid cron plan is required.
 7. Verify authenticated scheduled calls and provider delivery in staging before
    enabling public production writes. No live database or provider changes are
    made merely by committing these files.
@@ -26,26 +27,76 @@
 | `/api/cron/deliveries` | Every 5 minutes | Claims and processes up to 20 due emails |
 | `/api/cron/cleanup` | Hourly, at minute 15 | Bounded retention cleanup, up to 5,000 rows per category |
 
-Both require `Authorization: Bearer <CRON_SECRET>`, fail closed when the secret is
+Both HTTP routes require `Authorization: Bearer <CRON_SECRET>`, fail closed when the secret is
 missing/too short, and bypass session middleware only to perform their own bearer
-authorization. Vercel automatically adds its configured `CRON_SECRET` header.
+authorization. Supabase's dispatcher adds the secret from Vault. The cleanup job
+runs SQL directly rather than calling the cleanup HTTP route.
 Provider keys are still required separately. Unconfigured delivery or lost leases
 return 503; individual provider failures are durably rescheduled and counted in the
 successful worker response/log. Monitor queue depth and terminal failures too.
 
-**Plan requirement:** [Vercel Cron](https://vercel.com/docs/cron-jobs/usage-and-pricing)
-supports sub-daily schedules on Pro/Enterprise; Hobby rejects these expressions at
-deployment. If using Hobby, remove the `crons` entries before deployment and have
-a trusted external scheduler call the same HTTPS endpoints at these intervals
-with the bearer header. Do not silently change email retries to once daily: the
-worker deliberately stops delivery after 23 hours. Vercel's docs mark Cron as
-legacy in favor of Schedules; the checked-in configuration uses its currently
-supported `vercel.json` interface. Adapt the invocation to Schedules if your team
-has migrated, without running two schedulers unintentionally.
+**Selected scheduler:** Supabase Cron, available on Free. Jobs must be installed
+explicitly, only in the intended environment. Do not also configure Vercel cron
+for these routes. The schedules are tied to a Supabase project, not a Vercel
+Preview/Production label; the Vault origin determines which deployment is called.
 
 Protect the Admin domain, but ensure any extra Vercel Deployment Protection or
 external gateway also permits the authorized scheduler. Never make the routes
 anonymous to work around protection.
+
+### Enable Supabase Free scheduling
+
+[Supabase Cron](https://supabase.com/docs/guides/cron) (`pg_cron`) is available on
+Free and is not limited to Vercel Hobby's daily frequency. No Supabase cron jobs
+are installed by migrations 0017–0019. The Vercel schedules have been removed;
+finish these operator steps to install the replacement:
+
+1. Deploy Admin and set its `CRON_SECRET` (32+ characters) and `RESEND_API_KEY`.
+2. Supabase Dashboard → Integrations → Cron: enable it. Enable `pg_net` under
+   Database → Extensions, and ensure Vault is enabled/available.
+3. In Supabase Vault create two named secrets using the dashboard (not committed SQL):
+   - `dusker_admin_origin`: deployed Admin origin, e.g. `https://admin.example.com`.
+     No path, localhost or temporary development origin.
+   - `dusker_admin_cron_secret`: the exact value of Admin's `CRON_SECRET`.
+4. Run the entire `apps/experts/supabase/operations/enable-cron.sql` as the trusted
+   postgres operator in Supabase SQL Editor. It validates both secrets first,
+   creates private dispatcher/cleanup functions and upserts two named jobs in one
+   transaction. Rerunning it does not duplicate jobs or send an immediate email.
+5. Confirm `dusker-delivery-retries` and `dusker-retention-cleanup` appear active
+   in Cron. The jobs start on their next scheduled tick. The installer requires
+   a reachable deployed origin; it intentionally refuses localhost configuration.
+6. Check Cron history and HTTP responses. To correlate requests without printing
+   headers/secrets, use trusted SQL:
+
+```sql
+select d.request_id, d.dispatched_at, r.status_code, r.timed_out, r.error_msg
+from dusker_ops.delivery_dispatches d
+left join net._http_response r on r.id = d.request_id
+order by d.dispatched_at desc limit 20;
+```
+
+`pg_net` keeps responses temporarily, so inspect promptly. SQL cron success means
+dispatch succeeded, not that the HTTP worker returned 200. Alert on non-200/missing
+responses and pending email age. To pause both jobs, run
+`apps/experts/supabase/operations/disable-cron.sql`; it preserves history/secrets.
+
+- Hourly cleanup can run `select public.cleanup_platform_data(5000);` directly
+  from a trusted database cron job, without an HTTP request.
+- Every five minutes, Cron + `pg_net` can invoke the deployed Admin
+  `/api/cron/deliveries` HTTPS endpoint. Supply the same `CRON_SECRET` as a bearer
+  header and store it in Supabase Vault, not plaintext in a committed cron SQL
+  string. This worker still executes on Vercel; Supabase provides the timer.
+- Enable the extensions/integration and confirm HTTP responses, not just pg_cron
+  SQL success (`pg_net` dispatch is asynchronous). Ensure deployment protection
+  permits the authenticated call, and monitor failed requests and queue age.
+- Free-plan resources/quotas and possible inactivity pausing still apply; a paused
+  project cannot run its jobs. Scheduling does not remove email/provider costs.
+
+This installer is committed configuration, not proof that a live installation has
+run. The coding agent needs a trusted SQL connection or the operator must run it
+in SQL Editor. Unit/SQL tests use extension test doubles; verify real pg_net/cron
+behavior in staging. Vault protects storage at rest, but privileged pg_net admins
+can inspect queued request headers; restrict access to extension schemas.
 
 ## Delivery semantics
 

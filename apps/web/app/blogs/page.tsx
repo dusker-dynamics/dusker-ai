@@ -5,6 +5,7 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PostCard } from "@/components/blog/post-card";
 import { formatPostDate, getPublishedPosts } from "@/lib/blog";
+import styles from "./journal.module.css";
 
 export const metadata = createPageMetadata({
   path: "/blogs",
@@ -58,14 +59,14 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
 
   return (
     <div className="bg-background text-foreground">
-      <div className="mx-auto w-full max-w-[1320px] px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-20 lg:px-10">
-        <header className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-16">
+      <div className={styles.frame}>
+        <header className={styles.masthead}>
           <div>
             <p className="font-mono text-xs text-muted-foreground">
-              The Dusker AI journal
+              DUSKER AI / JOURNAL
             </p>
             <h1 className="mt-4 text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
-              Ideas, tested in practice.
+              Field notes on AI.
             </h1>
           </div>
           <p className="max-w-lg text-base leading-7 text-muted-foreground">
@@ -75,7 +76,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
         </header>
 
         {showFeatured && featured ? (
-          <section className="mt-10 sm:mt-12" aria-labelledby="featured-title">
+          <section className={styles.feature} aria-labelledby="featured-title">
             <article>
               <Link
                 href={featured.url}
@@ -114,7 +115,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                     <span aria-hidden="true"> · </span>
                     {featured.data.author}
                   </p>
-                  <span className="mt-6 inline-flex min-h-8 w-fit items-center gap-3 rounded-control border border-border-strong px-3 font-mono text-xs text-primary-ink transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  <span className={styles.readAction}>
                     Read article
                     <HugeiconsIcon
                       icon={ArrowRight01Icon}
@@ -203,7 +204,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
             </p>
           </div>
           {articles.length > 0 ? (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className={styles.archive}>
               {articles.map((post) => (
                 <PostCard key={post.url} post={post} />
               ))}

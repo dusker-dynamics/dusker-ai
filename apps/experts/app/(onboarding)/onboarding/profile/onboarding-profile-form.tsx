@@ -12,6 +12,7 @@ import {
   workExperienceSchema,
 } from "@repo/experts-shared/schemas";
 import { formatShortDate } from "@repo/experts-shared/format";
+import { resumeUploadError } from "@repo/experts-shared/constants";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
@@ -74,6 +75,11 @@ export function OnboardingProfileForm({
   const onUpload = async (fileList: FileList | null) => {
     const file = fileList?.[0];
     if (!file) return;
+    const uploadError = resumeUploadError(file);
+    if (uploadError) {
+      toastError("Upload failed", uploadError);
+      return;
+    }
     const formData = new FormData();
     formData.set("file", file);
     const result = await run(() => uploadResumeAction(formData), { errorTitle: "Upload failed" });
@@ -161,7 +167,7 @@ export function OnboardingProfileForm({
                   : "border-border-strong text-muted-foreground")
               }
             >
-              {pending ? <Spinner /> : "Upload resume (PDF, up to 5MB)"}
+              {pending ? <Spinner /> : "Upload resume (PDF, up to 4 MiB)"}
             </button>
             <Checkbox
               label="I don't have a resume right now"

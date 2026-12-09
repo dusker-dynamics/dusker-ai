@@ -8,7 +8,7 @@ import { ResultCards } from "@/components/benchmarks/result-cards";
 import { TaskPerformance } from "@/components/benchmarks/task-performance";
 import { benchmarkSource } from "@/lib/benchmark-results";
 import { createPageMetadata } from "@/lib/seo";
-import styles from "@/components/datasets/datasets.module.css";
+import frame from "../company/company.module.css";
 
 export const metadata = createPageMetadata({
   path: "/benchmarks",
@@ -17,7 +17,6 @@ export const metadata = createPageMetadata({
     "Explore Dusker AI's SWE-Bench, Terminal Bench v2, and Terminal Bench v4 sample evaluations through model pass-rate charts, task-level results, and source evidence.",
 });
 
-const containerClass = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-10";
 const labelClass = "font-mono text-xs leading-5 text-muted-foreground";
 const headingClass =
   "text-balance text-[30px] font-medium leading-[1.15] tracking-[-0.035em] sm:text-[36px]";
@@ -26,17 +25,13 @@ const linkClass =
 
 export default function BenchmarksPage() {
   return (
-    <div
-      className={`${styles.page} overflow-x-clip bg-background text-foreground`}
-    >
-      <div className={containerClass}>
-        <header className="pb-12 pt-16 sm:pb-16 sm:pt-20 lg:pt-24">
-          <p className={labelClass}>Benchmarks / Grounded in real work</p>
+    <div className={frame.frame}>
+      <div className={frame.section}>
+        <header className="py-8 sm:py-10">
+          <p className={frame.label}>DUSKER / BENCHMARKS</p>
           <div className="mt-5 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-20">
             <h1 className="max-w-2xl text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
-              Real tasks.
-              <br />
-              Measurable results.
+              Benchmark results.
             </h1>
             <div className="max-w-lg">
               <p className="text-base leading-7 text-muted-foreground">
@@ -72,13 +67,13 @@ export default function BenchmarksPage() {
         <section
           id="results"
           aria-labelledby="results-heading"
-          className="scroll-mt-28 border-t border-border pb-12 pt-10 sm:pb-16 sm:pt-12"
+          className="scroll-mt-28 border-t border-border py-6 sm:py-8"
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className={labelClass}>Performance snapshot</p>
               <h2 id="results-heading" className={`${headingClass} mt-4`}>
-                Three benchmarks. Real outcomes.
+                Pass rates by benchmark
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-6 text-muted-foreground">
@@ -106,13 +101,13 @@ export default function BenchmarksPage() {
 
         <section
           aria-labelledby="tasks-heading"
-          className="border-t border-border py-12 sm:py-16"
+          className="border-t border-border py-6 sm:py-8"
         >
           <div className="grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-20">
             <div>
               <p className={labelClass}>Beyond the aggregate</p>
               <h2 id="tasks-heading" className={`${headingClass} mt-4`}>
-                See where models succeed.
+                Task-level results
               </h2>
             </div>
             <p className="max-w-lg text-sm leading-7 text-muted-foreground lg:justify-self-end">
@@ -126,16 +121,13 @@ export default function BenchmarksPage() {
 
         <section
           aria-labelledby="evidence-heading"
-          className="border-t border-border py-12 sm:py-16"
+          className="border-t border-border py-6 sm:py-8"
         >
-          <div
-            className={`${styles.sampleCard} grid gap-8 rounded-panel border border-border p-6 sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20`}
-          >
+          <div className="grid gap-5 border border-border bg-[#fdfdfb] p-5 lg:grid-cols-[0.7fr_1.3fr] lg:gap-8">
             <div>
               <p className={labelClass}>Built to be inspected</p>
               <h2 id="evidence-heading" className={`${headingClass} mt-4`}>
-                A chart is only as good
-                <br className="hidden sm:block" /> as its evidence.
+                Reading the results
               </h2>
               <Link
                 href="/research/methodology"

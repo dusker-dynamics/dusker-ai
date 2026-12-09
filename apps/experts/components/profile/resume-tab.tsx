@@ -44,7 +44,7 @@ import {
   uploadResumeAction,
 } from "@/app/(user)/profile/actions";
 import { ChipInput } from "@/components/ui/chip-input";
-import { HOBBY_PRESETS } from "@repo/experts-shared/constants";
+import { HOBBY_PRESETS, resumeUploadError } from "@repo/experts-shared/constants";
 import { toastError, toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import type { z } from "zod";
@@ -526,6 +526,11 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
   const onFile = async (fileList: FileList | null) => {
     const file = fileList?.[0];
     if (!file) return;
+    const uploadError = resumeUploadError(file);
+    if (uploadError) {
+      toastError("Upload failed", uploadError);
+      return;
+    }
     const formData = new FormData();
     formData.set("file", file);
     const result = await run(() => uploadResumeAction(formData), {
@@ -579,7 +584,7 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
   return (
     <FormSection
       title="Resume"
-      description="PDF, up to 5MB. The active resume is attached to every application."
+      description="PDF, up to 4 MiB. The active resume is attached to every application."
     >
       <div id="section-resume" className="flex scroll-mt-20 flex-col gap-3">
         {active ? (

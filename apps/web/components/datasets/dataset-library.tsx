@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import styles from "./datasets.module.css";
 
 type LibraryDataset = {
   tag: string;
@@ -25,7 +24,7 @@ export function DatasetLibrary({ datasets }: { datasets: LibraryDataset[] }) {
       : datasets.filter((item) => item.tag === category);
 
   return (
-    <div className="mt-8 sm:mt-10">
+    <div className="mt-4">
       <div
         role="group"
         aria-label="Filter datasets by domain"
@@ -49,14 +48,14 @@ export function DatasetLibrary({ datasets }: { datasets: LibraryDataset[] }) {
       </p>
       <div
         id="dataset-library-results"
-        className="mt-6 grid gap-4 md:grid-cols-2"
+        className="divide-y divide-border border-x border-b border-border bg-[#fdfdfb]"
       >
         {visible.map((dataset) => (
           <article
             key={dataset.name}
-            className={`${styles.libraryCard} flex flex-col overflow-hidden rounded-panel border border-dashed border-border-strong bg-surface-raised p-5 sm:p-6`}
+            className="grid items-center gap-2 px-4 py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] lg:gap-x-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 font-mono text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground lg:col-span-2">
               <p className="text-primary-ink">{dataset.tag}</p>
               <ul
                 aria-label="Dataset tags"
@@ -74,15 +73,15 @@ export function DatasetLibrary({ datasets }: { datasets: LibraryDataset[] }) {
                 ))}
               </ul>
             </div>
-            <h3 className="mt-5 text-[22px] font-medium leading-snug tracking-[-0.025em]">
+            <h3 className="text-lg font-medium leading-snug tracking-[-0.025em] lg:col-start-1">
               {dataset.name}
             </h3>
-            <p className="mb-5 mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
+            <p className="text-sm leading-5 text-muted-foreground">
               {dataset.description}
             </p>
             <Link
               href="/company/contact"
-              className="group mt-auto inline-flex min-h-8 w-fit items-center gap-2 rounded-control border border-border-strong bg-background/80 px-3 font-mono text-xs font-medium text-primary-ink transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:border-primary focus-visible:bg-primary focus-visible:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
+              className="group inline-flex min-h-9 w-fit items-center gap-2 font-mono text-xs hover:underline lg:col-start-3 lg:row-span-2 lg:row-start-1"
             >
               <span>
                 Request samples

@@ -1,0 +1,128 @@
+.frame {
+  --gutter: clamp(24px, 5vw, 64px);
+  max-width: 1320px;
+  margin: auto;
+  border-inline: 1px solid #dededb;
+  background: #f2f2f0;
+  color: #20211f;
+}
+.frame :is(h1, h2, h3) {
+  font-family: var(--font-display), sans-serif;
+}
+.section {
+  padding-inline: var(--gutter);
+}
+/* Let section rules meet the frame while their content stays on the gutter. */
+:is(.section, .content) > :is(section, header):is([class~="border-t"], [class~="border-b"], [class~="border-y"]) {
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+}
+.masthead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(54px, 7vw, 100px) var(--gutter) clamp(56px, 6vw, 80px);
+  border-bottom: 1px solid #d6d6d2;
+}
+.masthead::before {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      106deg,
+      transparent 0 42px,
+      #fff8 43px,
+      transparent 45px
+    ),
+    var(--dusker-spectrum);
+  mask-image: linear-gradient(174deg, transparent 58%, #0003 74%, #000 100%);
+}
+.masthead h1 {
+  font-size: clamp(40px, 5vw, 70px);
+  font-weight: 450;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.label {
+  font:
+    11px/1.6 var(--font-mono),
+    monospace;
+  letter-spacing: 0.065em;
+  color: #646661;
+}
+.principles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 4px;
+}
+.principles li:first-child {
+  background: #f5ccb2;
+}
+.principles li:nth-child(2) {
+  background: #cedadc;
+}
+.principles li:last-child {
+  background: #d9d3ed;
+}
+.principles li p, .direct p, .opportunities p {
+  color: #42443f;
+}
+.card {
+  background: #fdfdfb;
+  border: 1px solid #cececa;
+  border-radius: 8px;
+}
+.role {
+  background: #fdfdfb;
+  color: #242522;
+  border-bottom: 1px solid #d4d5ce;
+}
+.role:hover,
+.role:focus-visible {
+  background: #eeeee9;
+}
+.direct,
+.teamTitle {
+  background: #deded9;
+  color: #242522;
+}
+.teamTitle {
+  padding: 12px 20px;
+}
+.teamTitle span {
+  color: #51524e;
+}
+.opportunities {
+  background: #e8e8e4;
+  color: #30312e;
+}
+.role h3 {
+  font-size: clamp(18px, 2vw, 23px);
+}
+.content {
+  padding: clamp(36px, 5vw, 72px) var(--gutter);
+}
+.contactGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .contactGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contactGrid form {
+    grid-row: 1;
+  }
+}
+@media (max-width: 767px) {
+  .frame {
+    margin-inline: 15px;
+    --gutter: 20px;
+  }
+}

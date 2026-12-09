@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FooterInvitation } from "./footer-invitation";
 import { BrandLogo } from "@/components/brand-logo";
 import { siteConfig } from "@/config/site";
 import styles from "./site-footer.module.css";
@@ -7,16 +8,7 @@ export function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div className={styles.frame}>
-        <div className={styles.invitation}>
-          <h2>
-            What does your agent
-            <br />
-            need to get right?
-          </h2>
-          <Link href="/company/contact" className={styles.action}>
-            Talk to our team <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
+        <FooterInvitation />
         <div className={styles.navigation}>
           <div className={styles.identity}>
             <BrandLogo />

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import frame from "@/app/company/company.module.css";
 
 export type LegalSection = {
   id: string;
@@ -26,63 +27,77 @@ export function LegalPage({
   summary: string;
   sections: LegalSection[];
 }) {
+  const contents = (
+    <ol className="divide-y divide-border">
+      {sections.map((section, index) => (
+        <li key={section.id}>
+          <a
+            href={`#${section.id}`}
+            className="flex min-h-9 items-center gap-3 px-3 py-2 text-sm hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2"
+          >
+            <span
+              aria-hidden="true"
+              className="font-mono text-xs text-muted-foreground"
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            {section.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
   return (
-    <div className="bg-background text-foreground">
-      <div className="mx-auto w-full max-w-[1320px] px-5 pb-16 sm:px-8 lg:px-10">
-        <header className="border-b border-border py-16 sm:py-20 lg:py-24">
-          <p className="font-mono text-xs text-muted-foreground">Legal</p>
+    <div className={frame.frame}>
+      <div className={`${frame.section} pb-8`}>
+        <header className="border-b border-border py-7 sm:py-9">
+          <p className={frame.label}>DUSKER / LEGAL</p>
           <h1 className="mt-5 text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
             {title}
           </h1>
-          <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
+          <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
             {description}
           </p>
-          <p className="mt-6 font-mono text-xs leading-6 text-muted-foreground">
+          <p className="mt-3 font-mono text-xs leading-6 text-muted-foreground">
             Last updated <time dateTime="2026-11-21">November 21, 2026</time>
           </p>
         </header>
 
-        <div className="grid items-start gap-10 pt-8 sm:pt-12 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-20">
-          <aside className="lg:sticky lg:top-28">
+        <div className="grid items-start gap-5 pt-5 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
+          <aside className="border border-border bg-[#fdfdfb] lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
             <nav
               aria-label="Legal documents"
-              className="flex flex-wrap gap-2 border-b border-border pb-6 lg:flex-col"
+              className="grid grid-cols-2 divide-x divide-border border-b border-border"
             >
               {legalLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   aria-current={path === link.href ? "page" : undefined}
-                  className="inline-flex min-h-11 items-center rounded-control px-3 text-sm text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:bg-surface aria-[current=page]:font-medium aria-[current=page]:text-foreground motion-reduce:transition-none"
+                  className="inline-flex min-h-11 items-center justify-center px-2 text-center text-sm hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
                 >
                   {link.label}
                 </Link>
               ))}
             </nav>
-            <nav aria-label="On this page" className="pt-6">
-              <p className="mb-3 font-mono text-xs text-muted-foreground">
-                On this page
-              </p>
-              <ol className="grid sm:grid-cols-2 lg:grid-cols-1">
-                {sections.map((section, index) => (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      className="flex min-h-11 items-center gap-3 rounded-control py-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    >
-                      <span className="font-mono text-xs" aria-hidden="true">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      {section.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
+            <nav aria-label="On this page">
+              <details className="lg:hidden">
+                <summary className="cursor-pointer p-3 font-mono text-xs">
+                  On this page · {sections.length} sections
+                </summary>
+                {contents}
+              </details>
+              <div className="hidden lg:block">
+                <p className="bg-[#e8e8e4] px-3 py-2 font-mono text-xs">
+                  ON THIS PAGE
+                </p>
+                {contents}
+              </div>
             </nav>
           </aside>
 
           <article aria-label={title} className="min-w-0 max-w-[720px]">
-            <div className="rounded-panel border border-border bg-surface p-6 sm:p-8">
+            <div className="border border-border bg-[#e8e8e4] p-4 sm:p-5">
               <p className="font-mono text-xs text-muted-foreground">
                 At a glance
               </p>
@@ -98,7 +113,7 @@ export function LegalPage({
                 id={section.id}
                 aria-labelledby={`${section.id}-heading`}
                 tabIndex={-1}
-                className="scroll-mt-28 border-b border-border py-8 outline-offset-4 sm:py-10"
+                className="scroll-mt-28 border-b border-border py-6 outline-offset-4"
               >
                 <h2
                   id={`${section.id}-heading`}

@@ -2,10 +2,9 @@ import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ContactPanel } from "@/components/contact/contact-panel";
+import frame from "../company/company.module.css";
 import { sampleDatasets } from "@/lib/dataset-samples";
 import { DatasetLibrary } from "@/components/datasets/dataset-library";
-import styles from "@/components/datasets/datasets.module.css";
 
 export const metadata = createPageMetadata({
   path: "/datasets",
@@ -142,17 +141,12 @@ function SampleLink({
 
 function CatalogRow({ item }: { item: CatalogItem }) {
   return (
-    <article
-      className={`${styles.comingSoonCard} flex flex-col overflow-hidden rounded-panel border border-dashed border-border-strong bg-surface/40 p-6`}
-    >
+    <article className="bg-[#e8e8e4] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted-foreground">
         <p>{item.meta}</p>
-        <p className="inline-flex items-center gap-2">
-          <span aria-hidden="true" className={styles.developmentMark} />
-          In development
-        </p>
+        <p className="inline-flex items-center gap-2">In development</p>
       </div>
-      <h3 className="mt-6 text-xl font-medium leading-snug tracking-[-0.02em]">
+      <h3 className="mt-2 text-lg font-medium leading-snug tracking-[-0.02em]">
         {item.name}
       </h3>
       <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
@@ -164,19 +158,15 @@ function CatalogRow({ item }: { item: CatalogItem }) {
 
 export default function DatasetsPage() {
   return (
-    <div
-      className={`${styles.page} overflow-x-clip bg-background text-foreground`}
-    >
-      <div className="mx-auto w-full max-w-[1320px] px-5 pb-16 sm:px-8 lg:px-10">
+    <div className={frame.frame}>
+      <div>
         <header
-          className={`${styles.hero} grid gap-8 py-16 sm:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16 lg:py-24`}
+          className={`${frame.section} grid gap-5 border-b border-border py-8 md:grid-cols-[1fr_1fr] md:items-end md:gap-10 md:py-10`}
         >
           <div>
-            <p className="font-mono text-xs text-muted-foreground">Datasets</p>
-            <h1 className="mt-5 text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
-              Expert-built data.
-              <br />
-              Ready for your next model.
+            <p className={frame.label}>DUSKER / DATASETS</p>
+            <h1 className="mt-3 text-balance text-[42px] font-medium leading-[1.05] tracking-[-0.05em] sm:text-[56px]">
+              The dataset index.
             </h1>
           </div>
           <div className="max-w-lg lg:pb-1">
@@ -185,12 +175,12 @@ export default function DatasetsPage() {
               reinforcement learning. Start with public samples or request a
               custom collection.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
               <Link
-                href="#public-samples"
+                href="/datasets/explore"
                 className="action-button inline-flex min-h-11 items-center rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                Explore datasets
+                Browse public tasks
               </Link>
               <Link
                 href="/company/contact"
@@ -207,123 +197,118 @@ export default function DatasetsPage() {
             </div>
           </div>
         </header>
-
-        <section
-          id="public-samples"
-          aria-labelledby="public-samples-heading"
-          className="scroll-mt-24 pb-16 pt-4 sm:pb-24"
-        >
-          <h2
-            id="public-samples-heading"
-            className="text-[30px] font-medium tracking-[-0.035em] sm:text-[32px]"
+        <div className={frame.section}>
+          <section
+            id="public-samples"
+            aria-labelledby="public-samples-heading"
+            className="scroll-mt-24 py-7"
           >
-            Available to explore
-          </h2>
-          <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
-            Browse public sample tasks and view their source on GitHub.
-          </p>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {sampleDatasets.map((dataset) => (
-              <article
-                key={dataset.id}
-                className={`${styles.sampleCard} group flex flex-col overflow-hidden rounded-panel border border-border p-6`}
-              >
-                <h3 className="text-xl font-medium leading-snug tracking-[-0.02em]">
-                  {dataset.name}
-                </h3>
-                <p className="mb-6 mt-3 text-sm leading-6 text-muted-foreground">
-                  {dataset.description}
-                </p>
-                <div className="mt-auto">
-                  <SampleLink
-                    href={`/datasets/explore?dataset=${dataset.id}`}
-                    label="View dataset"
-                  />
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section
-          id="catalog"
-          aria-labelledby="library-heading"
-          className="scroll-mt-24 pb-16 sm:pb-24"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2
-                id="library-heading"
-                className="text-[30px] font-medium tracking-[-0.035em] sm:text-[32px]"
-              >
-                Dataset library
-              </h2>
-              <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
-                Explore more collections across coding, STEM, agents, physical
-                AI, and healthcare.
-              </p>
-            </div>
-            <nav
-              aria-label="Catalog sections"
-              className="flex flex-wrap gap-x-5"
+            <h2
+              id="public-samples-heading"
+              className="text-[30px] font-medium tracking-[-0.035em] sm:text-[32px]"
             >
-              <a
-                href="#coming-soon"
-                className="inline-flex min-h-11 items-center rounded-control font-mono text-xs text-primary-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                Coming soon
-              </a>
-            </nav>
-          </div>
-
-          <DatasetLibrary
-            datasets={[
-              ...catalogDatasets,
-              ...alsoInCatalog.map((item) => ({
-                tag: item.meta,
-                tags: item.tags ?? [],
-                name: item.name,
-                description: item.description,
-              })),
-            ]}
-          />
-        </section>
-
-        <section id="coming-soon" className="scroll-mt-24 pb-16 sm:pb-24">
-          <h2 className="text-[30px] font-medium tracking-[-0.035em]">
-            Coming soon
-          </h2>
-          <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
-            New collections in production.
-          </p>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {comingSoon.map((item) => (
-              <CatalogRow key={item.name} item={item} />
-            ))}
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="contact-heading"
-          className="border-t border-border pt-12 sm:pt-16"
-        >
-          <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-24">
-            <ContactPanel
-              headingId="contact-heading"
-              eyebrow="Find the right dataset"
-              title="Get samples in 24 hours."
-              description="Verified data for your next evaluation or training run."
-              actionLabel="Request samples"
-            />
-            <p className="max-w-xs text-lg leading-8 text-muted-foreground lg:mx-auto">
-              Your tasks.
-              <br />
-              Your harness.
-              <br />
-              Verified from the start.
+              Public collections
+            </h2>
+            <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+              Browse public sample tasks and view their source on GitHub.
             </p>
-          </div>
-        </section>
+            <div className="mt-4 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+              {sampleDatasets.map((dataset, index) => (
+                <Link
+                  href={`/datasets/explore?dataset=${dataset.id}`}
+                  key={dataset.id}
+                  className="group flex flex-col gap-2 bg-[#fdfdfb] p-4 hover:bg-[#e5eae7] focus-visible:z-10 focus-visible:outline-2"
+                >
+                  <span className={frame.label}>COLLECTION / 0{index + 1}</span>
+                  <h3 className="text-xl font-medium leading-snug tracking-[-0.02em]">
+                    {dataset.name}
+                  </h3>
+                  <p className="text-sm leading-5 text-muted-foreground">
+                    {dataset.description}
+                  </p>
+                  <span className="mt-auto flex justify-between pt-2 font-mono text-xs">
+                    <span>
+                      {dataset.tasks.length}{" "}
+                      {dataset.tasks.length === 1 ? "task" : "tasks"}
+                    </span>
+                    <span>View dataset ↗</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <section
+            id="catalog"
+            aria-labelledby="library-heading"
+            className="scroll-mt-24 border-t border-border py-7"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2
+                  id="library-heading"
+                  className="text-[30px] font-medium tracking-[-0.035em] sm:text-[32px]"
+                >
+                  Licensing catalog
+                </h2>
+                <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+                  Explore more collections across coding, STEM, agents, physical
+                  AI, and healthcare.
+                </p>
+              </div>
+              <nav
+                aria-label="Catalog sections"
+                className="flex flex-wrap gap-x-5"
+              >
+                <a
+                  href="#coming-soon"
+                  className="inline-flex min-h-11 items-center rounded-control font-mono text-xs text-primary-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Coming soon
+                </a>
+              </nav>
+            </div>
+
+            <DatasetLibrary
+              datasets={[
+                ...catalogDatasets,
+                ...alsoInCatalog.map((item) => ({
+                  tag: item.meta,
+                  tags: item.tags ?? [],
+                  name: item.name,
+                  description: item.description,
+                })),
+              ]}
+            />
+          </section>
+
+          <section
+            id="coming-soon"
+            className="scroll-mt-24 border-t border-border py-7"
+          >
+            <h2 className="text-[30px] font-medium tracking-[-0.035em]">
+              Coming soon
+            </h2>
+            <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+              New collections in production.
+            </p>
+            <div className="mt-4 grid gap-px border border-border bg-border md:grid-cols-3">
+              {comingSoon.map((item) => (
+                <CatalogRow key={item.name} item={item} />
+              ))}
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="contact-heading"
+            className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-5"
+          >
+            <h2 id="contact-heading" className="text-xl tracking-tight">
+              Need samples for your workflow?
+            </h2>
+            <SampleLink />
+          </section>
+        </div>
       </div>
     </div>
   );
