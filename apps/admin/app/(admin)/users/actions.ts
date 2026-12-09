@@ -19,7 +19,7 @@ export async function banUserAction(userId: string, input: unknown): Promise<Act
   const auth = await requireAdmin();
   if (!auth.ok) return { ok: false, error: auth.error };
 
-  const parsed = banSchema.safeParse({ userId, ...(input as object) });
+  const parsed = banSchema.safeParse({ ...(input as object), userId });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
   }
@@ -40,7 +40,7 @@ export async function unbanUserAction(userId: string, input: unknown): Promise<A
   const auth = await requireAdmin();
   if (!auth.ok) return { ok: false, error: auth.error };
 
-  const parsed = unbanSchema.safeParse({ userId, ...(input as object) });
+  const parsed = unbanSchema.safeParse({ ...(input as object), userId });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
   }

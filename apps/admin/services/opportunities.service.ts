@@ -316,15 +316,21 @@ export async function attachStep(
     .maybeSingle();
   if (existing) return { ok: false, error: "That step is already attached." };
 
-  const { count } = await admin
+  // Removing a step leaves gaps in sort values, so count is not a safe
+  // append position (e.g. sorts [0, 2] must append at 3, not 2).
+  const { data: lastStep, error: sortError } = await admin
     .from("opportunity_steps")
-    .select("id", { count: "exact", head: true })
-    .eq("opportunity_id", opportunityId);
+    .select("sort")
+    .eq("opportunity_id", opportunityId)
+    .order("sort", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (sortError) return { ok: false, error: "Could not load the step order. Please try again." };
 
   const { error } = await admin.from("opportunity_steps").insert({
     opportunity_id: opportunityId,
     step_id: stepTemplateId,
-    sort: count ?? 0,
+    sort: lastStep ? Number(lastStep.sort) + 1 : 0,
   });
   if (error) return { ok: false, error: error.message };
 

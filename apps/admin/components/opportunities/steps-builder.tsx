@@ -7,7 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { quizQuestionSchema, stepTemplateSchema } from "@repo/experts-shared/schemas";
 import { QUIZ_QUESTION_TYPES, STEP_KINDS } from "@repo/experts-shared/constants";
-import { formResolver } from "@/lib/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChipInput } from "@/components/ui/chip-input";
@@ -217,7 +216,7 @@ export function StepsBuilder({
                 {step.template?.description || "No description."}
               </p>
 
-              <div className="flex flex-col gap-2 border-t border-border pt-2">
+              {step.template?.kind === "screener_quiz" ? <div className="flex flex-col gap-2 border-t border-border pt-2">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                     Screening questions ({step.questions.length})
@@ -280,7 +279,7 @@ export function StepsBuilder({
                     ))}
                   </ul>
                 )}
-              </div>
+              </div> : null}
             </li>
           ))}
         </ol>
@@ -392,7 +391,9 @@ function QuestionDialog({
   const editing = Boolean(target?.question);
 
   const form = useForm<QuestionValues>({
-    resolver: zodResolver(quizQuestionSchema),
+    // Keep input values here: the server action validates again, and the
+    // schema's null output for a blank maxLength is not a valid schema input.
+    resolver: zodResolver(quizQuestionSchema, undefined, { raw: true }),
     defaultValues: {
       type: target?.question?.type ?? "single_choice",
       prompt: target?.question?.prompt ?? "",

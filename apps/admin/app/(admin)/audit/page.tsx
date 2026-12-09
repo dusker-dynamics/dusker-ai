@@ -2,6 +2,7 @@ import { formatRelativeTime } from "@repo/experts-shared/format";
 import { listAuditEntries } from "@/services/audit.service";
 import { Badge } from "@/components/ui/badge";
 import { ListPagination, labelFor } from "@/components/ui/admin-list";
+import { parsePage } from "@/lib/pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export default async function AuditPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const params = await searchParams;
-  const page = Math.max(1, Number(params.page ?? "1") || 1);
+  const page = parsePage(params.page);
   const { items, total } = await listAuditEntries(page);
 
   return (

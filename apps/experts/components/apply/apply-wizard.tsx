@@ -489,8 +489,9 @@ function QuizStep({
         setError("Please answer every required question.");
         return;
       }
-      if (value.trim().length > 5000) {
-        setError("Answers must be 5000 characters or fewer.");
+      const limit = question.maxLength ?? 5000;
+      if (value.trim().length > limit) {
+        setError(`Answers must be ${limit} characters or fewer.`);
         return;
       }
     }
@@ -504,7 +505,7 @@ function QuizStep({
         <p className="text-sm text-muted-foreground">
           This step has no questions — confirm it to continue.
         </p>
-        <Button disabled={pending} onClick={() => void onComplete({ confirmed: true })}>
+        <Button disabled={pending} onClick={() => void onComplete({ answers: {} })}>
           {pending ? "Saving…" : "Confirm & continue"}
         </Button>
       </div>
@@ -530,6 +531,7 @@ function QuizStep({
               <Input
                 id={`question-${question.id}`}
                 value={value}
+                maxLength={question.maxLength ?? 5000}
                 placeholder="Your answer"
                 onChange={(event) => setValue(question.id, event.target.value)}
               />

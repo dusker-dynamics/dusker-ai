@@ -87,6 +87,13 @@ export async function getOverviewStats(): Promise<OverviewStats> {
   ]);
 
   if (earnings.error) throw new Error("Could not load earnings totals.");
+  if ([
+    usersTotal, usersBanned, oppPublished, oppDraft, oppClosed,
+    appsInProgress, appsSubmitted, appsInReview, appsAccepted, appsRejected,
+    deletionsPending,
+  ].some((result) => result.error)) {
+    throw new Error("Could not load overview statistics. Please try again.");
+  }
 
   return {
     usersTotal: usersTotal.count ?? 0,

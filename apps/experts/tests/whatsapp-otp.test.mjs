@@ -1,4 +1,3 @@
-/* eslint-disable turbo/no-undeclared-env-vars -- Synthetic test credentials. */
 import assert from "node:assert/strict";
 import process from "node:process";
 import { test } from "node:test";

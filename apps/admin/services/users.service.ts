@@ -269,6 +269,22 @@ export async function unbanUser(input: {
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Console is not configured." };
 
+  // A failed deletion deliberately leaves the account locked. Restoring
+  // access here would allow uploads/writes while cleanup is being retried.
+  const { data: deletionJob, error: deletionError } = await admin
+    .from("account_deletion_jobs")
+    .select("id")
+    .eq("owner_id", input.userId)
+    .neq("status", "completed")
+    .limit(1)
+    .maybeSingle();
+  if (deletionError) {
+    return { ok: false, error: "Could not verify the account lock. Please try again." };
+  }
+  if (deletionJob) {
+    return { ok: false, error: "This account is locked for deletion. Retry cleanup from Deletion requests instead." };
+  }
+
   const { error: authError } = await admin.auth.admin.updateUserById(input.userId, {
     ban_duration: "none",
   });
@@ -280,22 +296,18 @@ export async function unbanUser(input: {
     .eq("id", input.userId);
   if (error) return { ok: false, error: error.message };
 
-  const { data: openBan } = await admin
+  // A retried ban may have produced several open audit records. Lift all
+  // of them rather than maybeSingle(), which fails when more than one exists.
+  const { error: liftError } = await admin
     .from("bans")
-    .select("id")
+    .update({
+      lifted_at: new Date().toISOString(),
+      lift_note: input.liftNote ?? "",
+    })
     .eq("user_id", input.userId)
-    .is("lifted_at", null)
-    .order("banned_at", { ascending: false })
-    .maybeSingle();
-
-  if (openBan) {
-    await admin
-      .from("bans")
-      .update({
-        lifted_at: new Date().toISOString(),
-        lift_note: input.liftNote ?? "",
-      })
-      .eq("id", openBan.id);
+    .is("lifted_at", null);
+  if (liftError) {
+    return { ok: false, error: "Sign-in access was restored, but the ban history could not be updated. Retry the unban." };
   }
 
   await recordAdminAction({

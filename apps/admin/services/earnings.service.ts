@@ -44,13 +44,14 @@ export async function listEarnings(options: {
     query = query.eq("status", options.status);
   if (options.userId) query = query.eq("user_id", options.userId);
 
-  const { data, count } = await query;
+  const { data, count, error } = await query;
+  if (error) throw new Error("Could not load earnings records. Please try again.");
 
   return {
     items: (data ?? []).map((row) => ({
       id: row.id as string,
       user_id: row.user_id as string,
-      user_name: String(singleName(row.user)),
+      user_name: singleName(row.user) ?? "",
       amount: Number(row.amount),
       currency: row.currency as string,
       kind: row.kind as string,

@@ -87,6 +87,7 @@ export async function getProfileBundle() {
   for (let i = 0; i < tables.length; i += 1) {
     const result = tableResults[i];
     if (!result) continue;
+    if (result.error) throw new Error("Could not load your profile details. Please try again.");
     const rows = (result.data ?? []) as unknown[];
     const table = tables[i] as ProfileTable;
     bundle[table] = SINGLE_ROW_TABLES.has(table) ? (rows[0] ?? null) : rows;
@@ -160,6 +161,8 @@ export async function getOnboardingStartData() {
   ]);
 
   if (profileResult.error) throw new Error("Could not load your profile.");
+  if ([resumeResult, educationResult, workResult, locationResult].some((result) => result.error))
+    throw new Error("Could not load your profile details. Please try again.");
 
   return {
     profile: {

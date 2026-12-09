@@ -229,7 +229,9 @@ export default async function HomePage({ searchParams }: {
                   <Badge tone={STATUS_TONES[application.status] ?? "neutral"}>
                     {application.status === "in_progress"
                       ? "In progress"
-                      : "Submitted"}
+                      : application.status === "in_review"
+                        ? "In review"
+                        : "Submitted"}
                   </Badge>
                 </div>
                 {application.steps_total > 0 ? (

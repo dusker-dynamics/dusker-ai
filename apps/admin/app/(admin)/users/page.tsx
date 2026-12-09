@@ -7,6 +7,7 @@ import { Input, Select } from "@/components/ui/inputs";
 import { ListPagination } from "@/components/ui/admin-list";
 import { EmptyState } from "@/components/ui/primitives";
 import { RecordLink } from "@/components/ui/record-link";
+import { parsePage } from "@/lib/pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function UsersPage({
 }) {
   const params = await searchParams;
   const status = params.status ?? "all";
-  const page = Math.max(1, Number(params.page ?? "1") || 1);
+  const page = parsePage(params.page);
   const search = params.q?.trim() ?? "";
 
   const { items, total } = await listUsers({ search, status, page });

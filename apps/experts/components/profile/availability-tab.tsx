@@ -139,7 +139,7 @@ export function AvailabilityTab({
 
       <FormSection
         title="Weekly availability"
-        description="Set the hours you are generally free each day. This is shown to the recruiting team."
+        description="Select the days you are available and set the hours you are generally free. This is shown to the recruiting team."
       >
         <div className="flex flex-col gap-2">
           {WEEKDAYS.map((weekday) => {
@@ -153,9 +153,9 @@ export function AvailabilityTab({
                 <div className="flex min-w-32 items-center gap-3">
                   <Checkbox
                     label={weekday.label}
-                    checked={row.unavailable}
+                    checked={!row.unavailable}
                     onChange={(event) =>
-                      updateRow(row.day, { unavailable: event.target.checked })
+                      updateRow(row.day, { unavailable: !event.target.checked })
                     }
                   />
                 </div>

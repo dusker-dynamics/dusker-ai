@@ -41,7 +41,8 @@ export async function listReferrals(options: {
   if (options.status && options.status !== "all")
     query = query.eq("status", options.status);
 
-  const { data, count } = await query;
+  const { data, count, error } = await query;
+  if (error) throw new Error("Could not load referrals. Please try again.");
 
   return {
     items: (data ?? []).map((row) => {

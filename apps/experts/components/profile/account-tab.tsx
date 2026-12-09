@@ -32,7 +32,10 @@ export function AccountTab({
   justVerified?: boolean;
 }) {
   const router = useRouter();
-  const { pending, run, error } = useServerAction();
+  const avatarAction = useServerAction();
+  const verificationAction = useServerAction();
+  const emailChangeAction = useServerAction();
+  const deletionAction = useServerAction();
   const inputId = "avatar-file-input";
 
   const onAvatar = async (fileList: FileList | null) => {
@@ -40,7 +43,7 @@ export function AccountTab({
     if (!file) return;
     const formData = new FormData();
     formData.set("file", file);
-    const result = await run(() => uploadAvatarAction(formData), { errorTitle: "Upload failed" });
+    const result = await avatarAction.run(() => uploadAvatarAction(formData), { errorTitle: "Upload failed" });
     if (result?.ok) {
       toastSuccess("Avatar updated");
       router.refresh();
@@ -56,7 +59,7 @@ export function AccountTab({
   });
 
   const onChangeEmail = emailForm.handleSubmit(async (values) => {
-    const result = await run(() => changeEmailAction(values.email), { errorTitle: "Change email failed" });
+    const result = await emailChangeAction.run(() => changeEmailAction(values.email), { errorTitle: "Change email failed" });
     if (result?.ok) {
       toastSuccess(
         "Check your inbox",
@@ -70,7 +73,8 @@ export function AccountTab({
   const [resendState, setResendState] = useState<"idle" | "sent" | "error">("idle");
 
   const resendVerification = async () => {
-    const result = await run(() => resendEmailVerificationAction(), {
+    setResendState("idle");
+    const result = await verificationAction.run(() => resendEmailVerificationAction(), {
       errorTitle: "Could not resend",
     });
     setResendState(result?.ok ? "sent" : "error");
@@ -91,7 +95,7 @@ export function AccountTab({
   });
 
   const onDelete = deletionForm.handleSubmit(async (values) => {
-    const result = await run(() => requestDeletionAction(values.reason), { errorTitle: "Request failed" });
+    const result = await deletionAction.run(() => requestDeletionAction(values.reason), { errorTitle: "Request failed" });
     if (result?.ok) {
       toastSuccess("Deletion request sent", "An administrator will review it shortly.");
       setDeletionOpen(false);
@@ -101,7 +105,6 @@ export function AccountTab({
 
   return (
     <div className="flex flex-col gap-8">
-      {error ? <p role="alert" className="rounded-control border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</p> : null}
       <FormSection title="Avatar" description="PNG, JPG or GIF, up to 2MB. Shown next to your name.">
         <div className="flex items-center gap-4">
           {profile.avatar_path ? (
@@ -121,13 +124,13 @@ export function AccountTab({
               htmlFor={inputId}
               className="inline-flex h-11 cursor-pointer items-center rounded-control border border-border-strong px-4 text-sm font-medium hover:bg-surface-hover"
             >
-              {pending ? "Uploading…" : profile.avatar_path ? "Replace" : "Upload avatar"}
+              {avatarAction.pending ? "Uploading…" : profile.avatar_path ? "Replace" : "Upload avatar"}
             </label>
             <input
               id={inputId}
               type="file"
               accept="image/jpeg,image/png,image/gif"
-              disabled={pending}
+              disabled={avatarAction.pending}
               className="sr-only"
               onChange={(event) => {
                 void onAvatar(event.target.files);
@@ -136,6 +139,7 @@ export function AccountTab({
             />
           </div>
         </div>
+        {avatarAction.error ? <p role="alert" className="mt-2 text-sm text-destructive">{avatarAction.error}</p> : null}
       </FormSection>
 
       <FormSection
@@ -161,9 +165,10 @@ export function AccountTab({
                   variant="ghost"
                   size="sm"
                   onClick={resendVerification}
-                  disabled={pending}
+                  disabled={verificationAction.pending || emailChangeAction.pending}
+                  aria-busy={verificationAction.pending}
                 >
-                  {pending ? "Sending…" : "Send verification email"}
+                  {verificationAction.pending ? "Sending…" : "Send verification email"}
                 </Button>
               </>
             )}
@@ -174,8 +179,8 @@ export function AccountTab({
             </p>
           ) : null}
           {resendState === "error" ? (
-            <p className="text-[13px] text-warning">
-              Couldn&apos;t send right now. Wait a minute and try again.
+            <p role="alert" className="text-[13px] text-warning">
+              {verificationAction.error ?? "Couldn't send right now. Wait a minute and try again."}
             </p>
           ) : null}
           <form onSubmit={onChangeEmail} noValidate className="flex flex-wrap items-start gap-3">
@@ -189,11 +194,12 @@ export function AccountTab({
               <Input id="newEmail" type="email" placeholder="you@example.com" {...emailForm.register("email")} />
             </Field>
             <div className="sm:pt-6">
-              <Button variant="secondary" size="md" type="submit" disabled={pending}>
-                Request change
+              <Button variant="secondary" size="md" type="submit" disabled={emailChangeAction.pending || verificationAction.pending}>
+                {emailChangeAction.pending ? "Requesting…" : "Request change"}
               </Button>
             </div>
           </form>
+          {emailChangeAction.error ? <p role="alert" className="text-sm text-destructive">{emailChangeAction.error}</p> : null}
         </div>
       </FormSection>
 
@@ -218,8 +224,8 @@ export function AccountTab({
         )}
       </FormSection>
 
-      <Dialog open={deletionOpen} onClose={() => { if (!pending) setDeletionOpen(false); }} title="Request account deletion">
-        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+      <Dialog open={deletionOpen} onClose={() => { if (!deletionAction.pending) setDeletionOpen(false); }} title="Request account deletion">
+        {deletionAction.error ? <p role="alert" className="text-sm text-destructive">{deletionAction.error}</p> : null}
         <form onSubmit={onDelete} noValidate className="flex flex-col gap-4">
           <Field
             label="Why are you leaving? (helps us improve)"
@@ -233,10 +239,10 @@ export function AccountTab({
             This does not delete anything immediately — an administrator reviews every request.
           </p>
           <div className="flex items-center gap-2">
-            <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Sending…" : "Send request"}
+            <Button type="submit" variant="destructive" disabled={deletionAction.pending}>
+              {deletionAction.pending ? "Sending…" : "Send request"}
             </Button>
-            <Button variant="ghost" disabled={pending} onClick={() => setDeletionOpen(false)}>
+            <Button variant="ghost" disabled={deletionAction.pending} onClick={() => setDeletionOpen(false)}>
               Cancel
             </Button>
           </div>

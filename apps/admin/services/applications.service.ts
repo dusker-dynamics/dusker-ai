@@ -51,7 +51,8 @@ export async function listApplications(options: {
   if (options.status && options.status !== "all")
     query = query.eq("status", options.status);
 
-  const { data, count } = await query;
+  const { data, count, error } = await query;
+  if (error) throw new Error("Could not load applications. Please try again.");
   const userIds = (data ?? [])
     .map((row) => single<{ id: string }>(row.user)?.id)
     .filter((id): id is string => Boolean(id));
@@ -180,7 +181,9 @@ export async function getApplicationDetail(applicationId: string) {
       answer: q.type === "multi_choice" ? decodeChoices(q.answer!).join(", ") : q.answer!,
       question: { prompt: q.prompt, type: q.type, helper_text: q.helper_text },
     }))) : (answers.data ?? []).map((row) => ({
-      answer: row.answer as string,
+      answer: single<{ type: string }>(row.question)?.type === "multi_choice"
+        ? decodeChoices(row.answer as string).join(", ")
+        : row.answer as string,
       question: single<{ prompt: string; type: string; helper_text: string }>(
         row.question,
       ),

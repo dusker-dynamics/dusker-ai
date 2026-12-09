@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { ListPagination, StatusFilters } from "@/components/ui/admin-list";
 import { RecordLink } from "@/components/ui/record-link";
+import { parsePage } from "@/lib/pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function OpportunitiesPage({
   const status = STATUS_FILTERS.includes(params.status as (typeof STATUS_FILTERS)[number])
     ? (params.status ?? "all")
     : "all";
-  const page = Math.max(1, Number(params.page ?? "1") || 1);
+  const page = parsePage(params.page);
   const { items, total } = await listOpportunities({ status, page });
 
   return (

@@ -1,4 +1,3 @@
-/* eslint-disable turbo/no-undeclared-env-vars -- Synthetic test secrets, not build inputs. */
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import process from "node:process";

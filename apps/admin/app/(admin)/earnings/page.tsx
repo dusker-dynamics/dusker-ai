@@ -6,6 +6,7 @@ import { AddEarningsForm } from "@/components/earnings/add-earnings-form";
 import { MarkPaidButton } from "@/components/earnings/mark-paid-button";
 import { ListPagination, StatusFilters } from "@/components/ui/admin-list";
 import Link from "next/link";
+import { parsePage } from "@/lib/pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export default async function EarningsPage({
 }) {
   const params = await searchParams;
   const status = params.status ?? "all";
-  const page = Math.max(1,Number(params.page) || 1);
+  const page = parsePage(params.page);
   const [{ items, total }, totals] = await Promise.all([
     listEarnings({ status, page }),
     earningsTotals(),

@@ -6,6 +6,7 @@ import { Select } from "@/components/ui/inputs";
 import { ListPagination, labelFor } from "@/components/ui/admin-list";
 import { RecordLink } from "@/components/ui/record-link";
 import { buttonClass } from "@/components/ui/button";
+import { parsePage } from "@/lib/pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ export default async function ApplicationsPage({
   const params = await searchParams;
   const status = params.status ?? "all";
   const opportunityId = params.opportunity ?? "";
-  const page = Math.max(1, Number(params.page ?? "1") || 1);
+  const page = parsePage(params.page);
 
   const { items, total } = await listApplications({
     status,

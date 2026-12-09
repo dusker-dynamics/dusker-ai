@@ -22,6 +22,13 @@ export async function proxy(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
+  const redirectWithCookies = (url: URL) => {
+    const redirect = NextResponse.redirect(url);
+    for (const cookie of response.cookies.getAll()) {
+      redirect.cookies.set(cookie);
+    }
+    return redirect;
+  };
 
   const supabase = createServerClient(env.url, env.anonKey, {
     cookies: {
@@ -66,17 +73,15 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  if (OPEN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {
-    if (user && pathname === "/login") {
-      return NextResponse.redirect(new URL("/", request.url));
-    }
+  const isOpenPath = OPEN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  if (isOpenPath && (!user || pathname !== "/login")) {
     return response;
   }
 
   if (!user) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
+    return redirectWithCookies(loginUrl);
   }
 
   const { data: profile, error: profileError } = await supabase
@@ -95,15 +100,20 @@ export async function proxy(request: NextRequest) {
   }
 
   if (profile?.status === "banned") {
-    return NextResponse.redirect(new URL("/login?error=banned", request.url));
+    await supabase.auth.signOut();
+    return redirectWithCookies(new URL("/login?error=banned", request.url));
   }
 
-  if (profile?.role !== "admin") {
-    // Not an admin: end the session entirely so the console stays closed.
+  if (profile?.role !== "admin" || profile.status !== "active") {
+    // End inactive/non-admin sessions so login and guarded pages cannot loop.
     await supabase.auth.signOut();
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("error", "forbidden");
-    return NextResponse.redirect(loginUrl);
+    return redirectWithCookies(loginUrl);
+  }
+
+  if (pathname === "/login") {
+    return redirectWithCookies(new URL("/", request.url));
   }
 
   return response;

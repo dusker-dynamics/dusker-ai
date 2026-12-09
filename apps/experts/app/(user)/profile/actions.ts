@@ -522,28 +522,31 @@ export async function changeEmailAction(
     const supabase = await createClient();
     if (!supabase)
       return { ok: false, error: "Platform is not configured yet." };
-    const { data, error } = await supabase.auth.updateUser({
-      email: parsed.data,
-    });
-    if (error) return { ok: false, error: error.message };
-
-    // The new address is unverified until its link is clicked. Reset the
-    // flag (service role — users can't write this column) and send the
-    // verification email to the new address.
-    if (data.user) {
-      const { createAdminClient } = await import("@/lib/supabase/admin");
-      const admin = createAdminClient();
-      if (admin) {
-        await admin
+    const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+    if (!origin || !/^https?:\/\//.test(origin))
+      return { ok: false, error: "The public site URL is not configured." };
+    const { requestEmailChange } = await import("@/lib/email-change");
+    const result = await requestEmailChange(
+      supabase.auth,
+      parsed.data,
+      `${origin}/api/auth/callback?next=%2Fprofile`,
+      async (userId, email) => {
+        const { createAdminClient } = await import("@/lib/supabase/admin");
+        const admin = createAdminClient();
+        if (!admin) throw new Error("Platform is not configured yet.");
+        const { error } = await admin
           .from("profiles")
           .update({ email_verified_at: null })
-          .eq("id", data.user.id);
-      }
-      const { sendEmailVerification } =
-        await import("@/services/email-verification.service");
-      await sendEmailVerification(data.user.id, parsed.data);
-    }
-    return { ok: true };
+          .eq("id", userId);
+        if (error) throw new Error("Could not update email verification.");
+        const { sendEmailVerification } =
+          await import("@/services/email-verification.service");
+        const verification = await sendEmailVerification(userId, email);
+        if (!verification.ok) throw new Error(verification.error);
+      },
+    );
+    if (result.ok) revalidatePath("/profile");
+    return result;
   } catch (error) {
     return failure(error);
   }

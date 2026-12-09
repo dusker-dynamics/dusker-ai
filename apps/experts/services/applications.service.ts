@@ -335,10 +335,13 @@ export async function completeStep(
     if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
       return { ok: false, error: "Submit valid screening answers." };
     }
-    const { data: questions } = await supabase
+    const { data: questions, error: questionsError } = await supabase
       .from("quiz_questions")
       .select("id, type, options, max_length, required")
       .eq("step_id", stepTemplateId);
+    if (questionsError) {
+      return { ok: false, error: "Could not load screening questions. Please try again." };
+    }
     const answerMap = answers as Record<string, unknown>;
     const questionIds = new Set(
       (questions ?? []).map((question) => question.id),
