@@ -104,13 +104,22 @@
   flex: none;
   font-family: var(--font-mono), monospace;
 }
+/* One canvas height for every card keeps the copy aligned across a row. */
+.scene {
+  height: clamp(260px, 24vw, 330px);
+}
 .scene > figure {
   overflow: hidden;
-  width: min(100%, 400px);
+  width: min(100%, 380px);
   --background: #fff;
   border: 1px solid #dcdcd8;
   border-radius: 9px;
   box-shadow: 0 12px 24px -18px #29292955;
+}
+.scene > figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 @media (max-width: 720px) {
   .grid {

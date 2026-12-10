@@ -215,6 +215,7 @@ export function PhysicalScene() {
   return (
     <SvgScene
       title="Pick-and-sort episode"
+      variant="compact"
       reduced={reduced}
       stages={["Demonstrate", "Sort", "Verify"]}
       description="An eight-second robotic sorting demonstration. Three labeled balls on a tray are picked up in order and placed into matching blue, orange, and charcoal bins. The fingers close around each ball, which stays attached during lifting and transfer, then falls into its matching bin on release. Episode labels track each phase. The tray replenishes smoothly before the loop repeats."

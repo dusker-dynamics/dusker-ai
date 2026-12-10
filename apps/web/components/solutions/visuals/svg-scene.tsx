@@ -76,12 +76,18 @@ export function SvgScene({
   reduced,
   children,
   stages = ["Input", "Action", "Result"],
+  variant = "full",
 }: VisualProps & {
   title: string;
   description: string;
   caption: string;
   children: ReactNode | ((elapsed: number) => ReactNode);
   stages?: readonly [string, string, string];
+  /**
+   * "compact" drops the toolbar and caption chrome so the scene reads as a
+   * plain artifact card, matching the other gallery illustrations.
+   */
+  variant?: "full" | "compact";
 }) {
   const id = useId().replaceAll(":", "");
   const ref = useRef<HTMLElement>(null);
@@ -121,10 +127,13 @@ export function SvgScene({
     };
   }, []);
 
+  const compact = variant === "compact";
+
   return (
     <figure
       ref={ref}
       className={styles.scene}
+      data-variant={variant}
       data-running={running}
       data-reduced={reduced !== false}
       data-duration={sortLoopDuration}
@@ -133,15 +142,17 @@ export function SvgScene({
       }
       style={{ "--scene-time": `${elapsed}ms` } as CSSProperties}
     >
-      <div className={styles.toolbar}>
-        <p>{title}</p>
-        <span className={styles.example}>
-          Illustrative
-          {reduced === false
-            ? ` · ${stages[elapsed < 1600 ? 0 : elapsed < 5200 ? 1 : 2]}`
-            : ""}
-        </span>
-      </div>
+      {!compact && (
+        <div className={styles.toolbar}>
+          <p>{title}</p>
+          <span className={styles.example}>
+            Illustrative
+            {reduced === false
+              ? ` · ${stages[elapsed < 1600 ? 0 : elapsed < 5200 ? 1 : 2]}`
+              : ""}
+          </span>
+        </div>
+      )}
       <svg
         viewBox="0 0 480 340"
         fill="none"
@@ -173,32 +184,34 @@ export function SvgScene({
             : children}
         </SceneClock.Provider>
       </svg>
-      <figcaption className={styles.caption}>
-        <p>{caption}</p>
-        {reduced === false && (
-          <button
-            type="button"
-            onClick={() => setPaused((value) => !value)}
-            aria-pressed={paused}
-            aria-label={`Pause animation: ${title}`}
-          >
-            <svg
-              viewBox="0 0 16 16"
-              width="14"
-              height="14"
-              aria-hidden="true"
-              fill="currentColor"
+      {!compact && (
+        <figcaption className={styles.caption}>
+          <p>{caption}</p>
+          {reduced === false && (
+            <button
+              type="button"
+              onClick={() => setPaused((value) => !value)}
+              aria-pressed={paused}
+              aria-label={`Pause animation: ${title}`}
             >
-              {paused ? (
-                <path d="M4 2.5 13 8l-9 5.5Z" />
-              ) : (
-                <path d="M4 3h3v10H4zm5 0h3v10H9z" />
-              )}
-            </svg>
-            {paused ? "Play" : "Pause"}
-          </button>
-        )}
-      </figcaption>
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                aria-hidden="true"
+                fill="currentColor"
+              >
+                {paused ? (
+                  <path d="M4 2.5 13 8l-9 5.5Z" />
+                ) : (
+                  <path d="M4 3h3v10H4zm5 0h3v10H9z" />
+                )}
+              </svg>
+              {paused ? "Play" : "Pause"}
+            </button>
+          )}
+        </figcaption>
+      )}
     </figure>
   );
 }
