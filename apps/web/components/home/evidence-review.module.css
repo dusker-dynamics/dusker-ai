@@ -1,13 +1,12 @@
 .scene {
+  background: linear-gradient(var(--illustration-gradient-stops), var(--corner-color, #f87737) 98%);
+  --corner-color: #5651ca;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(42px, 8vw, 120px) minmax(0, 1.1fr);
   align-items: center;
   margin-top: 32px;
   padding: clamp(24px, 5vw, 76px);
   border-radius: 15px;
-  background:
-    radial-gradient(ellipse at 95% 118%, #ffb378, transparent 40%),
-    linear-gradient(115deg, #e8e9e6, #f5f5f2);
 }
 .inputs {
   display: grid;

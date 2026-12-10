@@ -864,6 +864,8 @@
   letter-spacing: -0.04em;
 }
 .flowCanvas {
+  background: linear-gradient(var(--illustration-gradient-stops), var(--corner-color, #f87737) 98%);
+  --corner-color: #3444d4;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -873,43 +875,6 @@
   padding: 64px 24px 56px;
   border-radius: 8px;
   overflow: hidden;
-  background: #ebebe9;
-}
-.flowCanvas::before {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  inset: -10%;
-  pointer-events: none;
-  background: linear-gradient(
-    111deg,
-    #f2f2f0 15%,
-    #ffae00 35%,
-    #ff791c 47%,
-    #ff3616 55%,
-    #6551f3 65%,
-    #3268d8 76%,
-    #747eff 90%
-  );
-  filter: blur(24px);
-  opacity: 0.65;
-  mask-image: linear-gradient(165deg, transparent 66%, #000 110%);
-}
-.flowCanvas::after {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    107deg,
-    transparent 0 46px,
-    #ffffff85 47px,
-    #ffffff85 48px,
-    transparent 49px 91px
-  );
-  opacity: 0.5;
-  mask-image: linear-gradient(165deg, transparent 70%, #000 110%);
 }
 .flowLines {
   position: absolute;

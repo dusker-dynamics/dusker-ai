@@ -1,0 +1,8 @@
+.tile {
+  background-color: #090909;
+  background-image:
+    radial-gradient(circle, #303030 0.65px, transparent 0.85px),
+    radial-gradient(circle, #222 0.65px, transparent 0.85px);
+  background-position: 0 0, 2px 2px;
+  background-size: 4px 4px;
+}

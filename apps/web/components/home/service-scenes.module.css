@@ -10,15 +10,15 @@
   color: #22231f;
 }
 .canvas {
+  background: linear-gradient(var(--illustration-gradient-stops), var(--corner-color, #f87737) 98%);
   display: grid;
   place-items: center;
   min-height: 242px;
   padding: 24px;
   border-radius: 12px;
-  background:
-    radial-gradient(ellipse at 100% 119%, #ffb37e, transparent 39%),
-    linear-gradient(125deg, #e8e9e6, #f5f5f2);
 }
+.tile:nth-child(2) .canvas { --corner-color: #5651ca; }
+.tile:nth-child(3) .canvas { --corner-color: #3444d4; }
 .paper,
 .matrix,
 .pair span {

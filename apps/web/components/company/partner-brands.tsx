@@ -1,6 +1,6 @@
 import Image from "next/image";
+import styles from "./partner-brands.module.css";
 
-// Invert the dark-background assets into monochrome marks for the light canvas.
 const partnerBrands = [
   {
     name: "Databricks",
@@ -34,18 +34,18 @@ const partnerBrands = [
 
 export function PartnerBrands() {
   return (
-    <ul className="grid grid-cols-2 gap-px border border-border bg-border md:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-neutral-800 bg-neutral-800 md:grid-cols-4">
       {partnerBrands.map((brand) => (
         <li
           key={brand.name}
-          className="flex h-24 min-w-0 items-center justify-center bg-background px-5 md:h-32 md:px-8"
+          className={`${styles.tile} isolate flex h-24 min-w-0 items-center justify-center px-5 text-white md:h-32 md:px-8`}
         >
           <Image
             src={brand.src}
             alt={brand.name}
             width={brand.width}
             height={brand.height}
-            className={`h-8 w-full object-contain grayscale invert mix-blend-multiply ${brand.className}`}
+            className={`h-8 w-full object-contain mix-blend-screen ${brand.className}`}
           />
         </li>
       ))}

@@ -16,6 +16,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { EnterpriseCapabilities } from "@/components/company/enterprise-capabilities";
 import { PartnerBrands } from "@/components/company/partner-brands";
 import { TeamMarquee } from "@/components/company/team-marquee";
+import cards from "@/components/company/expertise-cards.module.css";
 import catalog from "@/components/datasets/datasets.module.css";
 import styles from "../company.module.css";
 
@@ -232,17 +233,17 @@ export default function AboutPage() {
               />
             </Link>
           </div>
-          <ul className={`${catalog.page} mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5`}>
+          <ul className={`${catalog.page} mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5`}>
             {expertise.map((item) => (
               <li
                 key={item.title}
-                className={`${catalog.comingSoonCard} min-w-0 overflow-hidden rounded-panel border border-dashed border-border-strong bg-background p-5 last:col-span-2 sm:p-6 lg:last:col-span-1`}
+                className={`${catalog.comingSoonCard} ${cards.discipline} last:col-span-2 lg:last:col-span-1`}
               >
                 <HugeiconsIcon
                   icon={item.icon}
-                  size={25}
-                  strokeWidth={1.5}
-                  className="text-primary-ink"
+                  size={42}
+                  strokeWidth={1.6}
+                  className={cards.icon}
                   aria-hidden="true"
                 />
                 <h3 className="mt-6 text-base font-medium leading-6 tracking-[-0.015em] sm:text-lg">
