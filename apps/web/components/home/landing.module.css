@@ -1108,15 +1108,14 @@
 }
 .sectionHeading {
   display: grid;
-  grid-template-columns: 1fr 1.4fr auto;
-  gap: 30px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 24px;
+  align-items: baseline;
 }
 .sectionHeading .eyebrow {
-  padding-top: 7px;
+  grid-column: 1 / -1;
 }
-.sectionHeading h2,
-.servicesIntro h2 {
+.sectionHeading h2 {
   font-family: var(--font-display), sans-serif;
   font-size: clamp(32px, 3.8vw, 47px);
   font-weight: 450;
@@ -1505,144 +1504,10 @@
 .datasets {
   background: #ededec;
 }
-.datasetGrid {
-  display: grid;
-  grid-template-columns: .85fr 1.35fr;
-  margin-top: 50px;
-  gap: 0;
-  border: 1px solid #d9d9d7;
-  border-radius: 12px;
-  overflow: hidden;
-  background: white;
-}
-.datasetList {
-  min-width: 0;
-  background: #f6f6f5;
-  padding: 16px;
-}
-.datasetList button {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  text-align: left;
-  gap: 20px;
-  border-top: 1px solid #d6d6d4;
-  padding: 23px 4px;
-  font-size: 16px;
-  letter-spacing: -0.02em;
-  transition: background 0.2s;
-}
-.datasetList button:last-child {
-  border-bottom: 1px solid #d6d6d4;
-}
-.datasetList button > span:last-child {
-  margin-left: auto;
-}
-.datasetList button[aria-selected="true"] {
-  background: white;
-  box-shadow: inset 2px 0 #535352;
-  padding-left: 17px;
-}
-.datasetList button:hover {
-  background: #e6e6e4;
-}
-.datasetNumber {
-  font:
-    9px var(--font-mono),
-    monospace;
-  color: #777;
-}
-.datasetList small {
-  display: block;
-  margin-top: 8px;
-  font:
-    9px var(--font-mono),
-    monospace;
-  letter-spacing: 0;
-  color: #777;
-}
-.datasetPreview {
-  min-width: 0;
-  padding: 32px;
-  background: white;
-  color: #242424;
-  border-left: 1px solid #ddd;
-}
-.libraryBar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid #ddd; padding-bottom:14px; margin-bottom:20px; font-size:15px; font-weight:550; }
-.libraryBar code { color:#666; font:12px ui-monospace,monospace; }
-.previewLabel {
-  font:
-    11px var(--font-mono),
-    monospace;
-  letter-spacing: 0.08em;
-  color: #777;
-}
-.datasetPreview h3 {
-  margin: 22px 0 12px;
-  font-size: 28px;
-  font-weight: 450;
-  line-height: 1.2;
-  letter-spacing: -0.035em;
-}
-.datasetPreview > p {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-  max-width: 350px;
-}
-.previewTasks {
-  margin-top: 28px;
-}
-.previewTasks a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 0;
-  border-top: 1px solid #e2e2e2;
-  font:
-    12px/1.7 var(--font-mono),
-    monospace;
-  overflow-wrap: anywhere;
-}
-.previewTasks a > span:first-child {
-  color: #999;
-}
-.previewTasks a > span:last-child {
-  margin-left: auto;
-}
-.previewTasks a:hover {
-  color: #3268d8;
-}
-.previewAction {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  font-size: 12px;
-  color: #405eaa;
-  margin-top: 15px;
-}
-.collectionNote {
-  display: block;
-  margin-top: 15px;
-  color: #777;
-  font-size: 11px;
-  line-height: 1.7;
-}
 .services {
   display: block;
-  padding: 90px 64px;
+  padding: 80px clamp(22px, 5vw, 64px);
   border-top: 1px solid var(--line);
-}
-.servicesIntro h2 {
-  margin-top: 25px;
-  font-size: 38px;
-}
-.servicesIntro > p:not(.eyebrow) {
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--muted);
-  margin: 24px 0 15px;
 }
 .serviceRows > a {
   display: flex;
@@ -1690,7 +1555,6 @@
 }
 .flowHeading h2,
 .step h3,
-.datasetPreview h3,
 .serviceRows h3 {
   font-family: var(--font-display), sans-serif;
 }
@@ -1766,17 +1630,6 @@
   .walkthrough {
     gap: 30px;
     grid-template-columns: 1.4fr 1fr;
-  }
-  .sectionHeading {
-    grid-template-columns: 0.75fr 1.3fr auto;
-    gap: 15px;
-  }
-  .datasetGrid {
-    gap: 30px;
-  }
-  .datasetList button {
-    font-size: 14px;
-    gap: 12px;
   }
   .flowSection {
     padding-inline: 20px;
@@ -2042,24 +1895,10 @@
   .compact .windowBody {
     min-height: 365px;
   }
-  .datasetGrid {
-    grid-template-columns: 1fr;
-    gap: 26px;
-    margin-top: 30px;
-  }
-  .datasetList button {
-    padding-block: 18px;
-  }
-  .datasetPreview {
-    padding: 24px;
-  }
   .services {
     padding: 55px 22px;
     grid-template-columns: 1fr;
     gap: 35px;
-  }
-  .servicesIntro h2 {
-    font-size: 36px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { expertsPortalUrl } from "@/config/experts";
 import { motion, useReducedMotion } from "motion/react";
@@ -8,13 +7,12 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   CodeIcon,
   Folder01Icon,
-  File01Icon,
   Shield01Icon,
   CpuIcon,
   ChartHistogramIcon,
   ArrowRight01Icon,
 } from "@hugeicons/core-free-icons";
-import { sampleDatasets } from "@/lib/dataset-samples";
+import { CollectionShelf } from "./collection-shelf";
 import { benchmarkSource } from "@/lib/benchmark-results";
 import { FlutedGlass } from "./fluted-glass";
 import { FlowConnections } from "./flow-connections";
@@ -161,9 +159,7 @@ function EvaluationFlow() {
 }
 
 export function LandingPage() {
-  const [datasetIndex, setDatasetIndex] = useState(0);
   const reducedMotion = useReducedMotion();
-  const dataset = sampleDatasets[datasetIndex]!;
 
   const reveal = {
     initial: { opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 18 },
@@ -266,106 +262,13 @@ export function LandingPage() {
             All datasets <Arrow diagonal />
           </Link>
         </motion.div>
-        <div className={styles.datasetGrid}>
-          <div
-            className={styles.datasetList}
-            role="tablist"
-            aria-label="Dataset collections"
-            aria-orientation="vertical"
-          >
-            {sampleDatasets.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                id={`dataset-tab-${index}`}
-                aria-selected={datasetIndex === index}
-                aria-controls="dataset-preview"
-                tabIndex={datasetIndex === index ? 0 : -1}
-                onClick={() => setDatasetIndex(index)}
-                onKeyDown={(event) => {
-                  let next = index;
-                  if (event.key === "ArrowDown")
-                    next = (index + 1) % sampleDatasets.length;
-                  else if (event.key === "ArrowUp")
-                    next =
-                      (index - 1 + sampleDatasets.length) %
-                      sampleDatasets.length;
-                  else if (event.key === "Home") next = 0;
-                  else if (event.key === "End")
-                    next = sampleDatasets.length - 1;
-                  else return;
-                  event.preventDefault();
-                  setDatasetIndex(next);
-                  document.getElementById(`dataset-tab-${next}`)?.focus();
-                }}
-              >
-                <span className={styles.datasetNumber}>0{index + 1}</span>
-                <span>
-                  {
-                    [
-                      "Repository engineering",
-                      "Terminal workflows",
-                      "Systems & security",
-                      "Long-horizon agents",
-                    ][index]
-                  }
-                  <small>
-                    {item.tasks.length} public{" "}
-                    {item.tasks.length === 1 ? "sample" : "samples"}
-                  </small>
-                </span>
-                <Arrow diagonal />
-              </button>
-            ))}
-          </div>
-          <div
-            className={styles.datasetPreview}
-            id="dataset-preview"
-            role="tabpanel"
-            aria-labelledby={`dataset-tab-${datasetIndex}`}
-            tabIndex={0}
-          >
-            <div className={styles.libraryBar}><span>Task library</span><code>Public collections</code></div>
-            <span className={styles.previewLabel}>
-              COLLECTION / 0{datasetIndex + 1} · {dataset.tasks.length} PUBLIC{" "}
-              {dataset.tasks.length === 1 ? "SAMPLE" : "SAMPLES"}
-            </span>
-            <h3>{dataset.name}</h3>
-            <p>{dataset.description}</p>
-            <div className={styles.previewTasks}>
-              {dataset.tasks.slice(0, 3).map((task) => (
-                <Link
-                  key={task.path}
-                  href={`/datasets/explore?dataset=${dataset.id}`}
-                >
-                  <HugeiconsIcon icon={Folder01Icon} size={16} aria-hidden="true" />
-                  {task.name}
-                  <Arrow diagonal />
-                </Link>
-              ))}
-            </div>
-            <Link
-              className={styles.previewAction}
-              href={`/datasets/explore?dataset=${dataset.id}`}
-            >
-              Open collection <Arrow />
-            </Link>
-            <span className={styles.collectionNote}>
-              Dusker-authored tasks. Not official benchmark suite members.
-            </span>
-          </div>
-        </div>
+        <CollectionShelf />
       </section>
 
       <section className={styles.services} aria-labelledby="services-heading">
-        <motion.div {...reveal} className={styles.servicesIntro}>
+        <motion.div {...reveal} className={styles.sectionHeading}>
           <p className={styles.eyebrow}>03 / WORK WITH DUSKER</p>
           <h2 id="services-heading">Where does your agent need work?</h2>
-          <p>
-            Choose a starting point: a workflow to automate, a capability to
-            improve, or a release to verify.
-          </p>
           <Link className={styles.textLink} href="/solutions">
             Our solutions <Arrow diagonal />
           </Link>

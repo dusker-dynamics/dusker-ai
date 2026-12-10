@@ -1,0 +1,92 @@
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+  margin-top: 32px;
+}
+.folder {
+  display: flex;
+  flex-direction: column;
+  color: #22231f;
+}
+.tab {
+  align-self: flex-start;
+  padding: 6px 23px 5px 18px;
+  border-radius: 9px 16px 0 0;
+  background: #dbdcd6;
+  font:
+    12px/1.5 var(--font-mono),
+    monospace;
+}
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(20px, 2.5vw, 34px);
+  border-radius: 0 12px 12px;
+  background: #fafaf8;
+  box-shadow:
+    inset 0 1px #fff,
+    0 8px 20px -18px #43372d88;
+}
+.body small {
+  font:
+    12px/1.5 var(--font-mono),
+    monospace;
+  color: #686a62;
+}
+.body h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 5px 0 8px;
+  font:
+    500 clamp(21px, 2.1vw, 29px)/1.2 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.body h3 span {
+  color: #696b65;
+  font-size: 18px;
+}
+.body p {
+  margin-bottom: 22px;
+  color: #5f615a;
+  font-size: 15px;
+  line-height: 1.55;
+  max-width: 52ch;
+}
+.example {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 12px 14px;
+  border: 1px solid #dddfd7;
+  border-radius: 7px;
+  background: white;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.example svg {
+  flex: none;
+}
+.example small {
+  display: block;
+  margin-bottom: 2px;
+}
+.folder:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.note {
+  margin-top: 18px;
+  color: #656760;
+  font-size: 13px;
+}
+@media (max-width: 680px) {
+  .shelf {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
