@@ -74,7 +74,7 @@ export function ContactForm({
       action={formAction}
       noValidate
       aria-labelledby="project-form-heading"
-      className="min-w-0 rounded-none border border-border bg-background p-5 sm:p-8"
+      className="min-w-0 rounded-none border border-border bg-surface-raised p-5 sm:p-8"
     >
       <div>
         <h2

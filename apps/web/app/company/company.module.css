@@ -85,7 +85,10 @@
 .role:focus-visible {
   background: #eeeee9;
 }
-.direct,
+.direct {
+  background: var(--surface-raised);
+  color: #242422;
+}
 .teamTitle {
   background: #deded9;
   color: #242522;
@@ -97,8 +100,8 @@
   color: #51524e;
 }
 .opportunities {
-  background: #e8e8e4;
-  color: #30312e;
+  background: var(--surface-raised);
+  color: #242422;
 }
 .role h3 {
   font-size: clamp(18px, 2vw, 23px);
