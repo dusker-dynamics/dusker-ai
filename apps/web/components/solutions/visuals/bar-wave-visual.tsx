@@ -1,6 +1,7 @@
 "use client";
 
-import { SvgScene, type VisualProps } from "./svg-scene";
+import { useReducedMotion } from "motion/react";
+import { SvgScene } from "./svg-scene";
 import { getPickAndSortFrame, sortItems } from "./pick-and-sort";
 import s from "./svg-scenes.module.css";
 
@@ -209,14 +210,15 @@ function PickAndSortDiagram({ elapsed }: { elapsed: number }) {
   );
 }
 
-export function BarWaveVisual({ reduced }: VisualProps) {
+export function PhysicalScene() {
+  const reduced = useReducedMotion();
   return (
     <SvgScene
-      title="Human demonstrations → robot policies"
+      title="Pick-and-sort episode"
       reduced={reduced}
       stages={["Demonstrate", "Sort", "Verify"]}
       description="An eight-second robotic sorting demonstration. Three labeled balls on a tray are picked up in order and placed into matching blue, orange, and charcoal bins. The fingers close around each ball, which stays attached during lifting and transfer, then falls into its matching bin on release. Episode labels track each phase. The tray replenishes smoothly before the loop repeats."
-      caption="Reach. Grasp. Transfer. Release. One verifiable episode."
+      caption="Matched objects share a tray and bin label."
     >
       {(elapsed) => <PickAndSortDiagram elapsed={elapsed} />}
     </SvgScene>

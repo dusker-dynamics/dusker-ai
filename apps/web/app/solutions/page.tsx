@@ -6,8 +6,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { SolutionGallery } from "@/components/solutions/solution-gallery";
-import { EngagementSteps } from "@/components/solutions/engagement-steps";
-import { ResultCards } from "@/components/benchmarks/result-cards";
+import { RunLedger } from "@/components/solutions/run-ledger";
 import styles from "@/components/solutions/solutions.module.css";
 import company from "../company/company.module.css";
 
@@ -19,8 +18,7 @@ export const metadata = createPageMetadata({
 });
 
 const containerClass = company.section;
-const headingClass =
-  "text-balance text-[30px] font-medium leading-[1.15] tracking-[-0.035em] sm:text-[32px]";
+const headingClass = styles.sectionTitle;
 const actionClass =
   "action-button inline-flex min-h-11 items-center justify-center gap-3 rounded-control bg-primary px-5 font-mono text-xs font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none";
 const textLinkClass =
@@ -29,90 +27,45 @@ const textLinkClass =
 export default function SolutionsPage() {
   return (
     <div className={`${styles.page} ${company.frame} overflow-x-clip`}>
-      <header className={company.masthead}>
-        <p className={company.label}>SOLUTIONS / THE AGENT LIFECYCLE</p>
-        <div className="mt-5 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16">
-          <h1 className="max-w-xl text-balance text-[42px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[56px]">
-            Agents that survive production.
-          </h1>
-          <div className="max-w-lg lg:pb-1">
-            <p className="text-base leading-7 text-muted-foreground">
-              Know where your agent fails. Build what it needs. Keep it reliable
-              as your workflows change.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-              <Link href="/company/contact" className={actionClass}>
-                Discuss your workflow
-                <HugeiconsIcon
-                  icon={ArrowUpRight01Icon}
-                  size={17}
-                  aria-hidden="true"
-                />
-              </Link>
-              <a href="#services-heading" className={textLinkClass}>
-                Explore services
-                <HugeiconsIcon
-                  icon={ArrowRight01Icon}
-                  size={16}
-                  aria-hidden="true"
-                />
-              </a>
-            </div>
+      <header className={styles.hero}>
+        <div>
+          <p className={company.label}>AGENT ENGINEERING / SOLUTIONS</p>
+          <h1>Build an agent you can put to work.</h1>
+          <p className={styles.intro}>
+            Start with a workflow your team knows. We build the agent, test it
+            against real tasks, and trace failures back to the step that needs
+            work.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/company/contact" className={actionClass}>
+              Discuss your workflow{" "}
+              <HugeiconsIcon
+                icon={ArrowUpRight01Icon}
+                size={17}
+                aria-hidden="true"
+              />
+            </Link>
+            <a href="#services-heading" className={textLinkClass}>
+              Explore services ↓
+            </a>
           </div>
         </div>
+        <nav aria-label="Find a service" className={styles.directory}>
+          <p className={company.label}>WHERE ARE YOU STARTING?</p>
+          {[
+            ["benchmarking", "Measure", "What can my agent do today?"],
+            ["enterprise-agents", "Build", "Which steps can it take over?"],
+            ["fine-tuning", "Improve", "How do we fix repeated mistakes?"],
+            ["monitoring", "Operate", "Did this release change behavior?"],
+          ].map(([id, label, detail]) => (
+            <a key={id} href={`#${id}`}>
+              <strong>{label}</strong>
+              <span>{detail}</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+          ))}
+        </nav>
       </header>
-      <nav
-        aria-label="Find a service"
-        className="grid grid-cols-2 gap-px border-b border-border bg-border lg:grid-cols-4"
-      >
-        {[
-          {
-            href: "#benchmarking",
-            label: "Measure",
-            detail: "Understand what works.",
-          },
-          {
-            href: "#enterprise-agents",
-            label: "Build",
-            detail: "Automate a real workflow.",
-          },
-          {
-            href: "#fine-tuning",
-            label: "Improve",
-            detail: "Close the performance gap.",
-          },
-          {
-            href: "#monitoring",
-            label: "Operate",
-            detail: "Keep releases reliable.",
-          },
-        ].map((item, index) => (
-          <a
-            key={item.href}
-            href={item.href}
-            className="group block bg-[#fdfdfb] p-5 hover:bg-[#e8e8e4] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:p-7"
-          >
-            <span
-              aria-hidden="true"
-              className="mb-5 block font-mono text-xs text-muted-foreground"
-            >
-              0{index + 1}
-            </span>
-            <span className="flex items-center justify-between gap-2 text-lg font-medium tracking-[-0.02em]">
-              {item.label}
-              <HugeiconsIcon
-                icon={ArrowRight01Icon}
-                size={15}
-                aria-hidden="true"
-                className="text-muted-foreground transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-              />
-            </span>
-            <span className="mt-2 block text-sm leading-6 text-muted-foreground">
-              {item.detail}
-            </span>
-          </a>
-        ))}
-      </nav>
       <div className={containerClass}>
         <section aria-labelledby="services-heading" className="pt-12 sm:pt-16">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-5 sm:mb-10">
@@ -132,36 +85,30 @@ export default function SolutionsPage() {
           </div>
           <SolutionGallery />
         </section>
-
-        <EngagementSteps />
       </div>
 
       <section
         aria-labelledby="proof-heading"
-        className="border-y border-border py-16 sm:py-24"
+        className="border-y border-border bg-white py-16 sm:py-24"
       >
         <div className={containerClass}>
           <div className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-24">
             <div>
-              <p className={company.label}>03 / PUBLIC RESULTS</p>
+              <p className={company.label}>02 / PUBLIC RESULTS</p>
               <h2 id="proof-heading" className={`${headingClass} mt-5`}>
-                Evaluation you can inspect.
+                See what passed. Inspect what didn’t.
               </h2>
             </div>
             <p className="max-w-md text-base leading-7 text-muted-foreground lg:justify-self-end">
-              Recorded outcomes from our public task samples, with the run
-              settings and verifier evidence available to inspect.
+              Open a run to see its settings and source records. Each square
+              represents one scored attempt.
             </p>
           </div>
-          <ResultCards />
-          <p className="mt-6 text-xs leading-6 text-muted-foreground">
-            Small, selected samples; different models, effort settings, and
-            timeouts. These are observed pass rates, not training improvements
-            or a model ranking.
-          </p>
-          <p className="mt-1 text-xs leading-6 text-muted-foreground">
-            No train/held-out task split or repeated-suite variance is reported
-            for these samples.
+          <RunLedger />
+          <p className="mt-5 max-w-3xl text-sm leading-6 text-muted-foreground">
+            These are small, selected samples with different settings and
+            timeouts, not a model ranking or a measure of training gains. No
+            held-out split or repeated-suite variance is reported.
           </p>
           <Link href="/benchmarks" className={`${textLinkClass} mt-4`}>
             Explore benchmarks{" "}
