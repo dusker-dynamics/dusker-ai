@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { File01Icon } from "@hugeicons/core-free-icons";
 import { sampleDatasets } from "@/lib/dataset-samples";
 import s from "./collection-shelf.module.css";
 
@@ -18,26 +16,16 @@ export function CollectionShelf() {
         {sampleDatasets.map((dataset) => (
           <Link
             key={dataset.id}
-            className={s.folder}
             href={`/datasets/explore?dataset=${dataset.id}`}
+            className={s.folder}
           >
-            <span className={s.tab}>
-              {dataset.tasks.length}{" "}
-              {dataset.tasks.length === 1 ? "sample" : "samples"}
-            </span>
+            <span className={s.tab}>{dataset.name}</span>
             <div className={s.body}>
-              <small>{dataset.name}</small>
               <h3>
-                {labels[dataset.id]} <span aria-hidden="true">↗</span>
+                {labels[dataset.id] ?? dataset.name}{" "}
+                <span aria-hidden="true">↗</span>
               </h3>
               <p>{dataset.description}</p>
-              <div className={s.example}>
-                <HugeiconsIcon icon={File01Icon} size={19} aria-hidden="true" />
-                <div>
-                  <small>Sample task</small>
-                  {dataset.tasks[0]?.name}
-                </div>
-              </div>
             </div>
           </Link>
         ))}
