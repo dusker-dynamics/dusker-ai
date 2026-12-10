@@ -3,7 +3,7 @@
   max-width: 1320px;
   margin: 0 auto;
   padding: 0 var(--gutter) clamp(48px, 7vw, 88px);
-  background: #f2f2f0;
+  background: #ffffff;
   color: #222321;
   border-inline: 1px solid #dededb;
 }
@@ -102,7 +102,7 @@
   padding: clamp(36px, 5vw, 70px) var(--gutter);
   margin-inline: calc(-1 * var(--gutter));
   border-bottom: 1px solid #d6d6d1;
-  background: #f2f2f0;
+  background: #ffffff;
   position: relative;
 }
 .readerHeader::after {

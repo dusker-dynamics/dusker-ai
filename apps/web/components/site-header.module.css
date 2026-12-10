@@ -1,5 +1,5 @@
 .header {
-  background: #f2f2f0ed;
+  background: #ffffffed;
   backdrop-filter: blur(18px);
   border-bottom: 1px solid #dededb;
 }
@@ -285,7 +285,7 @@
 @media (max-width: 1023px) {
   .header {
     backdrop-filter: none;
-    background: #f2f2f0;
+    background: #ffffff;
   }
   .header[data-mobile-open="true"] {
     z-index: 80;
@@ -298,7 +298,7 @@
     height: calc(100dvh - 72px);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: #f2f2f0;
+    background: #ffffff;
     padding: 25px 24px max(24px, env(safe-area-inset-bottom));
     -webkit-overflow-scrolling: touch;
   }

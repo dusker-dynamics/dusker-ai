@@ -176,7 +176,7 @@ header[data-scrolled="true"] > .site-header-blur {
   --font-sans: var(--font-geist), sans-serif;
   --font-display: "Bricolage Grotesque Variable", var(--font-geist), sans-serif;
   color-scheme: light;
-  --background: #f2f2f0;
+  --background: #ffffff;
   --foreground: #1b1b1b;
   --surface: #eaeaea;
   --surface-raised: #fafaf9;
