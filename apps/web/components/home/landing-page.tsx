@@ -178,57 +178,16 @@ export function LandingPage() {
         </div>
         <div className={styles.heroCopy}>
           <h1 id="hero-heading">
-            <span className={styles.headlineLine}>
-              <strong>Dusker</strong> turns
+            <span className={styles.headlineTitle}>
+              Engineering{" "}<span className={styles.headlineSelection}>Intelligence</span>
             </span>{" "}
-            <span className={styles.headlineLine}>
-              human expertise{" "}
-              <svg
-                className={styles.headlineSignal}
-                viewBox="0 0 80 32"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path d="M0 20H13L19 14L26 23L36 6L44 24L52 13L58 17H80" />
-              </svg>
-            </span>{" "}
-            <span className={styles.headlineLine}>
-              into real-world tests for AI.
-            </span>
+            <span className={styles.headlineCaption}>where data meets purpose</span>
           </h1>
-          <nav className={styles.heroDirectory} aria-label="Explore Dusker">
-            {(
-              [
-                [
-                  "Experts",
-                  "Meet the people who design the tasks.",
-                  "/experts",
-                ],
-                [
-                  "Datasets",
-                  "Explore tasks and their verification criteria.",
-                  "/datasets/explore",
-                ],
-                [
-                  "Talk to us",
-                  "Plan an evaluation for your agent.",
-                  "/company/contact",
-                ],
-              ] as const
-            ).map(([label, description, href]) => (
-              <Link key={href} href={href}>
-                <span>
-                  <strong>{label}</strong>
-                  <small>{description}</small>
-                </span>
-              </Link>
-            ))}
-          </nav>
         </div>
-        <motion.div {...reveal} className={styles.heroProduct}>
+        <div className={styles.heroProduct}>
           <EvaluationTerminal />
           <FrameScout />
-        </motion.div>
+        </div>
         <div className={styles.heroFoot}>
           <Link href="/datasets/explore">
             Explore the task library ↗

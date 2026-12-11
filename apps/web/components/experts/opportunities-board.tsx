@@ -113,29 +113,29 @@ export function OpportunitiesBoard() {
         {visible.length} opportunities in {category}
       </p>
 
-      <div id="opportunity-results" className="mt-6 divide-y divide-border border border-border bg-[#fdfdfb]">
+      <ul id="opportunity-results" className="mt-4 divide-y divide-border border-y border-border sm:border-x sm:bg-[#fdfdfb]">
         {visible.map((opportunity) => (
-          <article
+          <li
             key={opportunity.name}
-            className="grid items-center gap-3 p-5 sm:p-6 lg:grid-cols-[8rem_minmax(0,1fr)_13rem] lg:gap-x-6 lg:gap-y-1"
+            className="grid items-center gap-1 py-3 sm:px-5 lg:grid-cols-[8rem_minmax(0,1fr)_13rem] lg:gap-x-6"
           >
             <span className="font-mono text-xs text-primary-ink">
               {opportunity.category}
             </span>
 
-            <h3 className="text-[22px] font-medium leading-snug tracking-[-0.025em]">
+            <h3 className="text-lg font-medium leading-snug tracking-[-0.025em] sm:text-xl">
               {opportunity.name}
             </h3>
 
             <ul
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs leading-5 text-muted-foreground lg:col-start-2 lg:row-start-2"
+              className="flex flex-wrap items-center gap-x-2 text-sm leading-5 text-muted-foreground lg:col-start-2 lg:row-start-2"
               aria-label="Required skills"
             >
               {opportunity.skills.map((skill, index) => (
-                <li key={skill} className="inline-flex items-center gap-3">
+                <li key={skill} className="inline-flex items-center gap-2">
                   {index > 0 && (
                     <span aria-hidden="true" className="text-border-strong">
-                      /
+                      ·
                     </span>
                   )}
                   {skill}
@@ -144,11 +144,11 @@ export function OpportunitiesBoard() {
             </ul>
 
             <div className="flex flex-wrap items-center justify-between gap-4 lg:col-start-3 lg:row-span-2 lg:row-start-1">
-              <div>
+              <div className="flex flex-wrap items-baseline gap-x-2 lg:block">
                 <p className="font-mono text-xs text-muted-foreground">
                   Estimated pay
                 </p>
-                <p className="mt-1 text-base font-medium">{opportunity.pay}</p>
+                <p className="text-base font-medium">{opportunity.pay}</p>
               </div>
               <a
                 href={expertsPortalUrl}
@@ -166,9 +166,9 @@ export function OpportunitiesBoard() {
                 />
               </a>
             </div>
-          </article>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

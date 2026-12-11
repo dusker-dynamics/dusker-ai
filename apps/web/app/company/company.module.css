@@ -86,7 +86,8 @@
   background: #eeeee9;
 }
 .direct {
-  background: var(--surface-raised);
+  background: #f2f7f5;
+  border: 1px solid #d4e2dc;
   color: #242422;
 }
 .teamTitle {
@@ -100,7 +101,8 @@
   color: #51524e;
 }
 .opportunities {
-  background: var(--surface-raised);
+  background: #fcfaf5;
+  border: 1px solid #e5dfd2;
   color: #242422;
 }
 .role h3 {

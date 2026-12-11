@@ -25,10 +25,21 @@ export function DatasetLibrary({ datasets }: { datasets: LibraryDataset[] }) {
 
   return (
     <div className="mt-4">
+      <label className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-border py-2 text-sm sm:hidden">
+        Domain
+        <select
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+          aria-controls="dataset-library-results"
+          className="min-h-11 flex-1 rounded-control border border-border-strong bg-white px-3"
+        >
+          {categories.map((item) => <option key={item}>{item}</option>)}
+        </select>
+      </label>
       <div
         role="group"
         aria-label="Filter datasets by domain"
-        className="flex flex-wrap gap-x-6 gap-y-1 border-b border-border"
+        className="hidden flex-wrap gap-x-6 gap-y-1 border-b border-border sm:flex"
       >
         {categories.map((item) => (
           <button
@@ -43,20 +54,21 @@ export function DatasetLibrary({ datasets }: { datasets: LibraryDataset[] }) {
           </button>
         ))}
       </div>
-      <p role="status" className="sr-only">
-        {visible.length} datasets in {category}
+      <p role="status" className="py-3 font-mono text-xs text-muted-foreground">
+        {visible.length} {visible.length === 1 ? "collection" : "collections"}
+        {category !== "All datasets" && ` · ${category}`}
       </p>
       <div
         id="dataset-library-results"
-        className="divide-y divide-border border-x border-b border-border bg-[#fdfdfb]"
+        className="divide-y divide-border border-y border-border bg-white sm:border-x"
       >
         {visible.map((dataset) => (
           <article
             key={dataset.name}
-            className="grid items-center gap-2 px-4 py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] lg:gap-x-6"
+            className="grid items-center gap-1 py-3 sm:px-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] lg:gap-x-6"
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground lg:col-span-2">
-              <p className="text-primary-ink">{dataset.tag}</p>
+              <p className="rounded-sm bg-[#edf3f0] px-2 py-0.5 text-[#375446]">{dataset.tag}</p>
               <ul
                 aria-label="Dataset tags"
                 className="flex flex-wrap items-center gap-2"

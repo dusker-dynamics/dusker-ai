@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import frame from "../company/company.module.css";
+import styles from "@/components/datasets/datasets.module.css";
 import { sampleDatasets } from "@/lib/dataset-samples";
 import { DatasetLibrary } from "@/components/datasets/dataset-library";
 
@@ -141,10 +142,10 @@ function SampleLink({
 
 function CatalogRow({ item }: { item: CatalogItem }) {
   return (
-    <article className="bg-[#e8e8e4] p-4">
+    <article className={`${styles.comingSoonCard} bg-[#fbfaf7] px-3 py-4 sm:p-5`}>
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted-foreground">
         <p>{item.meta}</p>
-        <p className="inline-flex items-center gap-2">In development</p>
+        <p className="inline-flex items-center gap-2"><span className={styles.developmentMark} aria-hidden="true" />In development</p>
       </div>
       <h3 className="mt-2 text-lg font-medium leading-snug tracking-[-0.02em]">
         {item.name}
@@ -158,10 +159,10 @@ function CatalogRow({ item }: { item: CatalogItem }) {
 
 export default function DatasetsPage() {
   return (
-    <div className={frame.frame}>
+    <div className={`${frame.frame} ${styles.page}`}>
       <div>
         <header
-          className={`${frame.section} grid gap-5 border-b border-border py-8 md:grid-cols-[1fr_1fr] md:items-end md:gap-10 md:py-10`}
+          className={`${frame.masthead} grid gap-5 md:grid-cols-2 md:items-end md:gap-10`}
         >
           <div>
             <p className={frame.label}>DUSKER / DATASETS</p>
@@ -171,9 +172,8 @@ export default function DatasetsPage() {
           </div>
           <div className="max-w-lg lg:pb-1">
             <p className="text-base leading-7 text-muted-foreground">
-              Explore curated datasets for evaluation, fine-tuning, and
-              reinforcement learning. Start with public samples or request a
-              custom collection.
+              Inspect public tasks, find a collection to license, or request
+              custom data for evaluation and training.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
               <Link
@@ -212,26 +212,25 @@ export default function DatasetsPage() {
             <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
               Browse public sample tasks and view their source on GitHub.
             </p>
-            <div className="mt-4 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-              {sampleDatasets.map((dataset, index) => (
+            <div className="mt-4 grid gap-px border-y border-border bg-border sm:grid-cols-2 sm:border-x lg:grid-cols-4">
+              {sampleDatasets.map((dataset) => (
                 <Link
                   href={`/datasets/explore?dataset=${dataset.id}`}
                   key={dataset.id}
-                  className="group flex flex-col gap-2 bg-[#fdfdfb] p-4 hover:bg-[#e5eae7] focus-visible:z-10 focus-visible:outline-2"
+                  className={`${styles.sampleCard} group grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1 px-3 py-4 focus-visible:z-10 focus-visible:outline-2 sm:flex sm:flex-col sm:items-stretch sm:gap-2 sm:p-5`}
                 >
-                  <span className={frame.label}>COLLECTION / 0{index + 1}</span>
-                  <h3 className="text-xl font-medium leading-snug tracking-[-0.02em]">
+                  <h3 className="text-lg font-medium leading-snug tracking-[-0.02em] group-hover:underline sm:text-xl">
                     {dataset.name}
                   </h3>
-                  <p className="text-sm leading-5 text-muted-foreground">
+                  <p className="col-span-2 text-sm leading-5 text-muted-foreground">
                     {dataset.description}
                   </p>
-                  <span className="mt-auto flex justify-between pt-2 font-mono text-xs">
+                  <span className="col-start-2 row-start-1 flex items-center justify-between gap-2 font-mono text-xs sm:mt-auto sm:pt-2">
                     <span>
                       {dataset.tasks.length}{" "}
                       {dataset.tasks.length === 1 ? "task" : "tasks"}
                     </span>
-                    <span>View dataset ↗</span>
+                    <HugeiconsIcon icon={ArrowRight01Icon} size={16} aria-hidden="true" />
                   </span>
                 </Link>
               ))}

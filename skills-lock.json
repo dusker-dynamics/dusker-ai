@@ -1,11 +1,25 @@
 {
-  "version": 2,
   "skills": {
     "browser-harness": {
-      "source": "browser-use/browser-harness",
-      "sourceType": "github",
+      "computedHash": "1ecb5b58599c44ea4f859e601ce9e7beb89cdffd3466c01a8eddbea9ccdb0516",
       "skillPath": "SKILL.md",
-      "computedHash": "1ecb5b58599c44ea4f859e601ce9e7beb89cdffd3466c01a8eddbea9ccdb0516"
+      "source": "browser-use/browser-harness",
+      "sourceType": "github"
+    },
+    "impeccable": {
+      "commit": "bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382",
+      "computedHash": "0634d05b0db7b63057386f22005717c2a4757426b2e719817d6092c738cb6cd2",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "improve": {
+      "commit": "cac56e1ebd3c279aa9153616cfeac7b174ab90f9",
+      "computedHash": "9e8fe9ea4f9a0e4155801d1624e38ca23798467bb88b447efaa5120f7b1fe802",
+      "skillPath": "skills/improve/SKILL.md",
+      "source": "shadcn/improve",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

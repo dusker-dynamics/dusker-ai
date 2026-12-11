@@ -43,6 +43,7 @@ const two = (n: number) => String(n).padStart(2, "0");
 export function EvaluationTerminal() {
   const [clock, setClock] = useState(6);
   const [chosen, setChosen] = useState<number | null>(null);
+  const [pane, setPane] = useState<"harbor" | "agent">("harbor");
   const reduced = useReducedMotion();
   const [playing, setPlaying] = useState<boolean | null>(null);
   const active = playing ?? !reduced;
@@ -73,7 +74,7 @@ export function EvaluationTerminal() {
       data-playing={!!active}
       aria-label="Harbor evaluation demo"
     >
-      <div className={s.layout}>
+      <div className={s.layout} data-pane={pane}>
         <aside className={s.sidebar} aria-label="Agent sessions">
           <div className={s.brand}>
             <div className={s.lights} aria-hidden="true">
@@ -97,7 +98,7 @@ export function EvaluationTerminal() {
                   aria-pressed={index === i}
                   onClick={() => setChosen(i)}
                 >
-                  <strong>⌄ &nbsp;{a.suite}</strong>
+                  <strong><span aria-hidden="true">⌄ &nbsp;</span>{a.suite}</strong>
                   <code>{a.task}</code>
                   <small>
                     <Image loading="eager" src={a.logo} width={15} height={15} alt="" />{" "}
@@ -124,6 +125,10 @@ export function EvaluationTerminal() {
           </div>
           <div className={s.context}>◉ &nbsp; local host attached</div>
         </aside>
+        <div className={s.panePicker} role="group" aria-label="Visible pane">
+          <button aria-pressed={pane === "harbor"} onClick={() => setPane("harbor")}>Harbor</button>
+          <button aria-pressed={pane === "agent"} onClick={() => setPane("agent")}>{agent.name}</button>
+        </div>
         <div className={s.main}>
           <div className={s.tab}>
             <b>❯_ &nbsp; harbor</b>

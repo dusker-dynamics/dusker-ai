@@ -34,13 +34,13 @@ export function PostCard({ post }: PostCardProps) {
               {formatPostDate(post.data.publishedAt)}
             </time>
           </div>
-          <h3 className="mt-4 text-pretty text-[21px] font-medium leading-[1.3] tracking-[-0.025em] decoration-border-strong underline-offset-4 group-hover:underline">
+          <h3 className="mt-1 text-pretty text-lg font-medium leading-[1.3] tracking-[-0.025em] decoration-border-strong underline-offset-4 group-hover:underline md:mt-4 md:text-[21px]">
             {post.data.title}
           </h3>
-          <p className="mb-5 mt-3 line-clamp-2 text-sm leading-6 text-muted-foreground">
+          <p className="mb-2 mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground md:mb-5 md:mt-3">
             {post.data.description}
           </p>
-          <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4 text-xs leading-5 text-muted-foreground">
+          <div className="mt-auto flex items-center justify-between gap-3 text-xs leading-5 text-muted-foreground md:border-t md:border-border md:pt-4">
             <span>{post.data.author}</span>
             <HugeiconsIcon
               icon={ArrowRight01Icon}

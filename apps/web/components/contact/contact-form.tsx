@@ -53,7 +53,7 @@ function SubmitButton() {
 }
 
 const fieldClassName =
-  "mt-2 min-h-12 w-full rounded-control border-0 bg-[#e6e6e2] px-4 text-base text-foreground shadow-none placeholder:text-[#61615c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-destructive";
+  "mt-2 min-h-12 w-full rounded-control border border-border-strong bg-white px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-destructive";
 
 export function ContactForm({
   initialInterest,
@@ -74,7 +74,7 @@ export function ContactForm({
       action={formAction}
       noValidate
       aria-labelledby="project-form-heading"
-      className="min-w-0 rounded-none border border-border bg-surface-raised p-5 sm:p-8"
+      className="min-w-0 border border-border bg-white p-4 sm:p-7"
     >
       <div>
         <h2
@@ -245,7 +245,7 @@ export function ContactForm({
                   defaultChecked={interest.value === initialInterest}
                   className="peer sr-only"
                 />
-                <span className="inline-flex min-h-11 items-center rounded-full bg-[#e6e6e2] py-2.5 pl-4 pr-9 text-sm text-foreground hover:bg-[#dbdbd6] peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
+                <span className="inline-flex min-h-11 items-center rounded-control border border-border bg-white py-2 pl-3 pr-9 text-sm text-foreground hover:border-border-strong peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
                   {interest.label}
                 </span>
                 <HugeiconsIcon
