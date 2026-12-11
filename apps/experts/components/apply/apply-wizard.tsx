@@ -82,12 +82,16 @@ export function ApplyWizard(props: WizardProps) {
   );
   const [index, setIndex] = useState(firstIncomplete);
   const [submitting, setSubmitting] = useState(false);
+  const [lastAction, setLastAction] = useState<"step" | "submit">("step");
+  const [submitted, setSubmitted] = useState(false);
+  const ready = allDone && props.phoneVerified && props.onboardingComplete;
 
   const current = props.steps[index];
   const currentTemplate = current?.step;
 
   const onComplete = async (payload: Record<string, unknown>) => {
     if (!currentTemplate) return;
+    setLastAction("step");
     const result = await run(
       () => completeStepAction(props.opportunity.id, currentTemplate.id, payload),
       { errorTitle: "Could not save this step" },
@@ -101,6 +105,8 @@ export function ApplyWizard(props: WizardProps) {
   };
 
   const onSubmit = async () => {
+    if (!ready || pending || submitting || submitted) return;
+    setLastAction("submit");
     setSubmitting(true);
     const result = await run(() => submitApplicationAction(props.opportunity.id), {
       errorTitle: "Submit failed",
@@ -108,6 +114,7 @@ export function ApplyWizard(props: WizardProps) {
     setSubmitting(false);
     if (result?.ok) {
       toastSuccess("Application submitted");
+      setSubmitted(true);
       router.replace(`/applications/${props.applicationId}`);
       router.refresh();
     }
@@ -144,7 +151,7 @@ export function ApplyWizard(props: WizardProps) {
         <Progress value={(completedIds.size / Math.max(1, props.steps.length)) * 100} />
         <p className="text-[13px] text-muted-foreground">
           {completedIds.size} of {props.steps.length} steps complete
-          {allDone ? " — ready to submit" : ""}
+          {ready && !submitted ? " — ready to submit" : ""}
         </p>
       </header>
 
@@ -159,7 +166,7 @@ export function ApplyWizard(props: WizardProps) {
       ) : null}
       {!props.onboardingComplete ? <p className="rounded-control border border-border p-3 text-sm">You can prepare this draft now. <Link className="underline" href={`/onboarding?${new URLSearchParams({ next: `/apply/${props.opportunity.id}` })}`}>Complete your profile setup</Link> before submitting.</p> : null}
 
-      {actionError ? <p role="alert" className="rounded-control border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{actionError}</p> : null}
+      {lastAction === "step" && actionError ? <p role="alert" className="rounded-control border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{actionError}</p> : null}
 
       {/* Step rail */}
       <ol className="flex flex-wrap gap-2" aria-label="Application steps">
@@ -238,7 +245,7 @@ export function ApplyWizard(props: WizardProps) {
         {allDone ? (
           <Button
             size="lg"
-            disabled={submitting || pending || !props.phoneVerified || !props.onboardingComplete}
+            disabled={submitting || pending || submitted || !ready}
             onClick={() => void onSubmit()}
           >
             {submitting ? "Submitting…" : "Submit application"}
@@ -252,6 +259,15 @@ export function ApplyWizard(props: WizardProps) {
             Next step →
           </Button>
         )}
+      </div>
+
+      <div role="status" className="text-sm text-muted-foreground">
+        {submitting ? "Submitting your application…" : submitted ? "Application submitted." :
+          lastAction === "submit" && actionError ? (
+            <p className="rounded-control border border-destructive/30 bg-destructive/5 p-3 text-destructive">
+              {actionError} <Link href="/home" className="underline underline-offset-2">Go to Home</Link>
+            </p>
+          ) : allDone && !ready ? "Complete the prerequisites above before submitting." : null}
       </div>
 
       <p className="text-xs text-subtle-foreground">

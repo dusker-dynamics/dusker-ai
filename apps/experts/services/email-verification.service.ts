@@ -23,35 +23,35 @@ function siteOrigin(): string | null {
   return value && /^https?:\/\//.test(value) ? value : null;
 }
 
-function secret(): string {
-  return (
-    process.env.EMAIL_VERIFICATION_SECRET ??
-    process.env.SUPABASE_SERVICE_ROLE_KEY ??
-    ""
-  );
+function secret(): string | null {
+  const key = process.env.EMAIL_VERIFICATION_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return key?.trim() ? key : null;
 }
 
 export function isEmailVerificationConfigured(): boolean {
-  return secret().length > 0;
+  return secret() !== null;
 }
 
-function sign(payload: string): string {
-  return createHmac("sha256", secret()).update(payload).digest("base64url");
+function sign(payload: string, key: string): string {
+  return createHmac("sha256", key).update(payload).digest("base64url");
 }
 
 export function createEmailVerificationToken(
   userId: string,
   email: string,
 ): string {
+  const key = secret();
+  if (!key) throw new Error("Email verification is not configured yet.");
   const encodedEmail = Buffer.from(email.trim().toLowerCase()).toString(
     "base64url",
   );
   const payload = `v1.${userId}.${Date.now() + TOKEN_TTL_MS}.${encodedEmail}`;
-  return `${Buffer.from(payload).toString("base64url")}.${sign(payload)}`;
+  return `${Buffer.from(payload).toString("base64url")}.${sign(payload, key)}`;
 }
 
 function parseEmailVerificationToken(
   token: string,
+  key: string,
 ): { userId: string; email: string } | null {
   const dot = token.lastIndexOf(".");
   if (dot < 0) return null;
@@ -68,7 +68,7 @@ function parseEmailVerificationToken(
   const encodedEmail = parts[3];
   if (!userId || !expiresRaw || !encodedEmail) return null;
   const expiresAt = Number(expiresRaw);
-  const expected = sign(payload);
+  const expected = sign(payload, key);
   const provided = token.slice(dot + 1);
   const a = Buffer.from(provided);
   const b = Buffer.from(expected);
@@ -111,8 +111,8 @@ export async function sendEmailVerification(
   toEmail: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const origin = siteOrigin();
-  if (!origin) {
-    logger.error("Verification email skipped — site URL is not configured");
+  if (!origin || !isEmailVerificationConfigured()) {
+    logger.error("Verification email skipped — configuration incomplete");
     return { ok: false, error: "Email verification is not configured yet." };
   }
   if (await recentlySent(userId, toEmail)) {
@@ -165,7 +165,9 @@ export async function sendEmailVerification(
 export async function verifyEmailToken(
   token: string,
 ): Promise<{ ok: true; userId: string } | { ok: false }> {
-  const parsed = parseEmailVerificationToken(token);
+  const key = secret();
+  if (!key) return { ok: false };
+  const parsed = parseEmailVerificationToken(token, key);
   if (!parsed) {
     logger.warn("Invalid email verification token presented");
     return { ok: false };

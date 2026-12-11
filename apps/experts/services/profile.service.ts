@@ -3,6 +3,8 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ProfileBundle } from "@/types/profile";
+import type { z } from "zod";
+import type { personalInfoSchema } from "@repo/experts-shared/schemas";
 
 /**
  * All profile reads/writes go through here. The signed-in client (RLS) is
@@ -97,6 +99,20 @@ export async function getProfileBundle() {
     profile: { ...profileResult.data, email: userEmail },
     ...bundle,
   } as unknown as Omit<ProfileBundle, "deletion_request">;
+}
+
+export async function updatePersonalInfo(fields: z.output<typeof personalInfoSchema>) {
+  const { userId } = await client();
+  const admin = createAdminClient();
+  if (!admin) throw new Error("Platform is not configured yet.");
+  const { data, error } = await admin.rpc("update_personal_info", {
+    p_user_id: userId,
+    p_full_name: fields.fullName,
+    p_phone: fields.phone,
+    p_linkedin_url: fields.linkedinNoAccount ? null : fields.linkedinUrl,
+    p_linkedin_no_account: fields.linkedinNoAccount,
+  });
+  if (error || data !== true) throw new Error("Could not update your personal information.");
 }
 
 export async function updateProfileFields(fields: Record<string, unknown>) {

@@ -54,6 +54,36 @@ try {
   sql(readFileSync(new URL("../supabase/migrations/0016_whatsapp_otp.sql", import.meta.url), "utf8"));
   sql(readFileSync(new URL("../tests/database/whatsapp-otp.sql", import.meta.url), "utf8"));
   console.log("WhatsApp OTP isolation, expiry, consumption and rate-limit assertions passed.");
+  const member = "'00000000-0000-0000-0000-000000000020'";
+  const verify = `do $$ begin
+    if public.check_whatsapp_otp(${member}, '+919876543210', repeat('a',64)) <> 'verified' then
+      raise exception 'Expected OTP verification'; end if; end $$;`;
+  const edit = `do $$ begin
+    if not public.update_personal_info(${member}, 'Test member', '+919876543211', null, true) then
+      raise exception 'Expected personal-info update'; end if; end $$;`;
+  for (const verifyFirst of [true, false]) {
+    sql(`delete from public.otp_rate_limits;
+      select public.reserve_whatsapp_otp(${member}, '+919876543210', gen_random_uuid(), repeat('a',64));
+      update public.whatsapp_otp_challenges set ready = true where user_id = ${member};`);
+    // The advisory lock signals that the first writer holds the profile row.
+    // Commit only once PostgreSQL observes the second writer actually blocked.
+    await Promise.all([
+      concurrentSql(`begin; set local statement_timeout = '10s'; set local role service_role;
+        ${verifyFirst ? verify : edit}
+        select pg_advisory_xact_lock(2020);
+        do $$ begin while not exists (select from pg_locks where not granted
+          and pg_backend_pid() = any(pg_blocking_pids(pid))) loop perform pg_sleep(0.01); end loop; end $$;
+        commit;`),
+      concurrentSql(`begin; set local statement_timeout = '10s'; set local role service_role;
+        do $$ begin while not exists (select from pg_locks where locktype = 'advisory'
+          and classid = 0 and objid = 2020 and granted) loop perform pg_sleep(0.01); end loop; end $$;
+        ${verifyFirst ? edit : verify} commit;`),
+    ]);
+    const final = verifyFirst ? "phone = '+919876543211' and phone_verified_at is null" : "phone = '+919876543210' and phone_verified_at is not null";
+    sql(`do $$ begin if not exists (select from public.profiles where id = ${member} and ${final}) then
+      raise exception 'Phone and verification disagree after competing writes'; end if; end $$;`);
+  }
+  console.log("Personal info and OTP verification preserve phone integrity in both lock orders.");
   sql(readFileSync(new URL("../tests/database/operations.sql", import.meta.url), "utf8"));
   console.log("Delivery leases, retries, publish deduplication, cleanup and >1,000-row pagination assertions passed.");
   const publish = `begin;

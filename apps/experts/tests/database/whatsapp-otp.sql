@@ -49,3 +49,20 @@ insert into public.otp_rate_limits(user_id, phone, action)
 select '00000000-0000-0000-0000-000000000020', '+919876543210', 'check' from generate_series(1,8);
 select pg_temp.assert(public.check_whatsapp_otp('00000000-0000-0000-0000-000000000020', '+919876543210', repeat('a',64)) = 'throttled', 'hourly check limit');
 reset role;
+
+\set member '00000000-0000-0000-0000-000000000020'
+select pg_temp.assert(not has_function_privilege('authenticated', 'public.update_personal_info(uuid,text,text,text,boolean)', 'EXECUTE'), 'member cannot call personal-info RPC');
+select pg_temp.assert(not has_function_privilege('anon', 'public.update_personal_info(uuid,text,text,text,boolean)', 'EXECUTE'), 'anon cannot call personal-info RPC');
+set role service_role;
+select phone_verified_at as stamp from public.profiles where id = :'member' \gset
+select pg_temp.assert(public.update_personal_info(:'member', 'New name', '+919876543210', null, true), 'active member updated');
+select pg_temp.assert((select phone_verified_at = :'stamp'::timestamptz and full_name = 'New name' and linkedin_no_account and linkedin_url is null from public.profiles where id = :'member'), 'unchanged phone preserves exact stamp');
+select public.update_personal_info(:'member', 'New name', '+919876543211', 'https://example.test/member', false);
+select pg_temp.assert((select phone = '+919876543211' and phone_verified_at is null and linkedin_url = 'https://example.test/member' and not linkedin_no_account from public.profiles where id = :'member'), 'changed phone clears stamp');
+update public.profiles set phone_verified_at = now() where id = :'member';
+select public.update_personal_info(:'member', 'New name', null, null, true);
+select pg_temp.assert((select phone is null and phone_verified_at is null from public.profiles where id = :'member'), 'removing phone clears stamp');
+select pg_temp.assert(not public.update_personal_info(gen_random_uuid(), 'Missing', null, null, true), 'missing member not updated');
+update public.profiles set status = 'banned' where id = '00000000-0000-0000-0000-000000000021';
+select pg_temp.assert(not public.update_personal_info('00000000-0000-0000-0000-000000000021', 'Inactive', null, null, true), 'inactive member not updated');
+reset role;

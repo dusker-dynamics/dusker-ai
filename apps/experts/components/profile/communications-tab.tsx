@@ -1,6 +1,7 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { communicationsSchema } from "@repo/experts-shared/schemas";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,7 @@ export function CommunicationsTab({
 }: {
   prefs: CommunicationPrefsRow | null;
 }) {
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
 
   const form = useForm<Values>({
     resolver: formResolver<Values>(communicationsSchema),
@@ -37,11 +38,18 @@ export function CommunicationsTab({
     mode: "onBlur",
   });
 
+  const [saved, setSaved] = useState(() => form.getValues());
+  const current = useWatch({ control: form.control });
+  const unsaved = (Object.keys(saved) as (keyof Values)[]).some(key => saved[key] !== current[key]);
+
   const onSubmit = form.handleSubmit(async (values) => {
     const result = await run(() => saveCommunicationsAction(values), {
       errorTitle: "Save failed",
     });
-    if (result?.ok) toastSuccess("Communication settings saved");
+    if (result?.ok) {
+      setSaved(values);
+      toastSuccess("Communication settings saved");
+    }
   });
 
   return (
@@ -104,15 +112,22 @@ export function CommunicationsTab({
           </div>
         </fieldset>
 
-        <Checkbox
-          label="Unsubscribe from all marketing and notifications (required notices excepted)"
-          {...form.register("unsubscribeAll")}
-        />
+        <div className="rounded-control border border-border p-4">
+          <Checkbox
+            label="Unsubscribe from all marketing and notifications"
+            aria-describedby="required-notices"
+            {...form.register("unsubscribeAll")}
+          />
+          <p id="required-notices" className="pl-6 text-sm text-muted-foreground">You’ll still receive required notices.</p>
+        </div>
 
-        <div>
+        <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={pending}>
             {pending ? "Saving…" : "Save communication settings"}
           </Button>
+          <p role="status" className={error ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+            {pending ? "Saving…" : error ? `Save failed: ${error}` : unsaved ? "Unsaved changes" : "All changes saved"}
+          </p>
         </div>
       </form>
     </FormSection>

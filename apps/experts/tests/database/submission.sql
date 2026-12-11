@@ -71,3 +71,20 @@ select pg_temp.assert((select step_id <> '20000000-0000-0000-0000-000000000010' 
   where opportunity_id='10000000-0000-0000-0000-000000000010'), 'editing forks listing step identity');
 select pg_temp.assert((select count(*) = 0 from public.quiz_questions where step_id='20000000-0000-0000-0000-000000000010'), 'original step untouched');
 select pg_temp.assert((select steps->0->'questions'->0->>'prompt' = 'Original prompt' from public.application_snapshots), 'versioning preserves submission');
+
+insert into auth.users(id) values ('00000000-0000-0000-0000-000000000011');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000011';
+insert into public.applications(user_id, opportunity_id) values (auth.uid(), '10000000-0000-0000-0000-000000000010') returning id as draft \gset
+begin;
+update public.applications set status = 'withdrawn' where id = :'draft';
+commit;
+begin;
+with changed as (update public.applications set status = 'submitted'
+  where id = :'draft' and user_id = auth.uid() and status = 'in_progress' returning id)
+select pg_temp.assert(count(*) = 0, 'stale submission confirms no transition') from changed;
+commit;
+reset role;
+select pg_temp.assert((select status = 'withdrawn' from public.applications where id = :'draft'), 'withdrawal persists');
+select pg_temp.assert(not exists(select from public.application_snapshots where application_id = :'draft'), 'no stale snapshot');
+select pg_temp.assert(not exists(select from public.notifications where user_id = auth.uid() and kind = 'application_submitted'), 'no stale notification');

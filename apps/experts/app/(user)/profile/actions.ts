@@ -31,6 +31,7 @@ import {
   removeResume,
   requestAccountDeletion,
   setActiveResume,
+  updatePersonalInfo,
   updateProfileFields,
   updateRow,
   upsertSingle,
@@ -137,19 +138,7 @@ export async function savePersonalInfoAction(
     };
   }
   try {
-    const { getCurrentProfile } = await import("@/services/auth.service");
-    const current = await getCurrentProfile();
-    await updateProfileFields({
-      full_name: parsed.data.fullName,
-      phone: parsed.data.phone,
-      ...(current?.phone_verified_at && current.phone !== parsed.data.phone
-        ? { phone_verified_at: null }
-        : {}),
-      linkedin_url: parsed.data.linkedinNoAccount
-        ? null
-        : parsed.data.linkedinUrl,
-      linkedin_no_account: parsed.data.linkedinNoAccount,
-    });
+    await updatePersonalInfo(parsed.data);
     revalidatePath("/profile");
     revalidatePath("/home");
     return { ok: true };
@@ -330,7 +319,17 @@ export async function saveCommunicationsAction(
   if (!parsed.success)
     return { ok: false, error: "Check your notification settings" };
   try {
-    await upsertSingle("communication_prefs", parsed.data);
+    await upsertSingle("communication_prefs", {
+      looking_for_work: parsed.data.lookingForWork,
+      channel_email: parsed.data.channelEmail,
+      channel_sms: parsed.data.channelSms,
+      type_full_time: parsed.data.typeFullTime,
+      type_part_time: parsed.data.typePartTime,
+      type_referral: parsed.data.typeReferral,
+      notify_jobs: parsed.data.notifyJobs,
+      notify_updates: parsed.data.notifyUpdates,
+      unsubscribe_all: parsed.data.unsubscribeAll,
+    });
     revalidatePath("/profile");
     return { ok: true };
   } catch (error) {

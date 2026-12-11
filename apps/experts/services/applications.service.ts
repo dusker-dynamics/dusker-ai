@@ -257,7 +257,7 @@ export async function submitApplication(
   const application = await getApplicationForOpportunity(opportunityId);
   if (!application) return { ok: false, error: "Start the application first." };
   if (application.status !== "in_progress") {
-    return { ok: false, error: "This application was already submitted." };
+    return { ok: false, error: "This application is no longer a draft. Check its status on Home." };
   }
 
   // Verify required steps are complete (defense in depth against direct calls).
@@ -286,13 +286,19 @@ export async function submitApplication(
 
   // Migration 0011 captures answers, immutable definitions and notification
   // transactionally with this status transition, including direct API calls.
-  const { error: submitError } = await supabase
+  const { data: submitted, error: submitError } = await supabase
     .from("applications")
     .update({ status: "submitted" })
-    .eq("id", application.id);
+    .eq("id", application.id)
+    .eq("user_id", user.id)
+    .eq("status", "in_progress")
+    .select("id")
+    .maybeSingle();
 
   if (submitError)
-    return { ok: false, error: "Could not submit the application." };
+    return { ok: false, error: "Could not submit the application. Please try again." };
+  if (!submitted || submitted.id !== application.id)
+    return { ok: false, error: "This draft could not be confirmed. Check its status on Home." };
 
   return { ok: true };
 }
