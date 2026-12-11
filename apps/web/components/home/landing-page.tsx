@@ -18,6 +18,7 @@ import { FlutedGlass } from "./fluted-glass";
 import { FlowConnections } from "./flow-connections";
 import { EvidenceReview } from "./evidence-review";
 import { EvaluationTerminal } from "./evaluation-terminal";
+import { FrameScout } from "./frame-scout";
 import { ServiceScenes } from "./service-scenes";
 import styles from "./landing.module.css";
 
@@ -226,6 +227,7 @@ export function LandingPage() {
         </div>
         <motion.div {...reveal} className={styles.heroProduct}>
           <EvaluationTerminal />
+          <FrameScout />
         </motion.div>
         <div className={styles.heroFoot}>
           <Link href="/datasets/explore">
