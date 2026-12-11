@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { RecipientPicker } from "./recipient-picker";
 import { DatePicker } from "@/components/ui/date-picker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -20,25 +21,35 @@ import { FormError } from "@/components/ui/form-error";
 
 type Values = z.input<typeof earningsRecordSchema>;
 
+function emptyRecord(): Values {
+  return {
+    userId: "",
+    amount: "" as unknown as number,
+    currency: "USD",
+    kind: "earnings",
+    description: "",
+    effectiveDate: localDateOnly(new Date()),
+    status: "recorded",
+    notes: "",
+  };
+}
+
 export function AddEarningsForm() {
   const router = useRouter();
-  const { pending, run, error } = useServerAction();
+  const { pending, run, error, clearError } = useServerAction();
   const [open, setOpen] = useState(false);
 
   const form = useForm<Values>({
     resolver: zodResolver(earningsRecordSchema),
-    defaultValues: {
-      userId: "",
-      amount: "" as unknown as number,
-      currency: "USD",
-      kind: "earnings",
-      description: "",
-      effectiveDate: localDateOnly(new Date()),
-      status: "recorded",
-      notes: "",
-    },
+    defaultValues: emptyRecord(),
     mode: "onBlur",
   });
+
+  function discard() {
+    form.reset(emptyRecord());
+    clearError();
+    setOpen(false);
+  }
 
   const onSubmit = form.handleSubmit(async (values) => {
     const result = await run(() => addEarningsRecordAction(values), {
@@ -46,17 +57,7 @@ export function AddEarningsForm() {
     });
     if (result?.ok) {
       toastSuccess("Earnings record added");
-      form.reset({
-        userId: "",
-        amount: "" as unknown as number,
-        currency: "USD",
-        kind: "earnings",
-        description: "",
-        effectiveDate: localDateOnly(new Date()),
-        status: "recorded",
-        notes: "",
-      });
-      setOpen(false);
+      discard();
       router.refresh();
     }
   });
@@ -67,20 +68,18 @@ export function AddEarningsForm() {
         + Add earnings record
       </Button>
 
-      <Dialog busy={pending} open={open} onClose={() => setOpen(false)} title="Add earnings record">
+      <Dialog busy={pending} open={open} onClose={discard} title="Add earnings record">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           <FormError message={error} />
           <Field
-            label="User ID (UUID from their profile URL)"
+            label="Recipient"
             required
             error={form.formState.errors.userId?.message}
             htmlFor="earnUserId"
           >
-            <Input
-              id="earnUserId"
-              placeholder="00000000-0000-0000-0000-000000000000"
-              {...form.register("userId")}
-            />
+            <Controller name="userId" control={form.control} render={({ field }) => (
+              <RecipientPicker onChange={field.onChange} disabled={pending} />
+            )} />
           </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Amount" required error={form.formState.errors.amount?.message} htmlFor="earnAmount">
@@ -137,7 +136,7 @@ export function AddEarningsForm() {
             <Button type="submit" disabled={pending}>
               {pending ? "Adding…" : "Add record"}
             </Button>
-            <Button variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
+            <Button variant="ghost" disabled={pending} onClick={discard}>
               Cancel
             </Button>
           </div>

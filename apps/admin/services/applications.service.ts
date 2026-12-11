@@ -91,9 +91,9 @@ export async function listApplications(options: {
 export async function getApplicationDetail(applicationId: string) {
   if (!(await hasActiveAdminSession())) return null;
   const admin = createAdminClient();
-  if (!admin) return null;
+  if (!admin) throw new Error("Console is not configured.");
 
-  const { data: application } = await admin
+  const { data: application, error: applicationError } = await admin
     .from("applications")
     .select(
       `id, status, submitted_at, started_at, updated_at, review_note, user_id, opportunity_id,
@@ -104,14 +104,16 @@ export async function getApplicationDetail(applicationId: string) {
     .eq("id", applicationId)
     .maybeSingle();
 
+  if (applicationError) throw new Error("Could not load application.");
   if (!application) return null;
 
   const { data: snapshot, error: snapshotError } = await admin.from("application_snapshots")
     .select("steps").eq("application_id", applicationId).maybeSingle();
   if (snapshotError) throw new Error("Could not load the submitted application record.");
+  if (snapshot && !Array.isArray(snapshot.steps)) throw new Error("Could not read the submitted application record.");
   const capturedSteps = snapshot?.steps as Array<{ questions: Array<{ prompt: string; type: string; helper_text: string; answer: string | null }> }> | undefined;
   const [answers, authUser, resume, completions, applicationCount] = await Promise.all([
-    admin
+    capturedSteps ? { data: [], error: null } : admin
       .from("application_answers")
       .select(
         `answer, question:quiz_questions ( id, prompt, type, helper_text )`,
@@ -134,6 +136,7 @@ export async function getApplicationDetail(applicationId: string) {
       .eq("user_id", application.user_id as string),
   ]);
 
+  if (answers.error || resume.error || completions.error) throw new Error("Could not load review evidence.");
   const email = authUser?.data?.user?.email ?? "";
   const profile = single<{
     id: string;
@@ -157,16 +160,16 @@ export async function getApplicationDetail(applicationId: string) {
     user: {
       id: String(application.user_id),
       full_name: String(profile?.full_name ?? ""),
-      email,
+      email: authUser.error ? "Unavailable" : email,
       phone: String(profile?.phone ?? ""),
       phone_verified_at: profile?.phone_verified_at ?? null,
       email_verified_at: profile?.email_verified_at ?? null,
       linkedin_url: String(profile?.linkedin_url ?? ""),
       summary: String(profile?.summary ?? ""),
-      status: String(profile?.status ?? "active"),
-      role: String(profile?.role ?? "user"),
+      status: String(profile?.status ?? "unknown"),
+      role: String(profile?.role ?? "unknown"),
     },
-    application_count: applicationCount.count ?? 0,
+    application_count: applicationCount.error ? null : applicationCount.count ?? null,
     opportunity: single<{
       id: string;
       slug: string;
@@ -204,22 +207,20 @@ export async function setApplicationStatus(input: {
   adminId: string;
   applicationId: string;
   status: "in_review" | "accepted" | "rejected";
+  expectedStatus: string;
   note?: string;
-}): Promise<{ ok: true } | { ok: false; error: string }> {
+}): Promise<{ ok: true } | { ok: false; error: string; conflict?: boolean }> {
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Console is not configured." };
   if (!(await hasActiveAdminSession())) return { ok: false, error: "Active admin session required." };
-  const { data: current } = await admin
-    .from("applications")
-    .select("id, status, user_id, opportunity_id")
-    .eq("id", input.applicationId)
-    .single();
-  if (!current) return { ok: false, error: "Application not found." };
-  const { error } = await admin.rpc("review_application", {
+  const { data, error } = await admin.rpc("review_application", {
     p_actor: input.adminId, p_id: input.applicationId, p_status: input.status,
-    p_expected: current.status, p_note: input.note ?? "",
+    p_expected: input.expectedStatus, p_note: input.note ?? "",
   });
-  if (error) return { ok: false, error: error.message };
+  if (data === "unchanged" || error?.message === "Application changed; refresh before reviewing") {
+    return { ok: false, conflict: true, error: "The application status changed. Check the latest decision before continuing; your message was not sent." };
+  }
+  if (error) return { ok: false, error: "Could not update the application. Check its status before trying again." };
   return { ok: true };
 }
 

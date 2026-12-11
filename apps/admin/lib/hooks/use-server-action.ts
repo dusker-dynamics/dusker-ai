@@ -53,5 +53,5 @@ export function useServerAction() {
     [router],
   );
 
-  return { pending, run, error };
+  return { pending, run, error, clearError: () => setError(null) };
 }

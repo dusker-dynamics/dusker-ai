@@ -58,12 +58,12 @@ export default async function ApplicationDetailPage({
             {detail.user.email_verified_at ? (
               <Badge tone="success">email verified</Badge>
             ) : (
-              <Badge tone="warning">email unverified</Badge>
+              <Badge tone="warning">{detail.user.status === "unknown" ? "Email verification unknown" : "email unverified"}</Badge>
             )}
             {detail.user.phone_verified_at ? (
               <Badge tone="success">phone verified</Badge>
             ) : (
-              <Badge tone="warning">phone unverified</Badge>
+              <Badge tone="warning">{detail.user.status === "unknown" ? "Phone verification unknown" : "phone unverified"}</Badge>
             )}
           </div>
           <p className="text-[13px] text-muted-foreground">
@@ -73,7 +73,7 @@ export default async function ApplicationDetailPage({
                 {opportunity.title}
               </Link>
             ) : (
-              "a deleted opportunity"
+              "an unavailable opportunity"
             )}
             {opportunity
               ? ` · ${formatPay(
@@ -219,8 +219,7 @@ export default async function ApplicationDetailPage({
                 </li>
                 <li>Last update {formatShortDate(detail.updated_at)}</li>
                 <li>
-                  {detail.application_count} application{detail.application_count === 1 ? "" : "s"} from
-                  this candidate
+                  {detail.application_count == null ? "Application count unavailable" : `${detail.application_count} application${detail.application_count === 1 ? "" : "s"} from this candidate`}
                 </li>
               </ul>
             </CardContent>

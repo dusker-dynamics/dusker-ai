@@ -47,6 +47,91 @@ const auth = { hasActiveAdminSession: async () => true };
 const logger = { createLogger: () => ({ warn() {}, error() {} }) };
 const audit = { recordAdminAction: async () => {} };
 
+function applicationService(admin) {
+  return load("services/applications.service.ts", {
+    "@/lib/supabase/admin": { createAdminClient: () => admin },
+    "@/lib/supabase/embed": { single: value => value ?? null },
+    "./auth.service": auth,
+  });
+}
+
+test("only an absent detail row resolves to not found", async () => {
+  for (const error of [null, { message: "offline" }]) {
+    const detail = applicationService({ from() {
+      return Object.assign(query({}), { maybeSingle: async () => ({ data: null, error }) });
+    } }).getApplicationDetail("application");
+    if (error) await assert.rejects(detail, /Could not load application/);
+    else assert.equal(await detail, null);
+  }
+});
+
+test("a snapshot replaces live answers, but an unreadable evidence source blocks review", async () => {
+  for (const failing of ["application_answers", "resumes", "application_snapshots", "user_step_completions"]) {
+    for (const snapshot of [null, { steps: [] }]) {
+      const reads = [];
+      const service = applicationService({
+        auth: { admin: { getUserById: async () => ({ error: { message: "offline" } }) } },
+        from(table) {
+          reads.push(table);
+          const data = table === "applications" ? { user_id: "user" } : table === "application_snapshots" ? snapshot : null;
+          const result = { data, error: table === failing ? { message: "offline" } : null };
+          return Object.assign(query(result), { maybeSingle: async () => result });
+        },
+      });
+      const detail = service.getApplicationDetail("application");
+      if (snapshot && failing === "application_answers") {
+        const value = await detail;
+        assert.deepEqual(value.answers, []);
+        assert.equal(value.application_count, null);
+        assert.equal(value.user.status, "unknown");
+        assert.ok(!reads.includes("application_answers"));
+      } else await assert.rejects(detail, /Could not load/);
+    }
+  }
+});
+
+test("a competing review (including same-target no-op) never claims to have sent the draft", async () => {
+  for (const response of [{ data: "unchanged" }, { error: { message: "Application changed; refresh before reviewing" } }]) {
+    let calls = 0;
+    const service = applicationService({ rpc(name, input) {
+      calls++;
+      assert.equal(name, "review_application");
+      assert.equal(input.p_expected, "submitted");
+      return response;
+    } });
+    const action = load("app/(admin)/applications/actions.ts", {
+      "next/cache": { revalidatePath: assert.fail },
+      "@/services/auth.service": { getActiveAdminProfile: async () => ({ role: "admin", id: "admin" }) },
+      "@/services/applications.service": service,
+    });
+    const result = await action.setApplicationStatusAction("application", "accepted", "draft", "submitted");
+    assert.equal(result.conflict, true);
+    assert.equal(result.ok, false);
+    assert.equal(calls, 1);
+  }
+});
+
+test("recipient lookup guards service-role access and scopes literal name searches", async () => {
+  let allowed = false;
+  const calls = [];
+  const lookup = load("app/(admin)/earnings/recipient-search.ts", {
+    "@/services/auth.service": { hasActiveAdminSession: async () => allowed },
+    "@/lib/supabase/admin": { createAdminClient() {
+      const builder = query({ data: [] });
+      for (const name of ["from", "select", "ilike", "limit"]) builder[name] = (...args) => {
+        calls.push([name, ...args]); return builder;
+      };
+      return builder;
+    } },
+  }).searchRecipients;
+  assert.ok((await lookup("name")).error);
+  allowed = true;
+  for (const term of [null, "a", "**", "a".repeat(81)]) assert.ok((await lookup(term)).error);
+  assert.deepEqual(calls, []);
+  assert.deepEqual((await lookup("a%_\\" )).items, []);
+  assert.deepEqual(calls, [["from", "profiles"], ["select", "id, full_name"], ["ilike", "full_name", "%a\\%\\_\\\\%"], ["limit", 12]]);
+});
+
 function query(result) {
   const builder = {};
   for (const method of ["select", "eq", "order", "range", "limit"]) {

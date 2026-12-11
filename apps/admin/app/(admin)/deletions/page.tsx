@@ -63,7 +63,7 @@ export default async function DeletionsPage({ searchParams }: { searchParams: Pr
                       {request.reason ? ` — “${request.reason}”` : " (no reason given)"}
                     </p>
                   </div>
-                  <DeletionDecisionButtons requestId={request.id} />
+                  <DeletionDecisionButtons requestId={request.id} account={[request.user_name.trim(), request.user_email.trim() || request.user_id].filter(Boolean).join(" · ")} />
                 </div>
               </li>
             ))}

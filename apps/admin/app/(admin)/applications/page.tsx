@@ -74,7 +74,19 @@ export default async function ApplicationsPage({
           No applications match.
         </p>
       ) : (
-        <div className="admin-table-frame" role="region" aria-label="Applications table" tabIndex={0}>
+        <>
+        <ul aria-label="Applications" className="divide-y divide-border rounded-panel border border-border md:hidden">
+          {items.map(application => (
+            <li key={application.id} className="grid gap-2 p-4 text-sm">
+              <RecordLink href={`/applications/${application.id}`} className="break-words font-medium">{application.user?.full_name || "Unknown candidate"}</RecordLink>
+              {application.user?.email && <span className="break-all text-muted-foreground">{application.user.email}</span>}
+              <p className="break-words">{application.opportunity?.title ?? "Opportunity unavailable"}</p>
+              <div><Badge tone={TONES[application.status] ?? "neutral"}>{labelFor(application.status)}</Badge></div>
+              <p className="text-xs text-muted-foreground">Submitted: {application.submitted_at ? formatShortDate(application.submitted_at) : "Not yet"} · Updated: {formatShortDate(application.updated_at)}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="admin-table-frame hidden md:block" role="region" aria-label="Applications table" tabIndex={0}>
           <table className="admin-table">
             <thead>
               <tr className="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
@@ -99,7 +111,7 @@ export default async function ApplicationsPage({
                     {application.opportunity?.title ?? "—"}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge tone={TONES[application.status] ?? "neutral"}>{application.status}</Badge>
+                    <Badge tone={TONES[application.status] ?? "neutral"}>{labelFor(application.status)}</Badge>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {application.submitted_at ? formatShortDate(application.submitted_at) : "—"}
@@ -120,6 +132,7 @@ export default async function ApplicationsPage({
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       <ListPagination path="/applications" page={page} total={total} params={{status,opportunity:opportunityId}} />
