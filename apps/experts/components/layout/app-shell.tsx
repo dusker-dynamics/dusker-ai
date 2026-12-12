@@ -167,7 +167,7 @@ function ShellContent({
             </nav>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className="border-t border-sidebar-border">
+        <SidebarFooter className="h-14 shrink-0 justify-center border-t border-sidebar-border py-0">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={<SidebarMenuButton size="lg" tooltip="Account menu" />}
@@ -268,7 +268,7 @@ function ShellContent({
         >
           {children}
         </div>
-        <footer className="mt-auto border-t border-border px-4 py-4 text-xs text-muted-foreground sm:px-8">
+        <footer className="mt-auto flex h-14 shrink-0 items-center border-t border-border px-4 text-xs text-muted-foreground sm:px-8">
           Dusker Experts
         </footer>
       </SidebarInset>

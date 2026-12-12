@@ -21,10 +21,16 @@ export async function listPublicOpportunities(filters: ReturnType<typeof parsePu
   };
   let page = filters.page;
   let result = await buildQuery().range((page - 1) * PUBLIC_PAGE_SIZE, page * PUBLIC_PAGE_SIZE - 1);
+  // PostgREST can reject a stale offset before returning the exact count.
+  if (page > 1 && result.error?.code === "PGRST103") {
+    result = await buildQuery().range(0, PUBLIC_PAGE_SIZE - 1);
+    page = 1;
+  }
   if (result.error) throw new Error("Could not load opportunities. Please try again.");
   const lastPage = Math.max(1, Math.ceil((result.count ?? 0) / PUBLIC_PAGE_SIZE));
-  if (page > lastPage) {
-    page = lastPage;
+  const targetPage = Math.min(filters.page, lastPage);
+  if (page !== targetPage) {
+    page = targetPage;
     result = await buildQuery().range((page - 1) * PUBLIC_PAGE_SIZE, page * PUBLIC_PAGE_SIZE - 1);
     if (result.error) throw new Error("Could not load opportunities. Please try again.");
   }

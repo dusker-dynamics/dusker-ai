@@ -10,10 +10,11 @@ import {
   Cancel01Icon,
 } from "@hugeicons/core-free-icons";
 import { Input, Select } from "@/components/ui/inputs";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/shadcn/button";
 import {
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/shadcn/input-group";
 import {
@@ -25,6 +26,13 @@ import {
   SheetTrigger,
 } from "@/components/ui/shadcn/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/shadcn/tabs";
+import {
+  Select as SortSelect,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/shadcn/select";
 import { Checkbox } from "@/components/ui/shadcn/checkbox";
 import { Spinner } from "@/components/ui/primitives";
 
@@ -48,9 +56,22 @@ export function FilterBar({
     }
     startTransition(() => router.push(`/explore?${params}`, { scroll: false }));
   };
-  const activeFilters = [
-    { key: "q", label: current.q ? `Search: ${current.q}` : "" },
-    { key: "pay", label: current.pay ? `Minimum pay: ${current.pay}` : "" },
+  const currency = current.currency ?? "USD";
+  const unit = current.unit ?? "hour";
+  const sortOptions = [
+    { value: "recent", label: "Most recent" },
+    { value: "pay_desc", label: `Highest pay (${currency}/${unit})` },
+  ];
+  const sheetFilters = [
+    {
+      key: "currency",
+      label: currency !== "USD" ? `Currency: ${currency}` : "",
+    },
+    { key: "unit", label: unit !== "hour" ? `Per ${unit}` : "" },
+    {
+      key: "pay",
+      label: current.pay ? `Minimum: ${current.pay} ${currency}/${unit}` : "",
+    },
     {
       key: "eligible",
       label: current.eligible === "1" ? "Eligible for my country" : "",
@@ -59,6 +80,10 @@ export function FilterBar({
       key: "remaining",
       label: current.remaining === "1" ? "Steps remaining" : "",
     },
+  ].filter((filter) => filter.label);
+  const activeFilters = [
+    { key: "q", label: current.q ? `Search: ${current.q}` : "" },
+    ...sheetFilters,
     { key: "domain", label: current.domain ? `Domain: ${current.domain}` : "" },
     {
       key: "location",
@@ -70,7 +95,7 @@ export function FilterBar({
     <section
       aria-label="Filter opportunities"
       aria-busy={pending}
-      className="flex min-w-0 flex-col gap-4"
+      className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2"
     >
       <Tabs
         value={current.tab ?? "all"}
@@ -79,9 +104,8 @@ export function FilterBar({
         }
       >
         <TabsList
-          variant="line"
           aria-label="Opportunity type"
-          className="h-auto! max-w-full justify-start gap-2 overflow-x-auto border-b border-border p-0 pb-2"
+          className="max-w-full justify-start overflow-x-auto"
         >
           {[
             { value: "all", label: "All opportunities" },
@@ -92,86 +116,78 @@ export function FilterBar({
               key={item.value}
               value={item.value}
               disabled={pending}
-              className="min-h-11 shrink-0 px-3 text-sm"
+              className="shrink-0"
             >
               {item.label}
             </TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
-      <fieldset
-        disabled={pending}
-        className="flex min-w-0 flex-col gap-4 rounded-panel border border-border bg-surface-raised p-4"
-      >
+      <fieldset disabled={pending} className="min-w-0 flex-[1_1_30rem]">
         <legend className="sr-only">Search and filter opportunities</legend>
-        <div className="flex flex-wrap items-end gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
           <form
             onSubmit={(event) => {
               event.preventDefault();
               navigate({ q: query.trim() || null });
             }}
-            className="flex min-w-0 flex-1 basis-64 items-end gap-2"
+            className="col-span-full min-w-0 sm:col-span-1"
           >
-            <div className="min-w-0 flex-1">
-              <label
-                htmlFor="explore-search"
-                className="mb-2 block text-sm font-medium"
-              >
-                Search opportunities
-              </label>
-              <InputGroup className="h-11 rounded-control bg-background">
-                <InputGroupAddon>
-                  <HugeiconsIcon
-                    icon={Search01Icon}
-                    size={18}
-                    aria-hidden="true"
-                  />
-                </InputGroupAddon>
-                <InputGroupInput
-                  id="explore-search"
-                  value={query}
-                  placeholder="Search by title or location"
-                  onChange={(event) => setQuery(event.target.value)}
-                  className="h-full text-base md:text-sm"
-                />
-              </InputGroup>
-            </div>
-            <Button type="submit" variant="secondary">
-              Search
-            </Button>
-          </form>
-          <div className="min-w-40 flex-1 sm:max-w-48">
-            <label
-              htmlFor="explore-sort"
-              className="mb-2 block text-sm font-medium"
-            >
-              Sort by
+            <label htmlFor="explore-search" className="sr-only">
+              Search opportunities
             </label>
-            <Select
-              id="explore-sort"
-              value={current.sort ?? "recent"}
-              onChange={(event) =>
-                navigate({
-                  sort:
-                    event.target.value === "recent" ? null : event.target.value,
-                })
-              }
+            <InputGroup>
+              <InputGroupInput
+                id="explore-search"
+                className="h-full min-h-0"
+                value={query}
+                placeholder="Search by title or location"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  type="submit"
+                  size="icon-sm"
+                  aria-label="Search opportunities"
+                >
+                  <HugeiconsIcon icon={Search01Icon} aria-hidden="true" />
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+          </form>
+          <SortSelect
+            items={sortOptions}
+            value={current.sort ?? "recent"}
+            disabled={pending}
+            onValueChange={(value) =>
+              navigate({ sort: value === "recent" ? null : value })
+            }
+          >
+            <SelectTrigger
+              aria-label="Sort opportunities by"
+              className="w-full min-h-0"
             >
-              <option value="recent">Most recent</option>
-              <option value="pay_desc">Highest pay ({current.currency ?? "USD"}/{current.unit ?? "hour"})</option>
-            </Select>
-          </div>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end" className="w-max min-w-(--anchor-width)">
+              {sortOptions.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </SortSelect>
           <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger
-              render={<Button variant="secondary" className="md:hidden" />}
-            >
+            <SheetTrigger render={<Button variant="outline" />}>
               <HugeiconsIcon
                 icon={FilterHorizontalIcon}
                 size={18}
                 aria-hidden="true"
               />
               Filters
-              {activeFilters.length > 0 ? ` (${activeFilters.length})` : ""}
+              {sheetFilters.length > 0 && (
+                <span className="tabular-nums">({sheetFilters.length})</span>
+              )}
             </SheetTrigger>
             <SheetContent
               side="right"
@@ -185,43 +201,49 @@ export function FilterBar({
                   Narrow down work that fits your preferences.
                 </SheetDescription>
               </SheetHeader>
-              <fieldset disabled={pending} className="flex flex-col gap-6">
+              <fieldset disabled={pending} className="flex flex-col gap-3">
                 <FilterFields current={current} navigate={navigate} />
                 <Button onClick={() => setOpen(false)}>Show results</Button>
               </fieldset>
             </SheetContent>
           </Sheet>
         </div>
-        <div className="hidden flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-4 md:flex">
-          <FilterFields current={current} navigate={navigate} />
-        </div>
       </fieldset>
       {activeFilters.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div
+          role="group"
+          aria-label="Applied filters"
+          className="flex w-full flex-wrap items-center gap-1"
+        >
           {activeFilters.map((filter) => (
-            <button
+            <Button
               key={filter.key}
               disabled={pending}
               type="button"
               aria-label={`Remove ${filter.label}`}
               onClick={() => navigate({ [filter.key]: null })}
-              className="flex min-h-11 max-w-full items-center gap-2 rounded-control border border-border px-3 text-left text-sm hover:bg-muted"
+              variant="secondary"
+              size="xs"
+              className="max-w-full"
+              title={filter.label}
             >
-              <span className="break-words">{filter.label}</span>
+              <span className="truncate">{filter.label}</span>
               <HugeiconsIcon
                 icon={Cancel01Icon}
                 size={14}
                 className="shrink-0"
                 aria-hidden="true"
               />
-            </button>
+            </Button>
           ))}
-          <Link
-            href="/explore"
-            className="inline-flex min-h-11 items-center px-2 text-sm underline underline-offset-4"
+          <Button
+            nativeButton={false}
+            render={<Link href="/explore" />}
+            variant="link"
+            size="xs"
           >
             Clear all
-          </Link>
+          </Button>
         </div>
       ) : null}
       <span
@@ -255,10 +277,37 @@ function FilterFields({
   const id = useId();
   return (
     <>
-      <div className="w-full md:w-36"><label htmlFor={`${id}-currency`} className="mb-2 block text-sm font-medium">Pay currency</label><Select id={`${id}-currency`} value={current.currency ?? "USD"} onChange={(event) => navigate({ currency: event.target.value })}><option value="USD">USD</option><option value="INR">INR</option></Select></div>
-      <div className="w-full md:w-36"><label htmlFor={`${id}-unit`} className="mb-2 block text-sm font-medium">Pay unit</label><Select id={`${id}-unit`} value={current.unit ?? "hour"} onChange={(event) => navigate({ unit: event.target.value })}><option value="hour">Per hour</option><option value="task">Per task</option><option value="year">Per year</option></Select></div>
-      <div className="w-full md:w-40">
-        <label htmlFor={`${id}-pay`} className="mb-2 block text-sm font-medium">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-currency`} className="text-sm font-medium">
+            Pay currency
+          </label>
+          <Select
+            id={`${id}-currency`}
+            value={current.currency ?? "USD"}
+            onChange={(event) => navigate({ currency: event.target.value })}
+          >
+            <option value="USD">USD</option>
+            <option value="INR">INR</option>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-unit`} className="text-sm font-medium">
+            Pay unit
+          </label>
+          <Select
+            id={`${id}-unit`}
+            value={current.unit ?? "hour"}
+            onChange={(event) => navigate({ unit: event.target.value })}
+          >
+            <option value="hour">Per hour</option>
+            <option value="task">Per task</option>
+            <option value="year">Per year</option>
+          </Select>
+        </div>
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`${id}-pay`} className="text-sm font-medium">
           Minimum pay ({current.currency ?? "USD"}/{current.unit ?? "hour"})
         </label>
         <Input

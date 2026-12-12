@@ -22,19 +22,19 @@ export async function PublicBrowser({ params, basePath = "/" }: { params: Public
   const clearHref = `${basePath}#opportunities`;
   const browseHref = (targetPage: number) => publicBrowseHref(filters, targetPage, basePath);
   return (
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-8 sm:py-16">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-8 sm:py-10">
         <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex max-w-2xl flex-col gap-3">
-            <h1 className="text-balance text-4xl font-medium leading-tight tracking-tight sm:text-5xl">Find work in your field.</h1>
+          <div className="flex max-w-2xl flex-col gap-2">
+            <h1 className="text-balance text-3xl font-medium leading-tight tracking-tight sm:text-4xl">Find work in your field.</h1>
             <p className="text-base leading-7 text-muted-foreground">Browse project-based and one-time opportunities with Dusker. Compare the requirements and pay before you apply.</p>
           </div>
           <Link href={profileHref} className={buttonClass("secondary", "sm")}>{profileAction} <HugeiconsIcon icon={ArrowUpRight01Icon} size={16} aria-hidden="true" /></Link>
         </header>
 
         <section id="opportunities" aria-labelledby="opportunities-heading" className="scroll-mt-24">
-          <PublicSearchForm key={browseHref(page)} basePath={basePath} filters={filters} />
+          <PublicSearchForm basePath={basePath} filters={filters} />
 
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 id="opportunities-heading" className="text-xl font-medium tracking-tight">{filtered ? "Search results" : "Open opportunities"}
               {configured ? <span className="ml-2 tabular-nums text-muted-foreground">({total})</span> : null}
             </h2>
