@@ -48,7 +48,7 @@ export default async function HomePage({ searchParams }: {
   const pastPage = pageNumber(params.pastPage);
   const savedPage = pageNumber(params.savedPage);
   const pageLink = (key: string, page: number) => `/home?${new URLSearchParams({ activePage: String(activePage), pastPage: String(pastPage), savedPage: String(savedPage), [key]: String(page) })}`;
-  const pages = (label: string, key: string, page: number, total: number, size: number) => (
+  const pages = (label: string, key: string, page: number, total: number, size: number) => total <= size && page === 1 ? null : (
     <nav aria-label={`${label} pages`} className="flex flex-wrap items-center gap-4 text-sm">
       {page > 1 ? <Link className="inline-flex min-h-11 items-center underline" href={pageLink(key, page - 1)}>Previous {label.toLowerCase()}</Link> : null}
       <span className="text-muted-foreground">Page {page} · {total} total</span>
@@ -124,13 +124,18 @@ export default async function HomePage({ searchParams }: {
 
   return (
     <div className="page-container max-w-5xl">
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col gap-4 border-b border-border pb-6">
         <h1 className="page-heading">
           Welcome{firstName ? `, ${firstName}` : ""}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Here's where you stand with Dusker Experts.
+          Track your applications, saved opportunities, and profile setup.
         </p>
+        <nav aria-label="Workspace sections" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <a href="#active-applications" className="underline underline-offset-4">Active applications ({activeResult.total})</a>
+          {pastResult.total > 0 && <a href="#past-applications" className="underline underline-offset-4">Past applications ({pastResult.total})</a>}
+          {savedResult.total > 0 && <a href="#saved-opportunities" className="underline underline-offset-4">Saved opportunities ({savedResult.total})</a>}
+        </nav>
       </header>
 
       {remainingTasks.length > 0 ? (
@@ -177,7 +182,7 @@ export default async function HomePage({ searchParams }: {
         </p>
       )}
 
-      <section aria-label="Active applications" className="flex flex-col gap-3">
+      <section id="active-applications" aria-label="Active applications" className="flex scroll-mt-20 flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-lg font-medium tracking-[-0.01em]">
             Active applications
@@ -261,7 +266,7 @@ export default async function HomePage({ searchParams }: {
 
       {pages("Active applications", "activePage", activePage, activeResult.total, 24)}
       {pastResult.total > 0 || pastPage > 1 ? (
-        <section aria-label="Past applications" className="flex flex-col gap-3">
+        <section id="past-applications" aria-label="Past applications" className="flex scroll-mt-20 flex-col gap-3">
           <h2 className="text-lg font-medium tracking-[-0.01em]">
             Past applications
           </h2>
@@ -300,8 +305,9 @@ export default async function HomePage({ searchParams }: {
 
       {savedResult.total > 0 || savedPage > 1 ? (
         <section
+          id="saved-opportunities"
           aria-label="Saved opportunities"
-          className="flex flex-col gap-3"
+          className="flex scroll-mt-20 flex-col gap-3"
         >
           <h2 className="text-lg font-medium tracking-[-0.01em]">
             Saved opportunities

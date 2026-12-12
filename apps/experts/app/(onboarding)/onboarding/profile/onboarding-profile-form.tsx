@@ -110,14 +110,15 @@ export function OnboardingProfileForm({
     <div className="flex flex-col gap-8">
     <form id="onboarding-profile" onSubmit={onSubmit} noValidate className="flex flex-col gap-8">
       {error ? <p role="alert" className="rounded-control border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
-      <div className="flex flex-col gap-4">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
         <Field label="Full legal name" required error={form.formState.errors.fullName?.message} htmlFor="onbFullName">
           <Input id="onbFullName" autoComplete="name" {...form.register("fullName")} />
         </Field>
         <Field label="Email" hint="This is your sign-in email." htmlFor="onbEmail">
           <Input id="onbEmail" value={email} disabled />
         </Field>
-
+      </div>
+      <div className="flex flex-col gap-3">
         {!noLinkedin ? (
           <Field
             label="LinkedIn URL"
@@ -136,12 +137,10 @@ export function OnboardingProfileForm({
         <Checkbox label="I don't have a LinkedIn" {...form.register("linkedinNoAccount")} />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">
-          Resume <span className="text-destructive">*</span>
-        </p>
+      <section className="flex min-w-0 flex-col gap-3 border-t border-border pt-6" aria-labelledby="onboarding-resume">
+        <h2 id="onboarding-resume" className="text-base font-medium">Resume</h2>
         {resume ? (
-          <div className="flex items-center justify-between rounded-control border border-border px-3.5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-border px-3.5 py-3">
             <div className="min-w-0">
               <p className="break-all text-sm font-medium">{resume.original_name}</p>
               <p className="text-[13px] text-muted-foreground">
@@ -149,17 +148,22 @@ export function OnboardingProfileForm({
                 {(resume.size_bytes / (1024 * 1024)).toFixed(2)}MB
               </p>
             </div>
-            <button
-              type="button" disabled={pending} onClick={() => fileInput.current?.click()}
-              className="inline-flex h-9 cursor-pointer items-center rounded-control border border-border-strong px-3 text-[13px] font-medium hover:bg-surface-hover"
+            <Button
+              variant="secondary"
+              size="sm"
+              type="button"
+              disabled={pending}
+              onClick={() => fileInput.current?.click()}
             >
               Replace
-            </button>
+            </Button>
           </div>
         ) : (
           <>
             <button
               type="button" disabled={pending} onClick={() => fileInput.current?.click()}
+              aria-label="Upload resume (PDF, up to 4 MiB)"
+              aria-describedby={resumeMissing ? "onboarding-resume-error" : undefined}
               className={
                 "flex min-h-16 cursor-pointer items-center justify-center rounded-control border border-dashed px-4 py-3 text-sm hover:bg-surface " +
                 (resumeMissing
@@ -182,7 +186,7 @@ export function OnboardingProfileForm({
                 No problem — you can upload one later from your profile.
               </p>
             ) : resumeMissing ? (
-              <p className="text-[13px] text-destructive">
+              <p id="onboarding-resume-error" role="alert" className="text-sm text-destructive">
                 Upload your resume, or confirm you don't have one to continue.
               </p>
             ) : null}
@@ -199,7 +203,7 @@ export function OnboardingProfileForm({
             event.target.value = "";
           }}
         />
-      </div>
+      </section>
     </form>
       <EntitySection
         title="Work experience"

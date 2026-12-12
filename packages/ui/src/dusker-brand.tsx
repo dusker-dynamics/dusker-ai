@@ -1,19 +1,3 @@
-"use client";
-
-import type { CSSProperties, PointerEvent } from "react";
-
-function followPointer(event: PointerEvent<HTMLSpanElement>) {
-  if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const bounds = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty("--logo-tilt", `${((event.clientX - bounds.left) / bounds.width - 0.5) * 10}deg`);
-  event.currentTarget.style.setProperty("--logo-rise", `${((event.clientY - bounds.top) / bounds.height - 0.5) * 3}px`);
-}
-
-function resetPointer(event: PointerEvent<HTMLSpanElement>) {
-  event.currentTarget.style.removeProperty("--logo-tilt");
-  event.currentTarget.style.removeProperty("--logo-rise");
-}
-
 /** Original vector geometry used by the marketing site's brand lockup. */
 export function DuskerMark({ size = 25 }: { size?: number }) {
   return (
@@ -39,10 +23,9 @@ export function DuskerMark({ size = 25 }: { size?: number }) {
 
 export function DuskerBrand({ name = "Dusker AI", markSize = 25 }: { name?: string; markSize?: number }) {
   return (
-    <span className="platform-brand" onPointerMove={followPointer} onPointerLeave={resetPointer} onPointerCancel={resetPointer} style={{ "--brand-mark-size": `${markSize}px` } as CSSProperties}>
-      <span className="sr-only">{name === "Dusker" ? "Dusker AI" : name}</span>
+    <span className="platform-brand" role="img" aria-label={name === "Dusker" ? "Dusker AI" : name}>
       <DuskerMark size={markSize} />
-      <span aria-hidden="true" className="platform-wordmark">usker AI</span>
+      <span aria-hidden="true" className="platform-wordmark">Dusker AI</span>
     </span>
   );
 }

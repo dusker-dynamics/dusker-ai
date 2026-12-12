@@ -81,15 +81,13 @@ export function BanControls({
           >
             <Textarea id="banReason" rows={3} {...banForm.register("reason")} />
           </Field>
-          <p className="text-[13px] text-muted-foreground">
-            Their sessions end immediately and middleware blocks any future sign-in.
+          <p className="text-sm text-muted-foreground">
+            Their sessions end immediately. They cannot sign in again until the ban is lifted.
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+            <Button variant="ghost" disabled={pending} onClick={() => setDialog(null)}>Cancel</Button>
             <Button type="submit" variant="destructive" disabled={pending}>
               {pending ? "Banning…" : "Ban user"}
-            </Button>
-            <Button variant="ghost" onClick={() => setDialog(null)}>
-              Cancel
             </Button>
           </div>
         </form>
@@ -98,15 +96,13 @@ export function BanControls({
       <Dialog busy={pending} open={dialog === "unban"} onClose={() => setDialog(null)} title="Lift the ban">
         <form onSubmit={onUnban} noValidate className="flex flex-col gap-4">
           <FormError message={error} />
-          <Field label="Lift note (optional)" htmlFor="liftNote">
+          <Field label="Lift note (optional)" error={unbanForm.formState.errors.liftNote?.message} htmlFor="liftNote">
             <Input id="liftNote" {...unbanForm.register("liftNote")} />
           </Field>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+            <Button variant="ghost" disabled={pending} onClick={() => setDialog(null)}>Cancel</Button>
             <Button type="submit" disabled={pending}>
               {pending ? "Unbanning…" : "Unban"}
-            </Button>
-            <Button variant="ghost" onClick={() => setDialog(null)}>
-              Cancel
             </Button>
           </div>
         </form>

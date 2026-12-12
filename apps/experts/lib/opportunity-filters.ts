@@ -1,4 +1,5 @@
 export type PublicSearchParams = Record<string, string | string[] | undefined>;
+export type PublicBrowsePath = "/" | "/explore";
 
 export function parsePublicFilters(params: PublicSearchParams) {
   const one = (key: string) => typeof params[key] === "string" ? params[key] : "";
@@ -11,11 +12,12 @@ export function parsePublicFilters(params: PublicSearchParams) {
   };
 }
 
-export function publicBrowseHref(filters: ReturnType<typeof parsePublicFilters>, page = 1) {
+export function publicBrowseHref(filters: ReturnType<typeof parsePublicFilters>, page = 1, basePath: PublicBrowsePath = "/") {
   const params = new URLSearchParams();
   if (filters.query) params.set("q", filters.query);
   if (filters.type) params.set("tab", filters.type);
   if (filters.currency) params.set("currency", filters.currency);
   if (page > 1) params.set("page", String(page));
-  return `/?${params.toString()}#opportunities`;
+  const query = params.toString();
+  return `${basePath}${query ? `?${query}` : ""}#opportunities`;
 }

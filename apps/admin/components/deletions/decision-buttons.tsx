@@ -59,7 +59,7 @@ export function DeletionDecisionButtons({ requestId, account }: { requestId: str
 
   return (
     <>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button variant="destructive" size="sm" disabled={pending} onClick={() => { clearError(); setConfirming(true); }}>
           Delete account
         </Button>
@@ -70,6 +70,7 @@ export function DeletionDecisionButtons({ requestId, account }: { requestId: str
 
       <AlertDialog.Root open={confirming} onOpenChange={(open) => { if (!pending) setConfirming(open); }}>
         <AlertDialog.Portal>
+          {/* Base UI owns the modal; its backdrop covers the viewport while the decision is open. */}
           <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-foreground/30" />
           <AlertDialog.Popup initialFocus={cancel} className="fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-auto rounded-panel border border-border bg-popover p-6 shadow-menu">
             <AlertDialog.Title className="break-words text-base font-medium">Permanently delete {account}?</AlertDialog.Title>
@@ -85,21 +86,20 @@ export function DeletionDecisionButtons({ requestId, account }: { requestId: str
 
       <Dialog busy={pending} open={rejecting} onClose={() => setRejecting(false)} title="Reject the deletion request">
         <form onSubmit={onReject} noValidate className="flex flex-col gap-4">
+          <p className="break-words text-sm text-muted-foreground">Your note will be emailed to {account}. Rejecting the request keeps the account.</p>
           <FormError message={error} />
           <Field
-            label="Note to the user (emailed with the decision)"
+            label="Note to the user"
             required
             error={form.formState.errors.note?.message}
             htmlFor="rejectNote"
           >
             <Textarea id="rejectNote" rows={3} {...form.register("note")} />
           </Field>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+            <Button variant="ghost" disabled={pending} onClick={() => setRejecting(false)}>Cancel</Button>
             <Button type="submit" disabled={pending}>
               {pending ? "Sending…" : "Reject request"}
-            </Button>
-            <Button variant="ghost" disabled={pending} onClick={() => setRejecting(false)}>
-              Cancel
             </Button>
           </div>
         </form>

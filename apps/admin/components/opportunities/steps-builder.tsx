@@ -10,6 +10,7 @@ import { QUIZ_QUESTION_TYPES, STEP_KINDS } from "@repo/experts-shared/constants"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChipInput } from "@/components/ui/chip-input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/inputs";
@@ -128,16 +129,18 @@ export function StepsBuilder({
 
   return (
     <section aria-label="Application steps" className="flex min-w-0 flex-col gap-4">
-      <p className="text-sm leading-6 text-muted-foreground">Applicants complete these steps in order. Templates can be reused across opportunities.</p>
       <FormError message={error} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-medium tracking-[-0.01em]">Application steps</h2>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      <header className="grid gap-4">
+        <div>
+          <h2 className="text-lg font-medium tracking-tight">Application steps</h2>
+          <p className="admin-page-description">Applicants complete these steps in order. Templates can be reused across opportunities.</p>
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          <Field label="Step template" htmlFor="attach-template" className="w-full sm:max-w-xs">
           <Select
-            aria-label="Attach a step"
+            id="attach-template"
             value={attachId}
             onChange={(event) => setAttachId(event.target.value)}
-            className="max-w-64"
           >
             <option value="">Attach a step…</option>
             {available.map((template) => (
@@ -146,6 +149,7 @@ export function StepsBuilder({
               </option>
             ))}
           </Select>
+          </Field>
           <Button size="sm" disabled={pending || !attachId} onClick={() => void onAttach()}>
             Attach
           </Button>
@@ -158,7 +162,7 @@ export function StepsBuilder({
             New step template
           </Button>
         </div>
-      </div>
+      </header>
 
       {steps.length === 0 ? (
         <p className="rounded-panel border border-border bg-surface-raised px-4 py-6 text-center text-sm text-muted-foreground">
@@ -172,7 +176,7 @@ export function StepsBuilder({
               className="flex flex-col gap-2 rounded-panel border border-border bg-surface-raised px-4 py-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-2 break-words">
                   <span className="flex size-7 items-center justify-center rounded-full bg-surface-hover text-[13px] font-medium">
                     {index + 1}
                   </span>
@@ -217,7 +221,7 @@ export function StepsBuilder({
               </p>
 
               {step.template?.kind === "screener_quiz" ? <div className="flex flex-col gap-2 border-t border-border pt-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                     Screening questions ({step.questions.length})
                   </p>
@@ -307,7 +311,7 @@ export function StepsBuilder({
 
 function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error, clearError } = useServerAction();
 
   type Values = z.input<typeof stepTemplateSchema>;
   const form = useForm<Values>({
@@ -335,8 +339,10 @@ function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: () => vo
   });
 
   return (
-    <Dialog busy={pending} open={open} onClose={onClose} title="New step template">
+    <Dialog busy={pending} open={open} onClose={() => { clearError(); onClose(); }} title="New step template">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <FormError message={error} />
+        <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" required error={form.formState.errors.name?.message} htmlFor="templateName">
           <Input id="templateName" placeholder="e.g. LLM rubric quiz" {...form.register("name")} />
         </Field>
@@ -349,10 +355,11 @@ function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: () => vo
             ))}
           </Select>
         </Field>
-        <Field label="Description" htmlFor="templateDescription">
+        </div>
+        <Field label="Description" error={form.formState.errors.description?.message} htmlFor="templateDescription">
           <Input id="templateDescription" {...form.register("description")} />
         </Field>
-        <Field label="Instructions (markdown)" htmlFor="templateInstructions">
+        <Field label="Instructions (markdown)" error={form.formState.errors.instructionsMd?.message} htmlFor="templateInstructions">
           <Textarea id="templateInstructions" rows={4} className="font-mono text-[13px]" {...form.register("instructionsMd")} />
         </Field>
         <Field
@@ -362,12 +369,10 @@ function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: () => vo
         >
           <Input id="templateLinkUrl" type="url" placeholder="https://…" {...form.register("linkUrl")} />
         </Field>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+          <Button variant="ghost" disabled={pending} onClick={() => { clearError(); onClose(); }}>Cancel</Button>
           <Button type="submit" disabled={pending}>
             {pending ? "Creating…" : "Create template"}
-          </Button>
-          <Button variant="ghost" onClick={onClose}>
-            Cancel
           </Button>
         </div>
       </form>
@@ -387,7 +392,7 @@ function QuestionDialog({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const { pending, run } = useServerAction();
+  const { pending, run, error } = useServerAction();
   const editing = Boolean(target?.question);
 
   const form = useForm<QuestionValues>({
@@ -427,6 +432,10 @@ function QuestionDialog({
   return (
     <Dialog busy={pending} open={Boolean(target)} onClose={onClose} title={editing ? "Edit question" : "Add question"}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <FormError message={error} />
+        <Field label="Prompt" required error={form.formState.errors.prompt?.message} htmlFor="questionPrompt">
+          <Textarea id="questionPrompt" rows={2} {...form.register("prompt")} />
+        </Field>
         <Field label="Type" required htmlFor="questionType">
           <Select id="questionType" {...form.register("type")} onChange={(event) => {
             void form.register("type").onChange(event);
@@ -440,10 +449,7 @@ function QuestionDialog({
             ))}
           </Select>
         </Field>
-        <Field label="Prompt" required error={form.formState.errors.prompt?.message} htmlFor="questionPrompt">
-          <Textarea id="questionPrompt" rows={2} {...form.register("prompt")} />
-        </Field>
-        <Field label="Helper text (optional)" htmlFor="questionHelper">
+        <Field label="Helper text (optional)" error={form.formState.errors.helperText?.message} htmlFor="questionHelper">
           <Input id="questionHelper" {...form.register("helperText")} />
         </Field>
 
@@ -471,21 +477,12 @@ function QuestionDialog({
           </Field>
         ) : null}
 
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            {...form.register("required")}
-            className="size-4 accent-[var(--color-foreground)]"
-          />
-          Required to complete the step
-        </label>
+        <Checkbox label="Required to complete the step" {...form.register("required")} />
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+          <Button variant="ghost" disabled={pending} onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={pending}>
             {pending ? "Saving…" : editing ? "Save question" : "Add question"}
-          </Button>
-          <Button variant="ghost" disabled={pending} onClick={onClose}>
-            Cancel
           </Button>
         </div>
       </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import {
   Tabs,
   TabsList,
@@ -30,6 +31,27 @@ export function ProfileView({
 }) {
   const router = useRouter();
   const tab = initialTab;
+  const tabStrip = useRef<HTMLDivElement>(null);
+  const tabList = useRef<HTMLDivElement>(null);
+  const selectedTab = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const strip = tabStrip.current;
+    const selected = selectedTab.current;
+    if (!strip || !selected) return;
+
+    const revealTab = () => {
+      const bounds = strip.getBoundingClientRect();
+      const item = selected.getBoundingClientRect();
+      if (item.left < bounds.left) strip.scrollLeft += item.left - bounds.left;
+      else if (item.right > bounds.right) strip.scrollLeft += item.right - bounds.right;
+    };
+    revealTab();
+    const observer = new ResizeObserver(revealTab);
+    observer.observe(strip);
+    if (tabList.current) observer.observe(tabList.current);
+    return () => observer.disconnect();
+  }, [tab]);
 
   const resumeBundle: ProfileBundleInput = {
     profile: bundle.profile,
@@ -52,8 +74,7 @@ export function ProfileView({
       <header className="flex flex-col gap-2">
         <h1 className="page-heading">Your profile</h1>
         <p className="text-sm text-muted-foreground">
-          One reusable profile for every application. Complete it once, apply
-          everywhere.
+          Manage your resume, work preferences, and account settings.
         </p>
       </header>
 
@@ -64,25 +85,27 @@ export function ProfileView({
         }
         className="w-full min-w-0 flex-col gap-8"
       >
-        <div className="max-w-full overflow-x-auto border-b border-border pb-2">
+        <div ref={tabStrip} className="max-w-full overflow-x-auto border-b border-border pb-2">
           <TabsList
+            ref={tabList}
             variant="line"
-            aria-label="Profile sections"
+            aria-label="Profile settings"
             activateOnFocus={false}
             className="h-auto! gap-2 p-0"
           >
             {PROFILE_TABS.map((item) => (
               <TabsTrigger
                 key={item.value}
+                ref={item.value === tab ? selectedTab : undefined}
                 value={item.value}
                 className="min-h-11 shrink-0 px-3 text-sm"
               >
-                {item.label}
+                {item.value === "location" ? "Location" : item.label}
               </TabsTrigger>
             ))}
           </TabsList>
         </div>
-        <TabsContent key={tab} value={tab} className="w-full min-w-0 text-sm">
+        <TabsContent key={tab} value={tab} className={`w-full min-w-0 text-sm ${tab === "resume" ? "" : "max-w-3xl"}`}>
           {tab === "resume" ? <ResumeTab bundle={resumeBundle} /> : null}
           {tab === "location" ? (
             <LocationTab location={bundle.location_details} />

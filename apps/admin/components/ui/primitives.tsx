@@ -1,34 +1,11 @@
+import { StatusBadge, type StatusBadgeProps } from "@repo/ui/status-badge";
 import { cn } from "@/lib/utils";
 
-type BadgeTone = "neutral" | "success" | "warning" | "destructive" | "info";
-
-const toneClasses: Record<BadgeTone, string> = {
-  neutral: "bg-muted text-muted-foreground",
-  success: "bg-success/10 text-success",
-  warning: "bg-warning/10 text-warning",
-  destructive: "bg-destructive/10 text-destructive",
-  info: "bg-muted text-foreground",
-};
-
-export function Badge({
-  tone = "neutral",
-  className,
-  children,
-}: {
-  tone?: BadgeTone;
-  className?: string;
-  children: React.ReactNode;
-}) {
+export function Badge({ children, ...props }: StatusBadgeProps) {
   return (
-    <span
-      className={cn(
-        "inline-flex max-w-full items-center gap-1 rounded-control px-2 py-1 text-xs font-medium whitespace-nowrap",
-        toneClasses[tone],
-        className,
-      )}
-    >
+    <StatusBadge {...props}>
       {typeof children === "string" ? children.replace(/[_.]/g, " ").replace(/^./, letter => letter.toUpperCase()) : children}
-    </span>
+    </StatusBadge>
   );
 }
 

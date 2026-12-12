@@ -1,26 +1,35 @@
 import Link from "next/link";
-import { DuskerBrand } from "@/components/ui/brand";
+import { ThemeSelect } from "@repo/ui/theme-select";
+import { Workspace } from "@/components/layout/workspace";
+import { buttonVariants } from "@/components/ui/shadcn/button";
+import { cn } from "@/lib/utils";
+import { DuskerBrand, DuskerMark } from "@/components/ui/brand";
 import { getCurrentProfile } from "@/services/auth.service";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const profile = await getCurrentProfile();
+  if (profile?.status === "active" && profile.onboarding_completed_at) {
+    return <Workspace profile={profile}>{children}</Workspace>;
+  }
   return (
-    <div className="experts-ambient flex min-h-svh flex-col">
+    <div className="flex min-h-svh flex-col">
       <a href="#public-content" className="skip-link">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-border/50 bg-transparent backdrop-blur-md">
-        <div className="mx-auto flex min-h-20 w-full max-w-[1320px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-2 sm:px-8 lg:px-10">
-          <Link href="/" aria-label="Dusker home" className="inline-flex">
-            <DuskerBrand />
+      <header className="sticky top-0 z-30 h-(--platform-header-height) border-b border-border bg-background">
+        <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-8">
+          <Link href="/" aria-label="Dusker AI home" className="inline-flex">
+            <span className="min-[360px]:hidden"><DuskerMark /></span>
+            <span className="hidden min-[360px]:inline-flex"><DuskerBrand /></span>
           </Link>
           <nav aria-label="Public navigation" className="flex items-center gap-2 text-sm sm:gap-4">
-            <Link href="/#opportunities" className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground">
+            <ThemeSelect />
+            <Link href="/#opportunities" className="hidden min-h-11 items-center text-muted-foreground hover:text-foreground sm:inline-flex">
               Browse
             </Link>
             <Link
               href={profile?.status === "active" ? "/home" : "/login"}
-              className="inline-flex h-11 items-center rounded-control border border-border-strong px-3 font-medium hover:bg-surface-hover"
+              className={cn(buttonVariants(), "rounded-control")}
             >
-              {profile?.status === "active" ? "My workspace" : "Sign in"}
+              {profile?.status === "active" ? "Continue" : "Sign in"}
             </Link>
           </nav>
         </div>

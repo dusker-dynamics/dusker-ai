@@ -1,6 +1,11 @@
-# shadcn/ui
+# ReUI and shadcn/ui
 
-The platform Calendar, Date Picker, and Combobox compositions are adapted from
+The shared status badge, theme switcher composition, and Admin data grid use the free ReUI Base UI
+registry (https://github.com/keenthemes/reui).
+
+Copyright (c) 2025 Keenthemes Inc. Distributed under the MIT License below.
+
+The platform Calendar, Date Picker, Input, Native Select, Toggle Group, and Combobox compositions are adapted from
 the current shadcn/ui Base UI (`base-lyra`) registry, with Dusker sizing, icons,
 field wiring, and controlled form values.
 

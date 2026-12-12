@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ThemeSelect } from "@repo/ui/theme-select";
+import { Card, CardContent } from "@/components/ui/card";
 import { DuskerBrand } from "@/components/ui/brand";
 import { siteConfig } from "@/config/site";
 
@@ -9,16 +11,15 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="experts-ambient flex min-h-svh flex-col">
-      <header className="flex h-16 shrink-0 items-center border-b border-border px-4 sm:px-8">
-        <Link href="/" aria-label="Dusker home" className="inline-flex">
+    <div className="flex min-h-svh flex-col">
+      <header className="flex h-(--platform-header-height) shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4 sm:px-8">
+        <Link href="/" aria-label="Dusker AI home" className="inline-flex">
           <DuskerBrand />
         </Link>
+        <ThemeSelect />
       </header>
       <main className="mx-auto flex w-full max-w-[1320px] flex-1 items-center justify-center px-5 py-12 sm:px-8 sm:py-20 lg:px-10">
-        <div className="mx-auto w-full max-w-[440px] rounded-panel border border-border bg-surface-raised p-6 sm:p-8">
-          {children}
-        </div>
+        <Card className="w-full max-w-md"><CardContent>{children}</CardContent></Card>
       </main>
       <footer className="px-5 pb-6 text-center text-[13px] text-subtle-foreground">
         Need a hand?{" "}

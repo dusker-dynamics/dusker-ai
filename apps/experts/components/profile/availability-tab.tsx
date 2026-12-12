@@ -104,7 +104,7 @@ export function AvailabilityTab({
     <div className="flex flex-col gap-8">
       <FormSection
         title="General availability"
-        description="When can you start, how many hours per week, and in which timezone?"
+        description="Set your start date, weekly hours, and timezone."
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="When can you start?" required htmlFor="startAvailability">
@@ -141,14 +141,14 @@ export function AvailabilityTab({
         title="Weekly availability"
         description="Select the days you are available and set the hours you are generally free. This is shown to the recruiting team."
       >
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col divide-y divide-border border-y border-border">
           {WEEKDAYS.map((weekday) => {
             const row = rows.find((r) => r.day === weekday.value);
             if (!row) return null;
             return (
               <div
                 key={weekday.value}
-                className="flex flex-wrap items-start gap-3 rounded-control border border-border px-3.5 py-3"
+                className="grid min-w-0 gap-2 py-3 sm:grid-cols-[9rem_minmax(0,1fr)]"
               >
                 <div className="flex min-w-32 items-center gap-3">
                   <Checkbox
@@ -160,9 +160,9 @@ export function AvailabilityTab({
                   />
                 </div>
                 {!row.unavailable ? (
-                  <div className="flex flex-1 flex-col gap-2">
+                  <div className="flex min-w-0 flex-col gap-2">
                     {row.ranges.map((range, index) => (
-                      <div key={index} className="flex items-center gap-2">
+                      <div key={index} className="flex flex-wrap items-center gap-2">
                         <Input
                           type="time"
                           value={range.start}
@@ -207,6 +207,7 @@ export function AvailabilityTab({
                     ))}
                     {row.ranges.length < 3 ? (
                       <Button
+                        className="self-start"
                         variant="ghost"
                         size="sm"
                         onClick={() =>
@@ -215,18 +216,24 @@ export function AvailabilityTab({
                           })
                         }
                       >
-                        + Add time range
+                        Add time range
                       </Button>
                     ) : null}
                   </div>
                 ) : (
-                  <p className="text-[13px] text-subtle-foreground">Not available</p>
+                  <p className="self-center text-sm text-muted-foreground">Not available</p>
                 )}
               </div>
             );
           })}
         </div>
       </FormSection>
+
+      <div className="flex">
+        <Button onClick={() => void onSave()} disabled={pending}>
+          {pending ? "Saving…" : "Save availability"}
+        </Button>
+      </div>
 
       <FormSection
         title="Date-specific exceptions"
@@ -235,11 +242,6 @@ export function AvailabilityTab({
         <ExceptionsEditor exceptions={exceptions} />
       </FormSection>
 
-      <div className="sticky bottom-0 -mx-1 flex bg-background/95 px-1 py-3 backdrop-blur">
-        <Button onClick={() => void onSave()} disabled={pending}>
-          {pending ? "Saving…" : "Save availability"}
-        </Button>
-      </div>
     </div>
   );
 }
@@ -273,18 +275,18 @@ function ExceptionsEditor({ exceptions }: { exceptions: ExceptionRow[] }) {
   return (
     <div className="flex flex-col gap-3">
       {items.length === 0 && !adding ? (
-        <p className="text-[13px] text-subtle-foreground">No exceptions set.</p>
+        <p className="text-sm text-muted-foreground">No exceptions set.</p>
       ) : null}
       {items.map((item) => (
         <div
           key={item.id}
-          className="flex items-center justify-between rounded-control border border-border px-3.5 py-3"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-3"
         >
           <div>
             <p className="text-sm font-medium">
               {item.date} · {item.kind === "unavailable" ? "Unavailable all day" : "Custom hours"}
             </p>
-            <p className="text-[13px] text-muted-foreground">
+            <p className="wrap-anywhere text-sm text-muted-foreground">
               {item.kind === "custom"
                 ? item.ranges
                     .map((range) => `${formatTime(range.start)}–${formatTime(range.end)}`)
@@ -321,7 +323,7 @@ function ExceptionsEditor({ exceptions }: { exceptions: ExceptionRow[] }) {
                 <DatePicker {...field} id="exceptionDate" label="exception date" />
               )} />
             </Field>
-            <Field label="Kind" htmlFor="exceptionKind">
+            <Field label="Availability on this date" htmlFor="exceptionKind">
               <Select id="exceptionKind" {...form.register("kind")}>
                 <option value="unavailable">Unavailable all day</option>
                 <option value="custom">Custom hours</option>
@@ -349,7 +351,7 @@ function ExceptionsEditor({ exceptions }: { exceptions: ExceptionRow[] }) {
         </form>
       ) : (
         <Button variant="ghost" size="sm" className="self-start" onClick={() => setAdding(true)}>
-          + Add exception
+          Add exception
         </Button>
       )}
     </div>

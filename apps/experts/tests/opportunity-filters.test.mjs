@@ -15,3 +15,10 @@ test("public browse links preserve validated filters across pages", () => {
   assert.equal(publicBrowseHref(filters, 2), "/?q=AI+researcher&tab=project_based&currency=INR&page=2#opportunities");
   assert.equal(publicBrowseHref(filters), "/?q=AI+researcher&tab=project_based&currency=INR#opportunities");
 });
+
+test("guest explore pagination and role return URLs stay on /explore", () => {
+  const filters = parsePublicFilters({ q: "Machine learning", currency: "USD" });
+  assert.equal(publicBrowseHref(filters, 2, "/explore"), "/explore?q=Machine+learning&currency=USD&page=2#opportunities");
+  assert.equal(publicBrowseHref(filters, 1, "/explore"), "/explore?q=Machine+learning&currency=USD#opportunities");
+  assert.equal(publicBrowseHref(parsePublicFilters({}), 1, "/explore"), "/explore#opportunities");
+});

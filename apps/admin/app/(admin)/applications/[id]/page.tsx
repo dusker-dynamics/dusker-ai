@@ -10,7 +10,10 @@ import { BackLink } from "@/components/ui/back-link";
 
 export const dynamic = "force-dynamic";
 
-const TONES: Record<string, "neutral" | "success" | "warning" | "destructive" | "info"> = {
+const TONES: Record<
+  string,
+  "neutral" | "success" | "warning" | "destructive" | "info"
+> = {
   in_progress: "warning",
   submitted: "info",
   in_review: "info",
@@ -46,30 +49,28 @@ export default async function ApplicationDetailPage({
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="admin-page-title">
-              <Link href={userHref} className="underline-offset-4 hover:underline">
+            <h1 className="admin-page-title break-words">
+              <Link
+                href={userHref}
+                className="underline-offset-4 hover:underline"
+              >
                 {detail.user.full_name || "Candidate"}
               </Link>
             </h1>
             <Badge tone={TONES[detail.status] ?? "neutral"}>
               {STATUS_LABELS[detail.status] ?? detail.status}
             </Badge>
-            {detail.user.status === "banned" ? <Badge tone="destructive">banned</Badge> : null}
-            {detail.user.email_verified_at ? (
-              <Badge tone="success">email verified</Badge>
-            ) : (
-              <Badge tone="warning">{detail.user.status === "unknown" ? "Email verification unknown" : "email unverified"}</Badge>
-            )}
-            {detail.user.phone_verified_at ? (
-              <Badge tone="success">phone verified</Badge>
-            ) : (
-              <Badge tone="warning">{detail.user.status === "unknown" ? "Phone verification unknown" : "phone unverified"}</Badge>
-            )}
+            {detail.user.status === "banned" ? (
+              <Badge tone="destructive">banned</Badge>
+            ) : null}
           </div>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="admin-page-description break-words">
             Applied to{" "}
             {opportunity ? (
-              <Link href={`/opportunities/${opportunity.id}`} className="underline-offset-2 hover:underline">
+              <Link
+                href={`/opportunities/${opportunity.id}`}
+                className="underline-offset-2 hover:underline"
+              >
                 {opportunity.title}
               </Link>
             ) : (
@@ -85,24 +86,22 @@ export default async function ApplicationDetailPage({
               : ""}
           </p>
         </div>
-        <Link href={userHref} className={buttonClass("secondary", "sm")}>
-          View user
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={userHref} className={buttonClass("secondary", "sm")}>
+            View profile
+          </Link>
+          {(detail.status === "submitted" || detail.status === "in_review") && (
+            <a
+              href="#review-decision"
+              className={buttonClass("secondary", "sm", "xl:hidden")}
+            >
+              Review decision
+            </a>
+          )}
+        </div>
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Review decision</CardTitle>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            Changing the status notifies the candidate in-app and by email.
-          </p>
-        </CardHeader>
-        <CardContent className="gap-3">
-          <ReviewActions applicationId={detail.id} status={detail.status} currentNote={detail.review_note} />
-        </CardContent>
-      </Card>
-
-      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(19rem,0.5fr)]">
         <div className="flex min-w-0 flex-col gap-6">
           <Card>
             <CardHeader>
@@ -111,18 +110,20 @@ export default async function ApplicationDetailPage({
             <CardContent>
               <dl className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
                 <div className="flex justify-between gap-4 border-b border-border py-1.5">
-                  <dt className="text-[13px] text-muted-foreground">Email</dt>
-                  <dd className="min-w-0 break-all text-right text-[13px]">
+                  <dt className="text-sm text-muted-foreground">Email</dt>
+                  <dd className="min-w-0 break-all text-right text-sm">
                     {detail.user.email || "—"}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4 border-b border-border py-1.5">
-                  <dt className="text-[13px] text-muted-foreground">Phone</dt>
-                  <dd className="text-right text-[13px]">{detail.user.phone || "—"}</dd>
+                  <dt className="text-sm text-muted-foreground">Phone</dt>
+                  <dd className="min-w-0 break-words text-right text-sm">
+                    {detail.user.phone || "—"}
+                  </dd>
                 </div>
                 <div className="flex justify-between gap-4 border-b border-border py-1.5">
-                  <dt className="text-[13px] text-muted-foreground">LinkedIn</dt>
-                  <dd className="text-right text-[13px] break-all">
+                  <dt className="text-sm text-muted-foreground">LinkedIn</dt>
+                  <dd className="text-right text-sm break-all">
                     {detail.user.linkedin_url ? (
                       <a
                         href={detail.user.linkedin_url}
@@ -138,8 +139,8 @@ export default async function ApplicationDetailPage({
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4 border-b border-border py-1.5">
-                  <dt className="text-[13px] text-muted-foreground">Resume</dt>
-                  <dd className="text-right text-[13px]">
+                  <dt className="text-sm text-muted-foreground">Resume</dt>
+                  <dd className="min-w-0 break-words text-right text-sm">
                     {detail.resume ? (
                       <a
                         href={`/api/resume/${detail.resume.id}`}
@@ -155,35 +156,55 @@ export default async function ApplicationDetailPage({
                   </dd>
                 </div>
               </dl>
+              <div className="flex flex-wrap gap-2">
+                {detail.user.email_verified_at ? (
+                  <Badge tone="success">email verified</Badge>
+                ) : (
+                  <Badge tone="warning">
+                    {detail.user.status === "unknown"
+                      ? "Email verification unknown"
+                      : "email unverified"}
+                  </Badge>
+                )}
+                {detail.user.phone_verified_at ? (
+                  <Badge tone="success">phone verified</Badge>
+                ) : (
+                  <Badge tone="warning">
+                    {detail.user.status === "unknown"
+                      ? "Phone verification unknown"
+                      : "phone unverified"}
+                  </Badge>
+                )}
+              </div>
               {detail.user.summary ? (
-                <p className="rounded-control bg-surface px-3 py-2 text-[13px] text-muted-foreground">
+                <p className="rounded-control bg-surface px-3 py-2 text-sm text-muted-foreground">
                   “{detail.user.summary}”
                 </p>
               ) : null}
-              <Link
-                href={userHref}
-                className="text-[13px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-              >
-                View full profile, other applications and account history →
-              </Link>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Answers ({detail.answers.length})</CardTitle>
+              <CardTitle>Screening answers ({detail.answers.length})</CardTitle>
             </CardHeader>
             <CardContent>
               {detail.answers.length === 0 ? (
-                <p className="text-[13px] text-muted-foreground">
-                  No quiz answers — this listing may not have screening questions.
+                <p className="text-sm text-muted-foreground">
+                  No quiz answers — this listing may not have screening
+                  questions.
                 </p>
               ) : (
                 <ul className="flex flex-col gap-3">
                   {detail.answers.map((entry, index) => (
-                    <li key={index} className="rounded-control border border-border px-3 py-2.5">
-                      <p className="text-[13px] font-medium">{entry.question?.prompt ?? "Question"}</p>
-                      <p className="mt-1 text-[13px] whitespace-pre-wrap text-muted-foreground">
+                    <li
+                      key={index}
+                      className="min-w-0 break-words border-b border-border pb-3 last:border-0 last:pb-0"
+                    >
+                      <p className="text-sm font-medium">
+                        {entry.question?.prompt ?? "Question"}
+                      </p>
+                      <p className="mt-1 text-sm whitespace-pre-wrap text-muted-foreground">
                         {entry.answer || "—"}
                       </p>
                     </li>
@@ -194,7 +215,26 @@ export default async function ApplicationDetailPage({
           </Card>
         </div>
 
-        <aside aria-label="Application context" className="flex min-w-0 flex-col gap-6 xl:sticky xl:top-20">
+        <aside
+          id="review-decision"
+          aria-label="Review and application history"
+          className="flex min-w-0 scroll-mt-20 flex-col gap-6"
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle>Review decision</CardTitle>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Changing the status notifies the candidate in-app and by email.
+              </p>
+            </CardHeader>
+            <CardContent className="gap-3">
+              <ReviewActions
+                applicationId={detail.id}
+                status={detail.status}
+                currentNote={detail.review_note}
+              />
+            </CardContent>
+          </Card>
           {detail.review_note ? (
             <Card>
               <CardHeader>
@@ -212,14 +252,19 @@ export default async function ApplicationDetailPage({
               <CardTitle>Timeline</CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="flex flex-col gap-1.5 text-[13px] text-muted-foreground">
+              <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground">
                 <li>Started {formatShortDate(detail.started_at)}</li>
                 <li>
-                  Submitted {detail.submitted_at ? formatShortDate(detail.submitted_at) : "— not yet"}
+                  Submitted{" "}
+                  {detail.submitted_at
+                    ? formatShortDate(detail.submitted_at)
+                    : "— not yet"}
                 </li>
                 <li>Last update {formatShortDate(detail.updated_at)}</li>
                 <li>
-                  {detail.application_count == null ? "Application count unavailable" : `${detail.application_count} application${detail.application_count === 1 ? "" : "s"} from this candidate`}
+                  {detail.application_count == null
+                    ? "Application count unavailable"
+                    : `${detail.application_count} application${detail.application_count === 1 ? "" : "s"} from this candidate`}
                 </li>
               </ul>
             </CardContent>

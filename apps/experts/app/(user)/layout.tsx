@@ -1,8 +1,4 @@
-import { AppShell } from "@/components/layout/app-shell";
-import {
-  listNotifications,
-  countUnread,
-} from "@/services/notifications.service";
+import { Workspace } from "@/components/layout/workspace";
 import { getCurrentProfile } from "@/services/auth.service";
 import { redirect } from "next/navigation";
 
@@ -13,27 +9,9 @@ export default async function UserLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [profile, notifications, unreadCount] = await Promise.all([
-    getCurrentProfile(),
-    listNotifications(10),
-    countUnread(),
-  ]);
+  const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.status === "banned") redirect("/banned");
 
-  return (
-    <AppShell
-      profile={{
-        full_name: profile?.full_name ?? "",
-        email: profile?.email ?? "",
-        avatar_path: profile?.avatar_path ?? null,
-        role: profile?.role ?? "user",
-        email_verified_at: profile?.email_verified_at ?? null,
-      }}
-      notifications={notifications}
-      unreadCount={unreadCount}
-    >
-      {children}
-    </AppShell>
-  );
+  return <Workspace profile={profile}>{children}</Workspace>;
 }

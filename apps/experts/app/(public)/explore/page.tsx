@@ -14,5 +14,5 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
     const single = Object.fromEntries(Object.entries(params).map(([key, value]) => [key, typeof value === "string" ? value : undefined]));
     return <MemberExplore searchParams={Promise.resolve(single)} />;
   }
-  return <PublicBrowser params={params} />;
+  return <PublicBrowser params={params} basePath="/explore" />;
 }

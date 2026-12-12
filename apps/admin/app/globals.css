@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "../../../packages/ui/src/platform.css";
 @source "../../../packages/ui/src";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-sans: var(--font-sans);
@@ -46,52 +47,12 @@
   --shadow-menu: var(--elevation-menu);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-}
-
-:root {
-  color-scheme: light;
-  --background: #fafaf8;
-  --foreground: #242422;
-  --surface: #f0f0ec;
-  --surface-raised: #ffffff;
-  --surface-hover: #e8e8e2;
-  --card: #ffffff;
-  --card-foreground: #242422;
-  --popover: #ffffff;
-  --popover-foreground: #242422;
-  --primary: #242422;
-  --primary-hover: #41413b;
-  --primary-foreground: #ffffff;
-  --primary-soft: var(--surface);
-  --primary-ink: var(--foreground);
-  --secondary: #f0f0ec;
-  --secondary-foreground: #242422;
-  --muted: #eeeee9;
-  --muted-foreground: #64645f;
-  --subtle-foreground: #70706a;
-  --accent: var(--surface);
-  --accent-foreground: var(--foreground);
-  --destructive: #dc2626;
-  --success: #15803d;
-  --warning: #b45309;
-  --border: #ddddd6;
-  --border-strong: #c7c7be;
-  --input: #c7c7be;
-  --ring: var(--foreground);
-  --shape-control: 0.25rem;
-  --shape-menu: 0.375rem;
-  --shape-panel: 0.5rem;
-  --elevation-menu: 0 8px 24px rgb(36 36 34 / 0.06);
-  --sidebar: #f0f0ec;
-  --sidebar-foreground: #242422;
-  --sidebar-accent: var(--surface-hover);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: #ddddd6;
-  --sidebar-ring: var(--ring);
 }
 
 @layer base {
@@ -130,71 +91,12 @@
   .admin-markdown a { text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
   .admin-markdown pre { overflow-x: auto; background: var(--muted); padding: 16px; }
   .admin-markdown :is(td,th) { padding: 8px; border: 1px solid var(--border); }
-  .admin-page { @apply mx-auto flex w-full max-w-[1600px] min-w-0 flex-col gap-6 p-4 sm:p-6; }
+  .admin-page { @apply mx-auto flex w-full max-w-screen-2xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8; }
   .admin-page-header { @apply flex flex-wrap items-start justify-between gap-4; }
-  .admin-page-title { @apply text-xl font-medium leading-7 tracking-tight; }
+  .admin-page-title { @apply text-2xl font-semibold leading-tight tracking-tight; overflow-wrap: anywhere; }
   .admin-page-description { @apply mt-1 text-sm leading-6 text-muted-foreground; }
   .admin-toolbar { @apply flex flex-wrap items-end gap-4 rounded-panel border border-border bg-surface-raised p-4; }
-  .admin-table-frame { @apply max-w-full overflow-x-auto rounded-panel border border-border bg-surface-raised; }
-  .admin-table { @apply w-full text-left text-sm; }
-  .admin-table thead { @apply bg-surface; }
-  .admin-table thead tr { @apply border-b border-border text-xs normal-case tracking-normal text-muted-foreground; }
-  .admin-table th { @apply whitespace-nowrap px-4 py-3 font-medium; }
-  .admin-table td { @apply px-4 py-3; }
-  .admin-table tbody tr { @apply border-b border-border last:border-0; }
-  .admin-table tbody tr:hover { @apply bg-muted/50; }
-  .admin-table td:last-child { @apply whitespace-nowrap; }
   .admin-skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-control focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground; }
-  .form-section { @apply flex min-w-0 flex-col gap-4 border-b border-border pb-6 last:border-0 last:pb-0; }
-  .form-section-title { @apply text-sm font-medium; }
-
-  /* Flat primary action per design.md: fine signal line + terminal square. */
-  .action-button {
-    --action-progress: 0;
-    position: relative;
-  }
-
-  .action-button::before,
-  .action-button::after {
-    content: "";
-    position: absolute;
-    right: 1rem;
-    pointer-events: none;
-    background: currentColor;
-  }
-
-  .action-button::before {
-    bottom: 0.375rem;
-    left: 1rem;
-    height: 1px;
-    opacity: 0.4;
-    transform: scaleX(var(--action-progress));
-    transform-origin: left;
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .action-button::after {
-    bottom: calc(0.375rem - 1px);
-    width: 3px;
-    height: 3px;
-    opacity: var(--action-progress);
-    transition: opacity 100ms ease-out;
-    transition-delay: calc(var(--action-progress) * 160ms);
-  }
-
-  .action-button:not(:disabled, [aria-disabled="true"]):focus-visible {
-    --action-progress: 1;
-  }
-
-  .action-button:not(:disabled, [aria-disabled="true"]):active {
-    translate: 0 1px;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .action-button:not(:disabled, [aria-disabled="true"]):hover {
-      --action-progress: 1;
-    }
-  }
 }
 
 /* gooey-toast themed to the Dusker design system.
@@ -229,8 +131,12 @@
     scroll-behavior: auto;
   }
 
-  .action-button::before,
-  .action-button::after {
-    transition: none;
-  }
+}
+
+@theme inline {
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
 }

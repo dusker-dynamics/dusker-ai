@@ -46,21 +46,25 @@ export default async function AdminOverviewPage() {
           <Link
             key={kpi.label}
             href={kpi.href}
-            className="flex flex-col gap-1 rounded-panel border border-border bg-surface-raised px-4 py-4 transition-colors hover:border-border-strong"
+            className="group min-w-0"
           >
-            <p className="text-[13px] text-muted-foreground">{kpi.label}</p>
-            <p className="my-1 text-2xl font-medium tabular-nums tracking-tight">{kpi.value}</p>
-            <p className="text-xs text-subtle-foreground">{kpi.hint}</p>
+            <Card className="min-h-full transition-colors group-hover:border-border-strong">
+              <CardContent className="gap-1">
+                <p className="text-sm text-muted-foreground">{kpi.label}</p>
+                <p className="text-2xl font-semibold tabular-nums tracking-tight">{kpi.value}</p>
+                <p className="text-xs text-subtle-foreground">{kpi.hint}</p>
+              </CardContent>
+            </Card>
           </Link>
         ))}
       </div>
 
-      <section aria-labelledby="attention-heading" className="rounded-panel border border-border bg-surface-raised">
-        <h2 id="attention-heading" className="border-b border-border px-4 py-3 text-sm font-medium">Needs attention</h2>
+      <Card>
+        <CardHeader><CardTitle>Needs attention</CardTitle></CardHeader>
         <div className="divide-y divide-border">
           {[{href:"/applications?status=submitted",label:"Applications awaiting review",count:stats.applicationsSubmitted,action:"Review candidates"},{href:"/deletions",label:"Pending deletion requests",count:stats.deletionRequestsPending,action:"Review requests"},{href:"/opportunities?status=draft",label:"Draft opportunities",count:stats.opportunitiesDraft,action:"Manage drafts"}].map(item => <Link key={item.href} href={item.href} className="flex flex-wrap items-center justify-between gap-4 px-4 py-3 hover:bg-muted/50"><span className="flex items-center gap-3 text-sm"><span className="min-w-8 rounded-control bg-muted px-2 py-1 text-center font-medium tabular-nums">{item.count}</span>{item.label}</span><span className="text-xs text-muted-foreground">{item.action} →</span></Link>)}
         </div>
-      </section>
+      </Card>
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
       <Card>
         <CardHeader>

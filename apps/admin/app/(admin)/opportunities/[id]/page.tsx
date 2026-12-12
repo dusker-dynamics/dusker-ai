@@ -35,79 +35,110 @@ export default async function OpportunityDetailPage({
     <div className="admin-page">
       <BackLink fallback="/opportunities" label="Back to opportunities" />
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0 break-words">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="admin-page-title">{opportunity.title}</h1>
-            <Badge tone={TONES[opportunity.status] ?? "neutral"}>{opportunity.status}</Badge>
+            <Badge tone={TONES[opportunity.status] ?? "neutral"}>
+              {opportunity.status}
+            </Badge>
           </div>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            /explore/{opportunity.slug} · created {formatShortDate(opportunity.created_at)}
+          <p className="admin-page-description">
+            /jobs/{opportunity.slug} · created{" "}
+            {formatShortDate(opportunity.created_at)}
           </p>
         </div>
-        <OpportunityStatusControls id={opportunity.id} status={opportunity.status} />
+        <OpportunityStatusControls
+          id={opportunity.id}
+          status={opportunity.status}
+        />
       </header>
 
-      <DetailTabs sections={[{ value: "details", label: "Listing details", content: <section aria-label="Listing details" className="max-w-4xl rounded-panel border border-border bg-surface-raised p-4 sm:p-6">
-        <h2 className="mb-4 text-sm font-medium">Listing details</h2>
-        <OpportunityForm
-          defaults={{
-            id: opportunity.id,
-            title: opportunity.title,
-            slug: opportunity.slug,
-            type: opportunity.type,
-            currency: opportunity.currency,
-            payMin: opportunity.pay_min,
-            payMax: opportunity.pay_max,
-            payUnit: opportunity.pay_unit,
-            contractLabel: opportunity.contract_label,
-            locationLabel: opportunity.location_label,
-            countryGating: opportunity.country_gating,
-            descriptionMd: opportunity.description_md,
-            requirementsMd: opportunity.requirements_md,
-          }}
-        />
-      </section> }, { value: "steps", label: `Application steps (${steps.length})`, content:
-
-      <StepsBuilder
-        opportunityId={opportunity.id}
-        status={opportunity.status}
-        steps={steps}
-        templates={templates}
-      /> }, { value: "applications", label: `Applications (${applications.total})`, content:
-
-      <section aria-label="Applications" className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-medium tracking-[-0.01em]">
-            Applications ({applications.total})
-          </h2>
-          <Link href={`/applications?opportunity=${opportunity.id}`} className={buttonClass("secondary", "sm")}>
-            Review all
-          </Link>
-        </div>
-        {applications.items.length === 0 ? (
-          <p className="rounded-panel border border-border bg-surface-raised px-4 py-6 text-center text-sm text-muted-foreground">
-            No applications yet.
-          </p>
-        ) : (
-          <div className="flex flex-col divide-y divide-border rounded-panel border border-border bg-surface-raised">
-            {applications.items.slice(0, 5).map((application) => (
-              <Link
-                key={application.id}
-                href={`/applications/${application.id}`}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-surface-hover"
+      <DetailTabs
+        sections={[
+          {
+            value: "details",
+            label: "Listing details",
+            content: (
+              <OpportunityForm
+                defaults={{
+                  id: opportunity.id,
+                  title: opportunity.title,
+                  slug: opportunity.slug,
+                  type: opportunity.type,
+                  currency: opportunity.currency,
+                  payMin: opportunity.pay_min,
+                  payMax: opportunity.pay_max,
+                  payUnit: opportunity.pay_unit,
+                  contractLabel: opportunity.contract_label,
+                  locationLabel: opportunity.location_label,
+                  countryGating: opportunity.country_gating,
+                  descriptionMd: opportunity.description_md,
+                  requirementsMd: opportunity.requirements_md,
+                }}
+              />
+            ),
+          },
+          {
+            value: "steps",
+            label: `Application steps (${steps.length})`,
+            content: (
+              <StepsBuilder
+                opportunityId={opportunity.id}
+                status={opportunity.status}
+                steps={steps}
+                templates={templates}
+              />
+            ),
+          },
+          {
+            value: "applications",
+            label: `Applications (${applications.total})`,
+            content: (
+              <section
+                aria-label="Applications"
+                className="flex flex-col gap-3"
               >
-                <span className="text-sm font-medium">{application.user?.full_name || "Unknown"}</span>
-                <span className="flex items-center gap-3 text-xs text-subtle-foreground">
-                  {application.submitted_at
-                    ? `Submitted ${formatShortDate(application.submitted_at)}`
-                    : "In progress"}
-                  <Badge tone="neutral">{application.status}</Badge>
-                </span>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section> }]} />
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-medium tracking-[-0.01em]">
+                    Applications ({applications.total})
+                  </h2>
+                  <Link
+                    href={`/applications?opportunity=${opportunity.id}`}
+                    className={buttonClass("secondary", "sm")}
+                  >
+                    Review all
+                  </Link>
+                </div>
+                {applications.items.length === 0 ? (
+                  <p className="rounded-panel border border-border bg-surface-raised px-4 py-6 text-center text-sm text-muted-foreground">
+                    No applications yet.
+                  </p>
+                ) : (
+                  <div className="flex flex-col divide-y divide-border rounded-panel border border-border bg-surface-raised">
+                    {applications.items.slice(0, 5).map((application) => (
+                      <Link
+                        key={application.id}
+                        href={`/applications/${application.id}`}
+                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-surface-hover"
+                      >
+                        <span className="text-sm font-medium">
+                          {application.user?.full_name || "Unknown"}
+                        </span>
+                        <span className="flex items-center gap-3 text-xs text-subtle-foreground">
+                          {application.submitted_at
+                            ? `Submitted ${formatShortDate(application.submitted_at)}`
+                            : "In progress"}
+                          <Badge tone="neutral">{application.status}</Badge>
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </section>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

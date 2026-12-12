@@ -1,3 +1,4 @@
+import { AdminListGrid } from "@/components/lists/admin-list-grid";
 import Link from "next/link";
 import { formatShortDate } from "@repo/experts-shared/format";
 import { listUsers } from "@/services/users.service";
@@ -30,9 +31,14 @@ export default async function UsersPage({
 
   return (
     <div className="admin-page">
-      <header className="admin-page-header"><div>
-        <h1 className="admin-page-title">Users</h1>
-        <p className="admin-page-description">Find expert profiles, review activity, and manage account access. {total} accounts.</p></div>
+      <header className="admin-page-header">
+        <div>
+          <h1 className="admin-page-title">Users</h1>
+          <p className="admin-page-description">
+            Find expert profiles, review activity, and manage account access.{" "}
+            {total} accounts.
+          </p>
+        </div>
       </header>
 
       <form method="get" className="admin-toolbar">
@@ -61,58 +67,81 @@ export default async function UsersPage({
         <button type="submit" className={buttonClass("secondary", "sm")}>
           Search
         </button>
-        {search || status !== "all" ? <Link href="/users" className={buttonClass("ghost", "sm")}>Clear filters</Link> : null}
+        {search || status !== "all" ? (
+          <Link href="/users" className={buttonClass("ghost", "sm")}>
+            Clear filters
+          </Link>
+        ) : null}
       </form>
 
       {items.length === 0 ? (
-        <EmptyState title="No users match" description="Try a different name, email, phone number, or account status." action={<Link href="/users" className={buttonClass("secondary","sm")}>Clear filters</Link>} />
+        <EmptyState
+          title="No users match"
+          description="Try a different name, email, phone number, or account status."
+          action={
+            <Link href="/users" className={buttonClass("secondary", "sm")}>
+              Clear filters
+            </Link>
+          }
+        />
       ) : (
-        <div className="admin-table-frame" role="region" aria-label="Users table" tabIndex={0}>
-          <table className="admin-table">
-            <thead>
-              <tr className="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
-                <th className="px-4 py-2.5 font-medium">Name</th>
-                <th className="px-4 py-2.5 font-medium">Email</th>
-                <th className="px-4 py-2.5 font-medium">Phone</th>
-                <th className="px-4 py-2.5 font-medium">Applications</th>
-                <th className="px-4 py-2.5 font-medium">Status</th>
-                <th className="px-4 py-2.5 font-medium">Joined</th>
-                <th className="px-4 py-2.5" aria-label="Open" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {items.map((user) => (
-                <tr key={user.id} className="hover:bg-surface-hover">
-                  <td className="px-4 py-3 font-medium">
-                    <RecordLink href={`/users/${user.id}`}>{user.full_name || "Unnamed user"}</RecordLink>
-                    {user.role === "admin" ? <Badge tone="info">admin</Badge> : null}
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">{user.email || "—"}</td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {user.phone || "—"}
-                    {user.phone_verified_at ? " ✓" : ""}
-                  </td>
-                  <td className="px-4 py-3 tabular-nums">{user.applications_count}</td>
-                  <td className="px-4 py-3">
-                    <Badge tone={TONES[user.status] ?? "neutral"}>{user.status}</Badge>
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">{formatShortDate(user.created_at)}</td>
-                  <td className="px-4 py-3 text-right">
-                    <RecordLink
-                      href={`/users/${user.id}`}
-                      className="text-[13px] underline-offset-2 hover:underline"
-                    >
-                      View user
-                    </RecordLink>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <AdminListGrid
+          label="Users table"
+          total={total}
+          rows={items.map((user) => ({
+            id: user.id,
+            cells: {
+              Name: (
+                <div className="font-medium">
+                  <RecordLink href={`/users/${user.id}`}>
+                    {user.full_name || "Unnamed user"}
+                  </RecordLink>
+                  {user.role === "admin" ? (
+                    <Badge tone="info">admin</Badge>
+                  ) : null}
+                </div>
+              ),
+              Email: (
+                <div className="text-muted-foreground">{user.email || "—"}</div>
+              ),
+              Phone: (
+                <div className="text-muted-foreground">
+                  {user.phone || "—"}
+                  {user.phone_verified_at ? " ✓" : ""}
+                </div>
+              ),
+              Applications: (
+                <div className="tabular-nums">{user.applications_count}</div>
+              ),
+              Status: (
+                <Badge tone={TONES[user.status] ?? "neutral"}>
+                  {user.status}
+                </Badge>
+              ),
+              Joined: (
+                <div className="text-muted-foreground">
+                  {formatShortDate(user.created_at)}
+                </div>
+              ),
+              Actions: (
+                <RecordLink
+                  href={`/users/${user.id}`}
+                  className="text-sm underline-offset-2 hover:underline"
+                >
+                  View user
+                </RecordLink>
+              ),
+            },
+          }))}
+        />
       )}
 
-      <ListPagination path="/users" page={page} total={total} params={{q:search,status}} />
+      <ListPagination
+        path="/users"
+        page={page}
+        total={total}
+        params={{ q: search, status }}
+      />
     </div>
   );
 }

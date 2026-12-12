@@ -11,10 +11,10 @@ export default function NewOpportunityPage() {
       <header>
         <h1 className="admin-page-title">New opportunity</h1>
         <p className="admin-page-description">
-          Created as a draft — attach steps, then publish when ready.
+          Save a draft, then add application steps before publishing.
         </p>
       </header>
-      <div className="max-w-4xl rounded-panel border border-border bg-surface-raised p-4 sm:p-6"><OpportunityForm /></div>
+      <OpportunityForm />
     </div>
   );
 }

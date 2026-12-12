@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { PlatformThemeProvider } from "@repo/ui/theme-select";
 import { Toaster } from "@/components/toast/toaster";
 import { TooltipProvider } from "@/components/ui/shadcn/tooltip";
 import { siteConfig } from "@/config/site";
@@ -36,14 +37,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="min-h-svh">
-        <TooltipProvider>
-          {children}
-          <Toaster />
-        </TooltipProvider>
+        <PlatformThemeProvider>
+          <TooltipProvider>
+            {children}
+            <Toaster />
+          </TooltipProvider>
+        </PlatformThemeProvider>
       </body>
     </html>
   );

@@ -1,3 +1,6 @@
+import { EmptyState } from "@/components/ui/primitives";
+import { buttonClass } from "@/components/ui/button";
+import { AdminListGrid } from "@/components/lists/admin-list-grid";
 import { formatMoney, formatShortDate } from "@repo/experts-shared/format";
 import { earningsTotals, listEarnings } from "@/services/earnings.service";
 import { Badge } from "@/components/ui/badge";
@@ -25,12 +28,17 @@ export default async function EarningsPage({
 
   return (
     <div className="admin-page">
-      <header className="admin-page-header"><div>
-        <h1 className="admin-page-title">Earnings ledger</h1>
-        <p className="admin-page-description">
-          Console-only records. Users never see these figures.
-        </p>
-      </div><AddEarningsForm /></header>
+      <header className="admin-page-header">
+        <div>
+          <h1 className="admin-page-title">Earnings ledger</h1>
+          <p className="admin-page-description">
+            Console-only records. Users never see these figures.
+          </p>
+        </div>
+        {items.length > 0 || status !== "all" || page > 1 ? (
+          <AddEarningsForm />
+        ) : null}
+      </header>
 
       <Card>
         <CardHeader>
@@ -38,71 +46,120 @@ export default async function EarningsPage({
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
-            <p className="text-[13px] text-muted-foreground">Recorded USD</p>
-            <p className="text-xl font-medium tabular-nums">{formatMoney(totals.recordedUsd, "USD")}</p>
+            <p className="text-sm text-muted-foreground">Recorded USD</p>
+            <p className="text-xl font-medium tabular-nums">
+              {formatMoney(totals.recordedUsd, "USD")}
+            </p>
           </div>
           <div>
-            <p className="text-[13px] text-muted-foreground">Paid USD</p>
-            <p className="text-xl font-medium tabular-nums">{formatMoney(totals.paidUsd, "USD")}</p>
+            <p className="text-sm text-muted-foreground">Paid USD</p>
+            <p className="text-xl font-medium tabular-nums">
+              {formatMoney(totals.paidUsd, "USD")}
+            </p>
           </div>
           <div>
-            <p className="text-[13px] text-muted-foreground">Recorded INR</p>
-            <p className="text-xl font-medium tabular-nums">{formatMoney(totals.recordedInr, "INR")}</p>
+            <p className="text-sm text-muted-foreground">Recorded INR</p>
+            <p className="text-xl font-medium tabular-nums">
+              {formatMoney(totals.recordedInr, "INR")}
+            </p>
           </div>
           <div>
-            <p className="text-[13px] text-muted-foreground">Paid INR</p>
-            <p className="text-xl font-medium tabular-nums">{formatMoney(totals.paidInr, "INR")}</p>
+            <p className="text-sm text-muted-foreground">Paid INR</p>
+            <p className="text-xl font-medium tabular-nums">
+              {formatMoney(totals.paidInr, "INR")}
+            </p>
           </div>
         </CardContent>
       </Card>
 
       <section aria-label="Records" className="flex flex-col gap-3">
-        <StatusFilters path="/earnings" current={status} options={["all","recorded","paid"]} />
+        <StatusFilters
+          path="/earnings"
+          current={status}
+          options={["all", "recorded", "paid"]}
+        />
 
         {items.length === 0 ? (
-          <p className="rounded-panel border border-border bg-surface-raised px-4 py-8 text-center text-sm text-muted-foreground">
-            No earnings records yet.
-          </p>
+          <EmptyState
+            title="No earnings records"
+            action={
+              status === "all" && page === 1 ? (
+                <AddEarningsForm />
+              ) : (
+                <Link
+                  href="/earnings"
+                  className={buttonClass("secondary", "sm")}
+                >
+                  View all earnings
+                </Link>
+              )
+            }
+          />
         ) : (
-          <div className="admin-table-frame" role="region" aria-label="Earnings records" tabIndex={0}>
-            <table className="admin-table">
-              <thead>
-                <tr className="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
-                  <th className="px-4 py-2.5 font-medium">User</th>
-                  <th className="px-4 py-2.5 font-medium">Amount</th>
-                  <th className="px-4 py-2.5 font-medium">Kind</th>
-                  <th className="px-4 py-2.5 font-medium">Description</th>
-                  <th className="px-4 py-2.5 font-medium">Effective</th>
-                  <th className="px-4 py-2.5 font-medium">Status</th>
-                  <th className="px-4 py-2.5" aria-label="Actions" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {items.map((record) => (
-                  <tr key={record.id} className="hover:bg-surface-hover">
-                    <td className="px-4 py-3 font-medium"><Link href={`/users/${record.user_id}`} className="underline-offset-4 hover:underline">{record.user_name || record.user_id.slice(0, 8) + "…"}</Link></td>
-                    <td className="px-4 py-3 tabular-nums">
-                      {formatMoney(record.amount, record.currency as "USD" | "INR")}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">{record.kind.replace("_", " ")}</td>
-                    <td className="max-w-56 truncate px-4 py-3 text-muted-foreground">{record.description}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{formatShortDate(record.effective_date)}</td>
-                    <td className="px-4 py-3">
-                      <Badge tone={record.status === "paid" ? "success" : "warning"}>{record.status}</Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      {record.status === "recorded" ? (
-                        <MarkPaidButton recordId={record.id} />
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <AdminListGrid
+            label="Earnings records"
+            total={total}
+            rows={items.map((record) => ({
+              id: record.id,
+              cells: {
+                User: (
+                  <div className="font-medium">
+                    <Link
+                      href={`/users/${record.user_id}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {record.user_name || record.user_id.slice(0, 8) + "…"}
+                    </Link>
+                  </div>
+                ),
+                Amount: (
+                  <div className="tabular-nums">
+                    {formatMoney(
+                      record.amount,
+                      record.currency as "USD" | "INR",
+                    )}
+                  </div>
+                ),
+                Kind: (
+                  <div className="text-muted-foreground">
+                    {record.kind.replace("_", " ")}
+                  </div>
+                ),
+                Description: (
+                  <div className="max-w-56 text-muted-foreground">
+                    {record.description}
+                  </div>
+                ),
+                Effective: (
+                  <div className="text-muted-foreground">
+                    {formatShortDate(record.effective_date)}
+                  </div>
+                ),
+                Status: (
+                  <Badge
+                    tone={record.status === "paid" ? "success" : "warning"}
+                  >
+                    {record.status}
+                  </Badge>
+                ),
+                Actions: (
+                  <>
+                    {record.status === "recorded" ? (
+                      <MarkPaidButton recordId={record.id} />
+                    ) : null}
+                  </>
+                ),
+              },
+            }))}
+          />
         )}
       </section>
-      <ListPagination path="/earnings" page={page} total={total} params={{status}} />
+      <ListPagination
+        path="/earnings"
+        page={page}
+        total={total}
+        params={{ status }}
+      />
     </div>
   );
 }

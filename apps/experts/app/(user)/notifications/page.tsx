@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { formatRelativeTime } from "@repo/experts-shared/format";
 import { getCurrentProfile } from "@/services/auth.service";
 import { listNotificationsPage, countUnread } from "@/services/notifications.service";
-import { Badge } from "@/components/ui/primitives";
+import { Badge, Card, EmptyState } from "@/components/ui/primitives";
+import { buttonClass } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { markAllReadAction, markReadAction } from "./actions";
 
@@ -36,55 +37,52 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       </header>
 
       {notifications.length === 0 ? (
-        <p className="rounded-panel border border-border bg-surface-raised px-4 py-8 text-center text-sm text-muted-foreground">
-          Nothing here yet — apply to your first project and updates land here.
-        </p>
+        <EmptyState
+          title={total ? "No notifications on this page" : "No notifications yet"}
+          description={total ? "Return to the first page for your latest updates." : "Updates about your applications will appear here."}
+          action={<Link href={total ? "/notifications" : "/explore"} className={buttonClass("secondary")}>
+            {total ? "Latest notifications" : "Explore opportunities"}
+          </Link>}
+        />
       ) : (
-        <ul className="flex flex-col gap-4">
+        <Card>
+        <ul className="divide-y divide-border">
           {notifications.map((item) => (
             <li
               key={item.id}
-              className={
-                item.read_at
-                  ? "flex flex-col gap-1 rounded-panel border border-border bg-surface px-4 py-3"
-                  : "flex flex-col gap-1 rounded-panel border border-border-strong bg-surface-raised px-4 py-3"
-              }
+              className="flex min-w-0 flex-col items-start justify-between gap-3 p-4 sm:flex-row sm:p-5"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-medium">
+              <div className="flex min-w-0 flex-col gap-2 wrap-anywhere">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone={item.read_at ? "neutral" : "info"}>{item.read_at ? "Read" : "Unread"}</Badge>
+                  <time dateTime={item.created_at} className="text-xs text-muted-foreground">{formatRelativeTime(item.created_at)}</time>
+                </div>
+                <p className="text-sm font-semibold">
                   {item.link ? (
-                    <Link href={item.link} className="underline-offset-2 hover:underline">
+                    <Link href={item.link} className="underline decoration-border-strong underline-offset-4 hover:decoration-current">
                       {item.title}
                     </Link>
                   ) : (
                     item.title
                   )}
                 </p>
-                {!item.read_at ? (
-                  <form action={markReadAction.bind(null, item.id)}>
-                    <SubmitButton>
-                      Mark read
-                    </SubmitButton>
-                  </form>
-                ) : (
-                  <Badge tone="neutral">read</Badge>
-                )}
+                {item.body && <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{item.body}</p>}
               </div>
-              {item.body ? (
-                <p className="text-[13px] text-muted-foreground">{item.body}</p>
-              ) : null}
-              <p className="text-xs text-subtle-foreground">
-                {formatRelativeTime(item.created_at)}
-              </p>
+              {!item.read_at && (
+                <form className="shrink-0" action={markReadAction.bind(null, item.id)}>
+                  <SubmitButton>Mark as read</SubmitButton>
+                </form>
+              )}
             </li>
           ))}
         </ul>
+        </Card>
       )}
-      <nav aria-label="Notifications pages" className="flex flex-wrap items-center gap-4 text-sm">
+      {(page > 1 || total > 25) && <nav aria-label="Notifications pages" className="flex flex-wrap items-center gap-4 text-sm">
         {page > 1 ? <Link className="inline-flex min-h-11 items-center underline" href={`?page=${page - 1}`}>Previous notifications</Link> : null}
         <span className="text-muted-foreground">Page {page} · {total} total</span>
         {page * 25 < total ? <Link className="inline-flex min-h-11 items-center underline" href={`?page=${page + 1}`}>Next notifications</Link> : null}
-      </nav>
+      </nav>}
     </div>
   );
 }

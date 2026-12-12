@@ -68,7 +68,7 @@ export function CommunicationsTab({
         />
 
         <fieldset className="min-w-0">
-          <legend className="mb-2 text-sm font-medium">Channels</legend>
+          <legend className="mb-2 text-base font-semibold tracking-tight">Contact channels</legend>
           <div className="flex flex-col">
             <Checkbox label="Email" {...form.register("channelEmail")} />
             <Checkbox
@@ -79,7 +79,7 @@ export function CommunicationsTab({
         </fieldset>
 
         <fieldset className="min-w-0">
-          <legend className="mb-2 text-sm font-medium">
+          <legend className="mb-2 text-base font-semibold tracking-tight">
             Opportunity types
           </legend>
           <div className="flex flex-col">
@@ -99,7 +99,7 @@ export function CommunicationsTab({
         </fieldset>
 
         <fieldset className="min-w-0">
-          <legend className="mb-2 text-sm font-medium">Notifications</legend>
+          <legend className="mb-2 text-base font-semibold tracking-tight">Notifications</legend>
           <div className="flex flex-col">
             <Checkbox
               label="New jobs matching my profile"

@@ -114,7 +114,7 @@ export function ReviewActions({
     form.reset({ status: action.status, note: draft ?? currentNote });
   };
 
-  const conflictMessage = conflict && <div role="alert" className="space-y-2 text-sm">
+  const conflictMessage = conflict && <div role="alert" className="grid gap-2 text-sm">
     <p>The status changed. Your message was not sent. {status === expected ? "Waiting for the latest status." : `Current status: ${STATUS_LABELS[status] ?? status}.`}</p>
     <p className="whitespace-pre-wrap break-words">Unsent draft: {draft || "No message"}</p>
     {status === expected && <Button variant="secondary" onClick={() => router.refresh()}>Reload status</Button>}
@@ -129,11 +129,8 @@ export function ReviewActions({
   return (
     <>
       {conflictMessage}
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="w-full min-w-0 sm:w-48">
-          <label htmlFor="reviewStatus" className="sr-only">
-            Application status
-          </label>
+      <div className="grid justify-items-start gap-3">
+        <Field label="Application status" htmlFor="reviewStatus" className="w-full">
           <Select
             id="reviewStatus"
             value={next}
@@ -147,7 +144,7 @@ export function ReviewActions({
               </option>
             ))}
           </Select>
-        </div>
+        </Field>
         <Button
           size="sm"
           variant={selected?.variant ?? "primary"}
@@ -175,16 +172,16 @@ export function ReviewActions({
           >
             <Textarea id="reviewNote" rows={3} {...form.register("note")} />
           </Field>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+            <Button variant="ghost" disabled={pending} onClick={() => setTarget(null)}>
+              Cancel
+            </Button>
             <Button
               type="submit"
               variant={target?.variant}
               disabled={pending}
             >
               {pending ? "Updating…" : target?.label ?? "Confirm"}
-            </Button>
-            <Button variant="ghost" disabled={pending} onClick={() => setTarget(null)}>
-              Cancel
             </Button>
           </div>
         </form>

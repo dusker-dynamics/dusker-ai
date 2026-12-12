@@ -6,6 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { DuskerBrand } from "@/components/ui/brand";
 import { withReturnPath } from "@/lib/navigation";
+import { ThemeSelect } from "@repo/ui/theme-select";
 
 const steps = [
   { path: "/onboarding/profile", label: "Profile" },
@@ -19,10 +20,13 @@ export function OnboardingNavigation({ completed, reached }: { completed: boolea
   const current = Math.max(0, steps.findIndex((step) => step.path === pathname));
   const back = completed ? "/home" : current > 0 ? withReturnPath(steps[current - 1]!.path, next) : "/";
   return <>
-    <header className="grid min-h-20 grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-border px-4 sm:px-8">
+    <header className="grid h-(--platform-header-height) shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-border px-4 sm:px-8">
       <Link href={back} aria-label={current ? "Previous step" : "Browse opportunities"} className="inline-flex size-11 items-center justify-center rounded-control text-muted-foreground hover:bg-surface-hover"><HugeiconsIcon icon={ArrowLeft01Icon} size={20} aria-hidden="true" /></Link>
-      <Link href="/" aria-label="Dusker home" className="inline-flex justify-self-start sm:justify-self-center"><DuskerBrand /></Link>
-      <span className="max-w-24 text-right text-xs text-muted-foreground sm:max-w-none sm:text-sm">{completed ? "Account verification" : `Step ${current + 1} of 3`}</span>
+      <Link href="/" aria-label="Dusker AI home" className="inline-flex justify-self-start"><DuskerBrand /></Link>
+      <div className="flex items-center gap-4">
+        <span className="hidden text-sm text-muted-foreground sm:inline">{completed ? "Account verification" : `Step ${current + 1} of 3`}</span>
+        <ThemeSelect />
+      </div>
     </header>
     {!completed ? <nav aria-label="Profile setup progress" className="mx-auto mt-8 w-full max-w-2xl px-4 sm:px-8">
       <ol className="grid grid-cols-3 gap-3">

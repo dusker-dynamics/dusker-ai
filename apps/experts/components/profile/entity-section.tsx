@@ -5,7 +5,7 @@ import { profileEntityField } from "@repo/experts-shared/profile-fields";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { Field, FormSection } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/inputs";
 import { toastError, toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
@@ -82,25 +82,24 @@ export function EntitySection({
   const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
-    <section
+    <FormSection
       id={`section-${table}`}
-      className="flex scroll-mt-20 flex-col gap-4"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h3 className="text-[15px] font-medium">{title}</h3>
+      title={title}
+      actions={
         <Button
           variant="secondary"
           size="sm"
           onClick={() => setAdding(true)}
           disabled={adding}
         >
-          + {addLabel}
+          {addLabel}
         </Button>
-      </div>
+      }
+    >
 
       <div className="flex flex-col gap-2">
         {items.length === 0 && !adding ? (
-          <p className="text-[13px] text-subtle-foreground">
+          <p className="text-sm text-muted-foreground">
             Nothing added yet.
           </p>
         ) : null}
@@ -120,12 +119,12 @@ export function EntitySection({
           ) : (
             <div
               key={item.id}
-              className="flex items-start justify-between gap-2 rounded-control border border-border px-3.5 py-3"
+              className="flex flex-col items-start gap-2 border-b border-border py-3 sm:flex-row sm:justify-between"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{titleOf(item)}</p>
+                <p className="wrap-anywhere text-sm font-medium">{titleOf(item)}</p>
                 {subtitleOf ? (
-                  <p className="mt-0.5 text-[13px] text-muted-foreground">
+                  <p className="mt-0.5 wrap-anywhere text-sm text-muted-foreground">
                     {subtitleOf(item)}
                   </p>
                 ) : null}
@@ -162,7 +161,7 @@ export function EntitySection({
           />
         ) : null}
       </div>
-    </section>
+    </FormSection>
   );
 }
 

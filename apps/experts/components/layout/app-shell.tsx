@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ThemeSelect } from "@repo/ui/theme-select";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { initials } from "@repo/experts-shared/format";
@@ -54,13 +55,14 @@ export type ShellProfile = {
 };
 
 export function AppShell(props: {
+  defaultOpen: boolean;
   profile: ShellProfile;
   notifications: NotificationItem[];
   unreadCount: number;
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={props.defaultOpen}>
       <ShellContent {...props} />
     </SidebarProvider>
   );
@@ -78,10 +80,14 @@ function ShellContent({
     setOpenMobile(false);
   }, [pathname, setOpenMobile]);
   const current = NAV_ITEMS.find(
-    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+    (item) =>
+      pathname === item.href ||
+      pathname.startsWith(`${item.href}/`) ||
+      (item.href === "/explore" &&
+        (pathname === "/" || pathname.startsWith("/jobs/"))),
   );
   const pageTitle =
-    current?.label ??
+    (pathname.startsWith("/jobs/") ? "Opportunity details" : current?.label) ??
     (pathname.startsWith("/apply") ? "Application" : "Application details");
 
   return (
@@ -90,40 +96,54 @@ function ShellContent({
         Skip to content
       </a>
       <Sidebar collapsible="icon">
-        <SidebarHeader className="h-20 justify-center px-4 group-data-[collapsible=icon]:px-2">
+        <SidebarHeader className="h-(--platform-header-height) shrink-0 flex-row items-center justify-between border-b border-border px-3 py-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
           <Link
             href="/home"
             aria-label="Dusker Experts home"
-            className="flex min-h-11 items-center gap-3 overflow-hidden"
+            title="Dusker Experts home"
+            onClick={() => setOpenMobile(false)}
+            className="flex min-w-0 items-center gap-2 whitespace-nowrap"
           >
-            <span className="hidden size-8 shrink-0 items-center justify-center group-data-[collapsible=icon]:flex">
-              <DuskerMark size={28} />
+            <span className="hidden size-8 items-center justify-center group-data-[collapsible=icon]:flex">
+              <DuskerMark size={22} />
             </span>
-            <span className="group-data-[collapsible=icon]:hidden">
-              <DuskerBrand name="Dusker" />
-              <span className="ml-6 block text-xs text-muted-foreground">
+            <span className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
+              <DuskerBrand markSize={22} />
+              <span className="border-l border-sidebar-border pl-2 text-xs text-muted-foreground">
                 Experts platform
               </span>
             </span>
           </Link>
+          <SidebarTrigger className="md:hidden" aria-label="Close navigation" />
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup className="px-3 group-data-[collapsible=icon]:px-2">
-            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarGroup>
+            <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
+              Workspace
+            </SidebarGroupLabel>
             <nav aria-label="Main navigation">
-              <SidebarMenu className="gap-2">
+              <SidebarMenu className="gap-1">
                 {NAV_ITEMS.map((item) => {
-                  const active =
-                    pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`);
+                  const active = current?.href === item.href;
                   return (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
-                        render={<Link href={item.href} />}
+                        render={
+                          <Link
+                            href={item.href}
+                            onClick={() => setOpenMobile(false)}
+                          />
+                        }
+                        aria-label={item.label}
                         isActive={active}
-                        aria-current={active ? "page" : undefined}
+                        aria-current={
+                          pathname === item.href
+                            ? "page"
+                            : active
+                              ? "location"
+                              : undefined
+                        }
                         tooltip={item.label}
-                        className="h-11 gap-3 rounded-control px-3 text-sm"
                       >
                         <HugeiconsIcon
                           icon={item.icon}
@@ -131,7 +151,9 @@ function ShellContent({
                           strokeWidth={1.8}
                           aria-hidden="true"
                         />
-                        <span>{item.label}</span>
+                        <span className="group-data-[collapsible=icon]:hidden">
+                          {item.label}
+                        </span>
                         {item.href === "/notifications" && unreadCount > 0 ? (
                           <span className="ml-auto text-xs group-data-[collapsible=icon]:hidden">
                             {unreadCount}
@@ -145,10 +167,10 @@ function ShellContent({
             </nav>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className="border-t border-sidebar-border p-3 group-data-[collapsible=icon]:p-2">
+        <SidebarFooter className="border-t border-sidebar-border">
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="flex min-h-12 w-full items-center gap-3 rounded-control p-2 text-left hover:bg-sidebar-accent group-data-[collapsible=icon]:p-0"
+              render={<SidebarMenuButton size="lg" tooltip="Account menu" />}
               aria-label="Open account menu"
             >
               <Avatar profile={profile} />
@@ -212,13 +234,16 @@ function ShellContent({
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-w-0 bg-background">
-        <header className="platform-header sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4 sm:px-8">
-          <div className="flex min-w-0 items-center gap-4">
-            <SidebarTrigger className="size-11 rounded-control" />
+        <header className="sticky top-0 z-20 flex h-(--platform-header-height) shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-3 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <SidebarTrigger />
             <span className="h-4 w-px bg-border" aria-hidden="true" />
             <span className="truncate text-sm font-medium">{pageTitle}</span>
           </div>
-          <NotificationBell items={notifications} unreadCount={unreadCount} />
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeSelect />
+            <NotificationBell items={notifications} unreadCount={unreadCount} />
+          </div>
         </header>
         {!profile.email_verified_at ? (
           <div
@@ -236,11 +261,15 @@ function ShellContent({
             </Link>
           </div>
         ) : null}
-        <main id="main-content" className="min-w-0 flex-1" tabIndex={-1}>
+        <div
+          id="main-content"
+          className="min-w-0 flex-1 outline-none"
+          tabIndex={-1}
+        >
           {children}
-        </main>
+        </div>
         <footer className="mt-auto border-t border-border px-4 py-4 text-xs text-muted-foreground sm:px-8">
-          Dusker Experts · Your expertise, put to work.
+          Dusker Experts
         </footer>
       </SidebarInset>
     </>
@@ -260,7 +289,13 @@ function Avatar({ profile }: { profile: ShellProfile }) {
       aria-hidden="true"
       className="flex size-8 shrink-0 items-center justify-center rounded-control border border-border-strong bg-background text-xs font-medium"
     >
-      {initials(profile.full_name || profile.email)}
+      <span className="group-data-[collapsible=icon]:hidden">
+        {initials(profile.full_name || profile.email)}
+      </span>
+      <HugeiconsIcon
+        icon={UserIcon}
+        className="hidden group-data-[collapsible=icon]:block"
+      />
     </span>
   );
 }

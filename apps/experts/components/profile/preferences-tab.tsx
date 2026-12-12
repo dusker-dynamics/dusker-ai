@@ -77,7 +77,8 @@ export function PreferencesTab({ preferences }: { preferences: WorkPreferencesRo
           />
         </Field>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <fieldset className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+          <legend className="mb-3 text-base font-semibold tracking-tight">Compensation preferences</legend>
           <Field
             label="Minimum full-time compensation"
             hint="Annual, in your preferred currency. Optional."
@@ -94,7 +95,7 @@ export function PreferencesTab({ preferences }: { preferences: WorkPreferencesRo
           >
             <Input id="minCompPartTime" type="number" min={0} step="any" placeholder="e.g. 800" {...form.register("minCompPartTime")} />
           </Field>
-        </div>
+        </fieldset>
 
         <div>
           <Button type="submit" disabled={pending}>

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Markdown } from "@/components/ui/markdown";
-import { Badge, EmptyState, Progress } from "@/components/ui/primitives";
+import { Badge, Card, EmptyState, Progress } from "@/components/ui/primitives";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Select, Textarea } from "@/components/ui/inputs";
@@ -136,23 +136,35 @@ export function ApplyWizard(props: WizardProps) {
     );
   }
 
+  const currentComplete = completedIds.has(currentTemplate.id);
+  const stepBody = (
+    <StepBody
+      key={currentTemplate.id}
+      step={current}
+      existingPayload={completions[currentTemplate.id] ?? {}}
+      props={props}
+      onComplete={onComplete}
+      pending={pending}
+      redo={currentComplete}
+    />
+  );
+
   return (
-    <div className="page-container max-w-3xl">
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className="text-[13px] text-muted-foreground">Applying to</p>
-            <h1 className="text-xl font-medium tracking-[-0.02em]">{props.opportunity.title}</h1>
-          </div>
+    <div className="page-container max-w-3xl wrap-anywhere">
+      <header className="flex flex-col gap-4">
+        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="page-heading min-w-0 flex-1">{props.opportunity.title}</h1>
           <Button variant="ghost" size="sm" disabled={pending || submitting} onClick={() => router.push("/home")}>
             Exit application
           </Button>
         </div>
-        <Progress value={(completedIds.size / Math.max(1, props.steps.length)) * 100} />
-        <p className="text-[13px] text-muted-foreground">
-          {completedIds.size} of {props.steps.length} steps complete
-          {ready && !submitted ? " — ready to submit" : ""}
-        </p>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p role="status" className="text-sm font-medium tabular-nums">{completedIds.size} of {props.steps.length} steps complete</p>
+            <Badge tone={ready ? "success" : "neutral"}>{ready ? "Ready to submit" : "Draft"}</Badge>
+          </div>
+          <Progress value={(completedIds.size / props.steps.length) * 100} />
+        </div>
       </header>
 
       {!props.phoneVerified ? (
@@ -168,71 +180,62 @@ export function ApplyWizard(props: WizardProps) {
 
       {lastAction === "step" && actionError ? <p role="alert" className="rounded-control border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{actionError}</p> : null}
 
-      {/* Step rail */}
-      <ol className="flex flex-wrap gap-2" aria-label="Application steps">
+      <div className="flex flex-col gap-2 sm:hidden">
+        <label htmlFor="application-step" className="text-sm font-medium">Application steps</label>
+        <Select id="application-step" value={index} disabled={pending || submitting} onChange={(event) => setIndex(Number(event.target.value))}>
+          {props.steps.map((row, i) => <option key={row.rowId} value={i}>
+            {i + 1}. {row.step?.name ?? "Step"}{row.step && completedIds.has(row.step.id) ? " (complete)" : ""}
+          </option>)}
+        </Select>
+      </div>
+      <ol className="hidden flex-wrap gap-2 sm:flex" aria-label="Application steps">
         {props.steps.map((step, i) => {
           const done = step.step ? completedIds.has(step.step.id) : false;
           return (
-            <li key={step.rowId}>
-              <button
+            <li key={step.rowId} className="min-w-0 max-w-full">
+              <Button
                 type="button"
                 disabled={pending || submitting}
                 onClick={() => setIndex(i)}
                 aria-current={i === index ? "step" : undefined}
-                className={
-                  i === index
-                    ? "flex min-h-11 items-center gap-2 rounded-control border border-border-strong bg-surface-hover px-3 py-2 text-sm font-medium"
-                    : done
-                      ? "flex min-h-11 items-center gap-2 rounded-control border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-surface-hover"
-                      : "flex min-h-11 items-center gap-2 rounded-control border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-surface-hover"
-                }
+                variant={i === index ? "secondary" : "ghost"}
+                size="sm"
+                className="max-w-full"
               >
-                <span aria-hidden="true">{done ? "✓" : i + 1}</span>
-                {step.step?.name ?? "Step"}
-              </button>
+                <span className="tabular-nums">{i + 1}.</span>
+                <span className="truncate">{step.step?.name ?? "Step"}</span>
+                {done && <Badge tone="success">Complete</Badge>}
+              </Button>
             </li>
           );
         })}
       </ol>
 
-      <section className="rounded-panel border border-border bg-surface-raised p-4 sm:p-6">
-        <div className="mb-4">
-          <div className="flex items-center gap-2">
-            <Badge tone="neutral">Step {index + 1}</Badge>
-            <h2 className="text-lg font-medium tracking-[-0.01em]">{currentTemplate.name}</h2>
+      <Card>
+        <section aria-labelledby="current-step" className="flex flex-col gap-4 p-4 sm:p-6">
+          <div className="flex flex-col gap-1">
+            <p className="text-xs tabular-nums text-muted-foreground">Step {index + 1} of {props.steps.length}</p>
+            <h2 id="current-step" className="text-lg font-semibold tracking-tight">{currentTemplate.name}</h2>
+            {currentTemplate.description && (
+              <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{currentTemplate.description}</p>
+            )}
           </div>
-          {currentTemplate.description ? (
-            <p className="mt-1 text-sm text-muted-foreground">{currentTemplate.description}</p>
-          ) : null}
-        </div>
-
-        {completedIds.has(currentTemplate.id) ? (
-          <div className="flex flex-col gap-4">
-            <p className="flex items-center gap-2 text-sm">
-              <Badge tone="success">Complete</Badge>
-              <span className="text-muted-foreground">Already saved — you can redo it below.</span>
-            </p>
-            <StepBody
-              key={currentTemplate.id}
-              step={current}
-              existingPayload={completions[currentTemplate.id] ?? {}}
-              props={props}
-              onComplete={onComplete}
-              pending={pending}
-              redo
-            />
-          </div>
-        ) : (
-          <StepBody
-            key={currentTemplate.id}
-            step={current}
-            existingPayload={completions[currentTemplate.id] ?? {}}
-            props={props}
-            onComplete={onComplete}
-            pending={pending}
-          />
-        )}
-      </section>
+          {currentComplete ? (
+            <>
+              <p className="flex flex-wrap items-center gap-2 text-sm">
+                <Badge tone="success">Complete</Badge>
+                <span className="text-muted-foreground">Your response is saved.</span>
+              </p>
+              <details key={currentTemplate.id}>
+                <summary className="w-fit cursor-pointer py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
+                  Review or edit this step
+                </summary>
+                {stepBody}
+              </details>
+            </>
+          ) : stepBody}
+        </section>
+      </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
@@ -240,7 +243,7 @@ export function ApplyWizard(props: WizardProps) {
           disabled={index === 0 || pending}
           onClick={() => setIndex(index - 1)}
         >
-          ← Previous
+          Previous step
         </Button>
         {allDone ? (
           <Button
@@ -256,7 +259,7 @@ export function ApplyWizard(props: WizardProps) {
             disabled={index === props.steps.length - 1 || pending}
             onClick={() => setIndex(index + 1)}
           >
-            Next step →
+            View next step
           </Button>
         )}
       </div>
@@ -377,15 +380,10 @@ function ResumeStep({
 
   if (!activeResume) {
     return (
-      <EmptyState
-        title="No active resume"
-        description="Upload a resume in your profile — it's reused for every application."
-        action={
-          <Link href="/profile?tab=resume" className={buttonClass("primary", "sm")}>
-            Upload resume
-          </Link>
-        }
-      />
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-sm text-muted-foreground">You don’t have an active resume. Upload one to your profile to use it for this application.</p>
+        <Link href="/profile?tab=resume" className={buttonClass()}>Upload resume</Link>
+      </div>
     );
   }
 
@@ -393,13 +391,13 @@ function ResumeStep({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border bg-surface px-3.5 py-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{activeResume.original_name}</p>
+          <p className="wrap-anywhere text-sm font-medium">{activeResume.original_name}</p>
           <p className="text-[13px] text-muted-foreground">Your active resume — reused as-is.</p>
         </div>
         <a
           href={`/api/resumes/${activeResume.id}`}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className={buttonClass("secondary", "sm")}
         >
           View
@@ -499,15 +497,15 @@ function QuizStep({
   };
 
   const submit = async () => {
-    for (const question of questions) {
+    for (const [index, question] of questions.entries()) {
       const value = answers[question.id] ?? "";
       if (question.required && !value.trim()) {
-        setError("Please answer every required question.");
+        setError(`Answer question ${index + 1} to continue.`);
         return;
       }
       const limit = question.maxLength ?? 5000;
       if (value.trim().length > limit) {
-        setError(`Answers must be ${limit} characters or fewer.`);
+        setError(`Shorten your answer to question ${index + 1} to ${limit} characters or fewer.`);
         return;
       }
     }
@@ -682,9 +680,9 @@ function ConfirmStep({
     <div className="flex flex-col gap-4">
       {instructionsMd ? (
         <Markdown>{instructionsMd}</Markdown>
-      ) : (
-        <p className="text-sm text-muted-foreground">{description || `Complete the ${title.toLowerCase()} and confirm below.`}</p>
-      )}
+      ) : !description ? (
+        <p className="text-sm text-muted-foreground">Complete the {title.toLowerCase()} and confirm below.</p>
+      ) : null}
       {linkUrl ? (
         <a href={linkUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm") + " self-start"}>
           Open {title.toLowerCase()} ↗

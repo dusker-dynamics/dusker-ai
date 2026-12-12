@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { emailSchema } from "@repo/experts-shared/schemas";
@@ -11,7 +11,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, FormSection } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/inputs";
 import { Badge } from "@/components/ui/primitives";
-import { toastError, toastSuccess } from "@/lib/toast";
+import { toastSuccess } from "@/lib/toast";
 import { useServerAction } from "@/lib/hooks/use-server-action";
 import { formResolver } from "@/lib/forms";
 import {
@@ -36,7 +36,7 @@ export function AccountTab({
   const verificationAction = useServerAction();
   const emailChangeAction = useServerAction();
   const deletionAction = useServerAction();
-  const inputId = "avatar-file-input";
+  const avatarInput = useRef<HTMLInputElement>(null);
 
   const onAvatar = async (fileList: FileList | null) => {
     const file = fileList?.[0];
@@ -120,18 +120,15 @@ export function AccountTab({
             </span>
           )}
           <div className="flex items-center gap-2">
-            <label
-              htmlFor={inputId}
-              className="inline-flex h-11 cursor-pointer items-center rounded-control border border-border-strong px-4 text-sm font-medium hover:bg-surface-hover"
-            >
-              {avatarAction.pending ? "Uploading…" : profile.avatar_path ? "Replace" : "Upload avatar"}
-            </label>
+            <Button variant="secondary" disabled={avatarAction.pending} onClick={() => avatarInput.current?.click()}>
+              {avatarAction.pending ? "Uploading…" : profile.avatar_path ? "Replace avatar" : "Upload avatar"}
+            </Button>
             <input
-              id={inputId}
+              ref={avatarInput}
               type="file"
               accept="image/jpeg,image/png,image/gif"
               disabled={avatarAction.pending}
-              className="sr-only"
+              className="hidden"
               onChange={(event) => {
                 void onAvatar(event.target.files);
                 event.target.value = "";
@@ -148,7 +145,7 @@ export function AccountTab({
       >
         <div className="flex flex-col gap-3">
           {justVerified ? (
-            <p className="rounded-control border border-success/40 bg-success/5 px-3.5 py-2.5 text-[13px] text-foreground">
+            <p role="status" className="text-sm font-medium text-foreground">
               Email verified — thank you.
             </p>
           ) : null}
@@ -174,26 +171,26 @@ export function AccountTab({
             )}
           </div>
           {resendState === "sent" ? (
-            <p className="text-[13px] text-muted-foreground">
+            <p role="status" className="text-sm text-muted-foreground">
               Verification email requested — check your inbox shortly.
             </p>
           ) : null}
           {resendState === "error" ? (
-            <p role="alert" className="text-[13px] text-warning">
+            <p role="alert" className="text-sm text-destructive">
               {verificationAction.error ?? "Couldn't send right now. Wait a minute and try again."}
             </p>
           ) : null}
-          <form onSubmit={onChangeEmail} noValidate className="flex flex-wrap items-start gap-3">
+          <form onSubmit={onChangeEmail} noValidate className="flex flex-col items-start gap-3">
             <Field
               label="New email"
               required
               error={emailForm.formState.errors.email?.message}
               htmlFor="newEmail"
-              className="w-full max-w-sm"
+              className="w-full"
             >
               <Input id="newEmail" type="email" placeholder="you@example.com" {...emailForm.register("email")} />
             </Field>
-            <div className="sm:pt-6">
+            <div>
               <Button variant="secondary" size="md" type="submit" disabled={emailChangeAction.pending || verificationAction.pending}>
                 {emailChangeAction.pending ? "Requesting…" : "Request change"}
               </Button>
@@ -212,13 +209,13 @@ export function AccountTab({
             <p className="text-sm font-medium">
               Deletion request pending <Badge tone="warning">Awaiting review</Badge>
             </p>
-            <p className="mt-1 text-[13px] text-muted-foreground">
+            <p className="mt-1 wrap-anywhere text-sm text-muted-foreground">
               Requested on record{pendingDeletion.reason ? ` — “${pendingDeletion.reason}”` : ""}. Contact support to
               cancel.
             </p>
           </div>
         ) : (
-          <Button variant="destructive" onClick={() => setDeletionOpen(true)}>
+          <Button variant="destructive" className="self-start" onClick={() => setDeletionOpen(true)}>
             Request account deletion
           </Button>
         )}
@@ -235,7 +232,7 @@ export function AccountTab({
           >
             <Textarea id="deletionReason" rows={3} {...deletionForm.register("reason")} />
           </Field>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             This does not delete anything immediately — an administrator reviews every request.
           </p>
           <div className="flex items-center gap-2">

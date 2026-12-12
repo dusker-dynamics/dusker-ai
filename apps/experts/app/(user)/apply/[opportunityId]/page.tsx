@@ -8,7 +8,7 @@ import {
 } from "@/services/applications.service";
 import { getOpportunityById } from "@/services/explore.service";
 import { getProfileBundle } from "@/services/profile.service";
-import { EmptyState } from "@/components/ui/primitives";
+import { Badge, Card } from "@/components/ui/primitives";
 import { buttonClass } from "@/components/ui/button";
 import { StartApplication } from "@/components/apply/start-application";
 
@@ -29,18 +29,20 @@ export default async function ApplyPage({
   const application = await getApplicationForOpportunity(opportunityId);
   if (application && application.status !== "in_progress") redirect(`/applications/${application.id}`);
   if (!application) {
-    // A recoverable failure is not a missing page — show the reason and let
-    // the user retry instead of dropping them on a 404.
+    const open = opportunity.status === "published";
     return (
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-5 py-16 sm:px-8">
-        <EmptyState
-          title={String(opportunity.title)}
-          description="Start a draft, complete the required steps, then review and submit. Opening this page does not create an application."
-          action={
-            opportunity.status === "published" ? <StartApplication opportunityId={opportunityId} /> : <p>This opportunity is no longer accepting applications.</p>
-          }
-        />
-        <Link href={`/jobs/${opportunity.slug}`} className={buttonClass("secondary", "sm")}>Back to opportunity</Link>
+      <div className="page-container max-w-2xl">
+        <Link href={`/jobs/${opportunity.slug}`} className={buttonClass("ghost", "sm", "self-start")}>Back to opportunity</Link>
+        <Card>
+          <div className="flex flex-col items-start gap-4 p-5 sm:p-6">
+            {!open && <Badge>Closed</Badge>}
+            <h1 className="page-heading wrap-anywhere">{String(opportunity.title)}</h1>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {open ? "Start a draft and confirm each step to save your progress. You can come back to submit when you’re ready." : "This opportunity is no longer accepting applications."}
+            </p>
+            {open ? <StartApplication opportunityId={opportunityId} /> : <Link href="/explore" className={buttonClass()}>Explore opportunities</Link>}
+          </div>
+        </Card>
       </div>
     );
   }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { PlatformThemeProvider } from "@repo/ui/theme-select";
 import { Toaster } from "@/components/toast/toaster";
 import { siteConfig } from "@/config/site";
 import "@fontsource-variable/space-grotesk";
@@ -32,12 +33,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="min-h-svh">
-        {children}
-        <Toaster />
+        <PlatformThemeProvider>
+          {children}
+          <Toaster />
+        </PlatformThemeProvider>
       </body>
     </html>
   );

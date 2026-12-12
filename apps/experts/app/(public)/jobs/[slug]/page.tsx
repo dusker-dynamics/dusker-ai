@@ -63,9 +63,11 @@ export default async function JobPage({
   searchParams: Promise<{ from?: string }>;
 }) {
   const { slug } = await params;
-  const from = safeReturnPath((await searchParams).from, "/#opportunities");
-  const backHref = from.startsWith("/?") || from === "/#opportunities" || from.startsWith("/explore?") ? from : "/#opportunities";
   const profile = await getCurrentProfile();
+  const defaultBrowse = profile?.status === "active" && profile.onboarding_completed_at ? "/explore" : "/#opportunities";
+  const from = safeReturnPath((await searchParams).from, defaultBrowse);
+  const browsePath = from.split(/[?#]/, 1)[0];
+  const backHref = browsePath === "/" || browsePath === "/explore" ? from : defaultBrowse;
 
   // Signed-in users get progress/apply state; anonymous get the public view.
   const opportunity = profile
@@ -99,6 +101,7 @@ export default async function JobPage({
   ) as boolean;
 
   const badges: string[] = [];
+  // Server-rendered freshness uses the request time, even on anonymous detail pages.
   if (
     opportunity.published_at &&
     Date.now() - new Date(opportunity.published_at).getTime() <=
@@ -113,12 +116,12 @@ export default async function JobPage({
   return (
     <div className="page-container">
       <header className="flex flex-col gap-4 border-b border-border pb-8">
-        <Link
+        <a
           href={backHref}
           className="text-[13px] text-muted-foreground underline-offset-2 hover:underline"
         >
           ← All opportunities
-        </Link>
+        </a>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="max-w-3xl text-2xl font-medium leading-tight tracking-tight sm:text-3xl">

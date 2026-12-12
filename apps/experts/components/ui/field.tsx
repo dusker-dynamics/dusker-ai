@@ -88,21 +88,23 @@ export function Field({
 }
 
 export function FormSection({
+  id,
   title,
   description,
   children,
   actions,
 }: {
+  id?: string;
   title: string;
   description?: string;
   children: React.ReactNode;
   actions?: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4">
+    <section id={id} className="flex min-w-0 scroll-mt-20 flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h2 className="text-lg font-medium tracking-[-0.01em]">{title}</h2>
+        <div className="flex flex-col gap-0.5">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>
           {description ? (
             <p className="max-w-prose text-sm text-muted-foreground">
               {description}

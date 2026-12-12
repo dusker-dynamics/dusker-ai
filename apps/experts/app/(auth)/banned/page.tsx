@@ -11,8 +11,8 @@ export default async function BannedPage({
 }) {
   const params = await searchParams;
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-4 px-5 text-center">
-      <h1 className="text-[22px] font-medium tracking-[-0.02em]">Your account is banned</h1>
+    <div className="flex min-w-0 flex-col items-start gap-4">
+      <h1 className="text-2xl font-medium tracking-tight">Your account is banned</h1>
       <p className="max-w-md text-sm text-muted-foreground">
         This account no longer has access to {siteConfig.name}. If you believe
         this is a mistake, contact{" "}
@@ -26,7 +26,7 @@ export default async function BannedPage({
       </p>
       <SignOutButton />
       {params.reason ? (
-        <p className="max-w-md text-[13px] text-subtle-foreground">
+        <p className="max-w-full wrap-anywhere text-sm text-subtle-foreground">
           Reason noted by an administrator: {String(params.reason)}
         </p>
       ) : null}

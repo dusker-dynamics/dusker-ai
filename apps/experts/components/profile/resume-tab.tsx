@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -22,11 +22,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FormSection } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/inputs";
 import { PhoneInput } from "@/components/ui/phone-input";
-import { Spinner } from "@/components/ui/primitives";
+import { Badge } from "@/components/ui/primitives";
 import {
   EntitySection,
-  END_YEAR_OPTIONS,
-  YEAR_OPTIONS,
   type EntityRow,
 } from "./entity-section";
 import {
@@ -75,7 +73,7 @@ export function ResumeTab({ bundle }: { bundle: ProfileBundleInput }) {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[180px_minmax(0,1fr)]">
       <ScrollSpy items={RESUME_SECTIONS} />
-      <div className="flex min-w-0 flex-col gap-8">
+      <div className="flex min-w-0 flex-col gap-6 [&>section+section]:border-t [&>section+section]:border-border [&>section+section]:pt-6">
         <PersonalInfoForm profile={bundle.profile} />
         <ResumeSection resumes={bundle.resumes} />
         <SummaryForm initial={bundle.profile.summary ?? ""} />
@@ -366,13 +364,24 @@ function ScrollSpy({
   }, [items]);
 
   return (
-    <nav aria-label="Profile sections" className="hidden lg:block">
-      <ul className="sticky top-20 flex flex-col gap-1">
+    <nav aria-label="Resume sections" className="min-w-0">
+      <div className="lg:hidden">
+        <Field label="Jump to section" htmlFor="resume-section">
+          <Select id="resume-section" value={active} onChange={(event) => {
+            setActive(event.target.value);
+            window.location.hash = event.target.value;
+          }}>
+            {items.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </Select>
+        </Field>
+      </div>
+      <ul className="sticky top-20 hidden max-h-[calc(100dvh-6rem)] flex-col gap-1 overflow-y-auto lg:flex">
         {items.map((item) => (
           <li key={item.id}>
             <a
               href={`#${item.id}`}
-              className={`block rounded-control px-3 py-1.5 text-[13px] transition-colors ${
+              aria-current={active === item.id ? "location" : undefined}
+              className={`block rounded-control px-3 py-1.5 text-sm transition-colors ${
                 active === item.id
                   ? "bg-surface-hover font-medium text-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -412,11 +421,11 @@ function PersonalInfoForm({ profile }: { profile: ProfileRow }) {
 
   return (
     <FormSection
+      id="section-personal"
       title="Personal info"
       description="This is how you appear to Dusker's recruiting team."
     >
       <form
-        id="section-personal"
         onSubmit={onSubmit}
         noValidate
         className="flex scroll-mt-20 flex-col gap-4"
@@ -435,7 +444,7 @@ function PersonalInfoForm({ profile }: { profile: ProfileRow }) {
         </Field>
         <Field
           label="Email"
-          hint="Contact support to change your email."
+          hint="Request an email change in Account."
           htmlFor="email"
         >
           <Input id="email" value={profile.email} disabled />
@@ -505,7 +514,7 @@ function formatFileSize(bytes: number): string {
 function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
   const router = useRouter();
   const { pending, run } = useServerAction();
-  const inputId = "resume-file-input";
+  const fileInput = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<ResumeRow[]>(resumes);
   const [serverRows, setServerRows] = useState<ResumeRow[]>(resumes);
 
@@ -583,10 +592,11 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
 
   return (
     <FormSection
+      id="section-resume"
       title="Resume"
       description="PDF, up to 4 MiB. The active resume is attached to every application."
     >
-      <div id="section-resume" className="flex scroll-mt-20 flex-col gap-3">
+      <div className="flex flex-col gap-3">
         {active ? (
           <div className="flex flex-col gap-3 rounded-panel border border-border bg-surface-raised px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
@@ -594,11 +604,9 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
                 <p className="truncate text-sm font-medium">
                   {active.original_name}
                 </p>
-                <span className="rounded-[4px] bg-success/10 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-success">
-                  Active
-                </span>
+                <Badge tone="success">Active</Badge>
               </div>
-              <p className="mt-0.5 text-[13px] text-muted-foreground">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Uploaded on {formatShortDate(active.uploaded_at)} ·{" "}
                 {formatFileSize(active.size_bytes)}
               </p>
@@ -607,17 +615,14 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
               <a
                 href={`/api/resumes/${active.id}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className={buttonClass("secondary", "sm")}
               >
                 View
               </a>
-              <label
-                htmlFor={inputId}
-                className={buttonClass("secondary", "sm", "cursor-pointer")}
-              >
+              <Button variant="secondary" size="sm" disabled={pending} onClick={() => fileInput.current?.click()}>
                 Replace
-              </label>
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"
@@ -630,17 +635,14 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
             </div>
           </div>
         ) : (
-          <label
-            htmlFor={inputId}
-            className="flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-dashed border-border-strong px-4 py-3 text-sm text-muted-foreground hover:bg-surface"
-          >
-            {pending ? <Spinner /> : "Upload resume (PDF)"}
-          </label>
+          <Button variant="secondary" className="self-start" disabled={pending} onClick={() => fileInput.current?.click()}>
+            {pending ? "Uploading…" : "Upload resume (PDF)"}
+          </Button>
         )}
 
         {previous.length > 0 ? (
           <div className="flex flex-col gap-2 rounded-panel border border-border px-4 py-3.5">
-            <p className="text-[13px] font-medium">Previous versions</p>
+            <p className="text-sm font-medium">Previous versions</p>
             <ul className="flex flex-col divide-y divide-border">
               {previous.map((resume) => (
                 <li
@@ -648,7 +650,7 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
                   className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-medium">
+                    <p className="truncate text-sm font-medium">
                       {resume.original_name}
                     </p>
                     <p className="text-xs text-muted-foreground">
@@ -656,11 +658,11 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
                       {formatFileSize(resume.size_bytes)}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
                     <a
                       href={`/api/resumes/${resume.id}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className={buttonClass("ghost", "sm")}
                     >
                       View
@@ -690,7 +692,7 @@ function ResumeSection({ resumes }: { resumes: ResumeRow[] }) {
         ) : null}
 
         <input
-          id={inputId}
+          ref={fileInput}
           type="file"
           accept="application/pdf"
           className="hidden"
@@ -722,11 +724,11 @@ function SummaryForm({ initial }: { initial: string }) {
 
   return (
     <FormSection
+      id="section-summary"
       title="Summary"
       description="A short professional summary recruiters will read first."
     >
       <form
-        id="section-summary"
         onSubmit={onSubmit}
         noValidate
         className="flex scroll-mt-20 flex-col gap-3"
@@ -776,11 +778,11 @@ function CodingProfilesForm({ initial }: { initial: EntityRow | null }) {
 
   return (
     <FormSection
+      id="section-coding_profiles"
       title="Coding profiles"
       description="Usernames only — no URLs."
     >
       <form
-        id="section-coding_profiles"
         onSubmit={onSubmit}
         noValidate
         className="grid scroll-mt-20 grid-cols-1 gap-4 sm:grid-cols-2"
@@ -845,14 +847,12 @@ function NamedChipsSection({
   };
 
   return (
-    <FormSection title={title} description={hint}>
-      <div id={sectionId} className="scroll-mt-20">
+    <FormSection id={sectionId} title={title} description={hint}>
         <ChipInput
           value={values}
           onChange={(next) => void syncValues(next)}
           suggestions={suggestions}
         />
-      </div>
     </FormSection>
   );
 
@@ -885,6 +885,7 @@ function LanguagesSection({ items }: { items: EntityRow[] }) {
     if (result?.ok) {
       setRows((prev) => [
         ...prev,
+        // Preserve the temporary row identity used by the existing language form.
         { id: `tmp-${Date.now()}`, name, proficiency },
       ]);
       setDraft("");
@@ -903,15 +904,17 @@ function LanguagesSection({ items }: { items: EntityRow[] }) {
 
   return (
     <FormSection
+      id="section-languages"
       title="Languages"
       description="What languages can you natively speak, read, and write?"
     >
-      <div id="section-languages" className="flex scroll-mt-20 flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Language name"
+            aria-label="Language name"
             className="max-w-52"
             onKeyDown={(event) => {
               if (event.key === "Enter") {
@@ -942,17 +945,17 @@ function LanguagesSection({ items }: { items: EntityRow[] }) {
         </div>
         <div className="flex flex-wrap gap-1.5">
           {rows.length === 0 ? (
-            <p className="text-[13px] text-subtle-foreground">
+            <p className="text-sm text-muted-foreground">
               No languages added yet.
             </p>
           ) : null}
           {rows.map((row) => (
             <span
               key={`${row.id}-${row.name}`}
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-muted px-2 py-1 text-[13px]"
+              className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-control bg-muted px-2 py-1 text-sm"
             >
-              <span className="font-medium">{row.name}</span>
-              <span className="text-subtle-foreground">
+              <span className="wrap-anywhere font-medium">{row.name}</span>
+              <span className="text-muted-foreground">
                 · {row.proficiency}
               </span>
               <button

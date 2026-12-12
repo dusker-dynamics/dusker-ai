@@ -10,7 +10,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   secondary:
     "border border-border-strong bg-transparent text-foreground hover:bg-surface-hover",
   ghost: "bg-transparent text-foreground hover:bg-surface-hover",
-  destructive: "bg-destructive text-white hover:bg-destructive/90",
+  destructive: "bg-destructive/10 text-destructive hover:bg-destructive/20",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

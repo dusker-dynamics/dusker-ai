@@ -21,5 +21,5 @@ export function Textarea({ className, rows = 4, ...props }: React.ComponentProps
 }
 export function Select({ className, children, ...props }: React.ComponentProps<"select">) {
   const field = useFieldControl();
-  return <div className={cn("relative w-full min-w-0", className)}><select id={field.id} aria-describedby={field.describedBy} aria-invalid={field.invalid || undefined} required={field.required} className={cn(baseControl, "h-11 appearance-none pl-3 pr-9 text-base md:h-10 md:text-sm")} {...props}>{children}</select><HugeiconsIcon icon={ArrowDown01Icon} size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" /></div>;
+  return <div className={cn("relative w-full min-w-0", className)}><select id={field.id} aria-describedby={field.describedBy} aria-invalid={field.invalid || undefined} required={field.required} className={cn(baseControl, "h-11 appearance-none pl-3 pr-9 text-base md:text-sm")} {...props}>{children}</select><HugeiconsIcon icon={ArrowDown01Icon} size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" /></div>;
 }

@@ -1,9 +1,64 @@
-/* Shared, restrained brand treatment from apps/web's ambient palette. */
+/* Admin and Experts use the same surfaces, controls and state colors. */
 :root {
-  --brand-coral: #f66c53;
-  --brand-peach: #f9c4a1;
-  --brand-blue: #395ac9;
-  --brand-deep-blue: #294aab;
+  --platform-header-height: 3rem;
+  color-scheme: light;
+  --background: #fafafa;
+  --foreground: #202120;
+  --surface: #f5f5f4;
+  --surface-raised: #fff;
+  --surface-hover: #eaeae8;
+  --primary: var(--foreground);
+  --primary-hover: #373936;
+  --primary-foreground: #fff;
+  --muted-foreground: #5e625d;
+  --subtle-foreground: #686c66;
+  --destructive: #b62626;
+  --success: #167442;
+  --warning: #925706;
+  --border: #dedfdb;
+  --border-strong: #bfc2bb;
+  --input: var(--border-strong);
+  --ring: var(--foreground);
+  --shape-control: 0.375rem;
+  --shape-menu: 0.5rem;
+  --shape-panel: 0.625rem;
+  --elevation-menu: 0 8px 24px rgb(24 26 24 / 0.08);
+  --card: var(--surface-raised);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --primary-soft: var(--surface);
+  --primary-ink: var(--foreground);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--foreground);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--surface-hover);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --background: #101110;
+  --foreground: #f2f3ef;
+  --surface: #191a19;
+  --surface-raised: #1e201e;
+  --surface-hover: #2c2e2b;
+  --primary-hover: #dbddd7;
+  --primary-foreground: #161715;
+  --muted-foreground: #b4b8af;
+  --subtle-foreground: #a2a89e;
+  --destructive: #ff9494;
+  --success: #79d99d;
+  --warning: #efbe73;
+  --border: #343732;
+  --border-strong: #5d6359;
+  --elevation-menu: 0 8px 24px rgb(0 0 0 / 0.24);
 }
 
 .platform-brand {
@@ -16,51 +71,39 @@
 }
 .platform-wordmark {
   font-family: "Space Grotesk Variable", var(--font-sans), sans-serif;
-  font-size: 28px;
+  font-size: 1.25rem;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.015em;
   white-space: nowrap;
 }
 
-.platform-mark { overflow: visible; transform: translateY(var(--logo-rise, 0px)) rotate(var(--logo-tilt, 0deg)); transition: transform 220ms cubic-bezier(.2,.8,.2,1); }
-.platform-mark path { transform-box: fill-box; transform-origin: center; --fragment-x: -240px; --fragment-y: 120px; --fragment-turn: -12deg; }
-.platform-mark path:nth-child(even) { --fragment-x: 180px; --fragment-y: -160px; --fragment-turn: 12deg; }
-.platform-mark path:nth-child(3n) { animation-delay: 42ms; }
-.platform-mark path:nth-child(4n) { animation-delay: 84ms; }
-@media (prefers-reduced-motion: no-preference) {
-  a:focus-visible .platform-mark path:not(:nth-child(3)) { animation: platform-resolve 720ms cubic-bezier(.22,1,.36,1) both; }
-  @media (hover: hover) and (pointer: fine) {
-    a:hover .platform-mark path:not(:nth-child(3)), .platform-brand:hover .platform-mark path:not(:nth-child(3)) { animation: platform-resolve 720ms cubic-bezier(.22,1,.36,1) both; }
-  }
+/* The vector mark supplies the initial D; keep the complete word in the DOM. */
+.platform-wordmark::first-letter {
+  font-size: 0;
+  letter-spacing: 0;
 }
-@keyframes platform-resolve {
-  0%, 100% { transform: translate(0,0) rotate(0); }
-  28% { transform: translate(var(--fragment-x),var(--fragment-y)) rotate(var(--fragment-turn)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .platform-mark { transform: none; transition: none; }
-}
-.platform-wash {
-  background-image: radial-gradient(ellipse at 100% 0%,
-    color-mix(in srgb, var(--brand-blue) 12%, transparent),
-    color-mix(in srgb, var(--brand-coral) 7%, transparent) 24%,
-    color-mix(in srgb, var(--brand-peach) 5%, transparent) 38%, transparent 62%);
-  background-repeat: no-repeat;
-  background-size: 100% 600px;
-}
-.platform-header {
-  background-image: linear-gradient(105deg, transparent 55%,
-    color-mix(in srgb, var(--brand-peach) 8%, transparent) 80%,
-    color-mix(in srgb, var(--brand-blue) 5%, transparent));
-}
+
 [data-slot="sidebar-menu-button"][data-active="true"] {
-  background: linear-gradient(100deg,
-    color-mix(in srgb, var(--brand-blue) 9%, var(--surface-raised)),
-    color-mix(in srgb, var(--brand-peach) 9%, var(--surface-raised)));
-  color: var(--brand-deep-blue);
-  box-shadow: inset 2px 0 0 var(--brand-blue);
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
 }
 .platform-step-complete {
-  background: linear-gradient(90deg, var(--brand-deep-blue), var(--brand-blue));
+  background: var(--success);
+}
+
+:root {
+  --info: #3755a4;
+  --info-foreground: #293f7e;
+  --success-foreground: #105730;
+  --warning-foreground: #704205;
+  --destructive-foreground: #8e2020;
+}
+
+:root.dark {
+  --info: #a4baff;
+  --info-foreground: var(--info);
+  --success-foreground: var(--success);
+  --warning-foreground: var(--warning);
+  --destructive-foreground: var(--destructive);
 }

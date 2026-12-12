@@ -80,7 +80,7 @@ export function LocationTab({ location }: { location: LocationRow | null }) {
     >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8">
         <fieldset className="flex flex-col gap-4">
-          <legend className="text-sm font-medium">Location of residence</legend>
+          <legend className="mb-3 text-base font-semibold tracking-tight">Home address</legend>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Country" required error={form.formState.errors.country?.message} htmlFor="country">
               <Select id="country" {...form.register("country")}>
@@ -100,7 +100,7 @@ export function LocationTab({ location }: { location: LocationRow | null }) {
         </fieldset>
 
         <fieldset className="flex flex-col gap-4">
-          <legend className="text-sm font-medium">Physical working location</legend>
+          <legend className="mb-3 text-base font-semibold tracking-tight">Work location</legend>
           <Checkbox
             label="Same as my location of residence"
             {...form.register("physicalSame")}
@@ -126,7 +126,7 @@ export function LocationTab({ location }: { location: LocationRow | null }) {
         </fieldset>
 
         <fieldset className="flex flex-col gap-4">
-          <legend className="text-sm font-medium">Legal attestation</legend>
+          <legend className="mb-3 text-base font-semibold tracking-tight">Work authorization</legend>
           <Field label="Date of birth" required error={form.formState.errors.dateOfBirth?.message} htmlFor="dateOfBirth">
             <Controller control={form.control} name="dateOfBirth" render={({ field }) => (
               <DatePicker {...field} id="dateOfBirth" label="date of birth" max={localDateOnly(new Date())} />
@@ -145,7 +145,7 @@ export function LocationTab({ location }: { location: LocationRow | null }) {
         </fieldset>
 
         <fieldset className="flex flex-col gap-4">
-          <legend className="text-sm font-medium">Digital signature</legend>
+          <legend className="mb-3 text-base font-semibold tracking-tight">Digital signature</legend>
           <Field
             label="Full legal name (signature)"
             required

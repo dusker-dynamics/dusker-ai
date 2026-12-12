@@ -39,6 +39,7 @@ export default async function MemberExplore({
   };
 
   const { items, total, page } = await listOpportunities(filters);
+  const from = encodeURIComponent(`/explore?${buildQuery(params, page)}`);
   const hasFilters = Boolean(
     params.q ||
     params.pay ||
@@ -77,11 +78,9 @@ export default async function MemberExplore({
               : "New projects are added regularly — check back soon."
           }
           action={
-            hasFilters ? (
-              <Link href="/explore" className={buttonClass("secondary", "sm")}>
-                Clear filters
-              </Link>
-            ) : null
+            <Link href={hasFilters ? "/explore" : "/home"} className={buttonClass("secondary", "sm")}>
+              {hasFilters ? "Clear filters" : "Back to workspace"}
+            </Link>
           }
         />
       ) : (
@@ -98,7 +97,7 @@ export default async function MemberExplore({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <Link
-                      href={`/jobs/${item.slug}`}
+                      href={`/jobs/${item.slug}?from=${from}`}
                       className="text-base font-medium leading-6 underline-offset-4 hover:underline"
                     >
                       {item.title}
@@ -145,7 +144,7 @@ export default async function MemberExplore({
                       : "Just opened"}
                   </span>
                   <Link
-                    href={done ? `/apply/${item.id}` : `/jobs/${item.slug}`}
+                    href={done ? `/apply/${item.id}` : `/jobs/${item.slug}?from=${from}`}
                     className={
                       done
                         ? buttonClass("primary", "sm")

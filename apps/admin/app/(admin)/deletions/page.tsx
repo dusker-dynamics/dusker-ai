@@ -6,97 +6,269 @@ import { DeletionDecisionButtons } from "@/components/deletions/decision-buttons
 import { listDeletionJobs } from "@/services/user-deletion.service";
 import { RetryDeletionButton } from "@/components/deletions/retry-button";
 
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buttonClass } from "@/components/ui/button";
+
 export const dynamic = "force-dynamic";
 
-const TONES: Record<string, "neutral" | "success" | "warning" | "destructive"> = {
-  pending: "warning",
-  processed: "success",
-  rejected: "destructive",
-};
+const TONES: Record<string, "neutral" | "success" | "warning" | "destructive"> =
+  {
+    pending: "warning",
+    processed: "success",
+    rejected: "destructive",
+  };
 
-export default async function DeletionsPage({ searchParams }: { searchParams: Promise<{ pendingPage?: string; processedPage?: string; jobsPage?: string }> }) {
+export default async function DeletionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    pendingPage?: string;
+    processedPage?: string;
+    jobsPage?: string;
+  }>;
+}) {
   const params = await searchParams;
-  const pageNumber = (value?: string) => Number.isFinite(Number(value)) ? Math.max(1, Math.min(10000, Math.trunc(Number(value)))) : 1;
+  const pageNumber = (value?: string) =>
+    Number.isFinite(Number(value))
+      ? Math.max(1, Math.min(10000, Math.trunc(Number(value))))
+      : 1;
   const pendingPage = pageNumber(params.pendingPage);
   const processedPage = pageNumber(params.processedPage);
   const jobsPage = pageNumber(params.jobsPage);
-  const pageLink = (key: string, page: number) => `?${new URLSearchParams({ pendingPage: String(pendingPage), processedPage: String(processedPage), jobsPage: String(jobsPage), [key]: String(page) })}`;
-  const { items, pendingTotal = 0, processedTotal = 0 } = await listDeletionRequests(pendingPage, processedPage);
-  const { items: jobs, pendingTotal: pendingJobs } = await listDeletionJobs(jobsPage);
+  const pageLink = (key: string, page: number) =>
+    `?${new URLSearchParams({ pendingPage: String(pendingPage), processedPage: String(processedPage), jobsPage: String(jobsPage), [key]: String(page) })}`;
+  const {
+    items,
+    pendingTotal = 0,
+    processedTotal = 0,
+  } = await listDeletionRequests(pendingPage, processedPage);
+  const { items: jobs, pendingTotal: pendingJobs } =
+    await listDeletionJobs(jobsPage);
   const pending = items.filter((item) => item.status === "pending");
   const processed = items.filter((item) => item.status !== "pending");
+
+  function pagination(
+    label: string,
+    key: string,
+    page: number,
+    total: number,
+    section: string,
+  ) {
+    if (page === 1 && total <= 25) return null;
+    return (
+      <nav
+        aria-label={`${label} pages`}
+        className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-sm"
+      >
+        <span className="mr-auto text-muted-foreground">Page {page}</span>
+        {page > 1 && (
+          <Link
+            href={`${pageLink(key, page - 1)}#${section}`}
+            className={buttonClass("secondary", "sm")}
+          >
+            Previous
+          </Link>
+        )}
+        {page * 25 < total && (
+          <Link
+            href={`${pageLink(key, page + 1)}#${section}`}
+            className={buttonClass("secondary", "sm")}
+          >
+            Next
+          </Link>
+        )}
+      </nav>
+    );
+  }
 
   return (
     <div className="admin-page">
       <header>
         <h1 className="admin-page-title">Deletion requests</h1>
         <p className="admin-page-description">
-          Processing hard-deletes the account and all of its data via cascades.
+          Review account deletion requests and retry incomplete operations.
+          Deleting an account permanently removes its data.
         </p>
       </header>
-      {jobs.length ? <section aria-label="Deletion operations" className="flex flex-col gap-3"><h2 className="text-lg font-medium">Deletion operations</h2><p className="text-sm text-muted-foreground">Incomplete operations and the latest 25 completions. Completed records retain no profile or contact details.</p>{jobs.map((job) => <div key={job.id} className="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-border p-4"><div className="min-w-0"><p className="break-all text-sm">Operation {job.id}</p><p className="text-xs text-muted-foreground">{job.failure_stage ?? job.status} · Started {formatShortDate(job.created_at)}</p></div>{job.status === "completed" ? <Badge tone="success">Completed</Badge> : <RetryDeletionButton id={job.id} />}</div>)}</section> : null}
-      <nav aria-label="Incomplete operation pages" className="flex gap-4 text-sm">
-        {jobsPage > 1 ? <Link className="inline-flex min-h-11 items-center underline" href={pageLink("jobsPage", jobsPage - 1)}>Previous operations</Link> : null}
-        {jobsPage * 25 < pendingJobs ? <Link className="inline-flex min-h-11 items-center underline" href={pageLink("jobsPage", jobsPage + 1)}>Next operations</Link> : null}
-      </nav>
-
-      <section aria-label="Pending" className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium tracking-[-0.01em]">Pending ({pendingTotal})</h2>
-        {pending.length === 0 ? (
-          <p className="rounded-panel border border-border bg-surface-raised px-4 py-6 text-center text-sm text-muted-foreground">
-            No pending deletion requests.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-4">
-            {pending.map((request) => (
-              <li key={request.id} className="rounded-panel border border-border bg-surface-raised px-4 py-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">
-                      {request.user_name || "Unknown"}{" "}
-                      <span className="text-xs font-normal text-subtle-foreground">
-                        {request.user_email}
-                      </span>
-                    </p>
-                    <p className="mt-1 text-[13px] text-muted-foreground">
-                      Requested {formatShortDate(request.requested_at)}
-                      {request.reason ? ` — “${request.reason}”` : " (no reason given)"}
-                    </p>
-                  </div>
-                  <DeletionDecisionButtons requestId={request.id} account={[request.user_name.trim(), request.user_email.trim() || request.user_id].filter(Boolean).join(" · ")} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+      <section
+        id="pending"
+        aria-label="Pending requests"
+        className="scroll-mt-20"
+      >
+        <Card>
+          <CardHeader>
+            <CardTitle>Pending requests ({pendingTotal})</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {pending.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No pending deletion requests on this page.
+              </p>
+            ) : (
+              <ul className="grid gap-4">
+                {pending.map((request) => (
+                  <li
+                    key={request.id}
+                    className="flex min-w-0 flex-col items-start justify-between gap-3 border-b border-border pb-4 last:border-0 last:pb-0 lg:flex-row"
+                  >
+                    <div className="grid min-w-0 gap-1 text-sm">
+                      <Link
+                        href={`/users/${request.user_id}`}
+                        className="w-fit max-w-full break-words font-medium underline-offset-4 hover:underline"
+                      >
+                        {request.user_name ||
+                          request.user_email ||
+                          request.user_id}
+                      </Link>
+                      {request.user_name && request.user_email && (
+                        <span className="break-all text-muted-foreground">
+                          {request.user_email}
+                        </span>
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        Requested {formatShortDate(request.requested_at)}
+                      </p>
+                      <p className="break-words whitespace-pre-wrap">
+                        {request.reason || "No reason provided."}
+                      </p>
+                    </div>
+                    <DeletionDecisionButtons
+                      requestId={request.id}
+                      account={[
+                        request.user_name.trim(),
+                        request.user_email.trim() || request.user_id,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {pagination(
+              "Pending requests",
+              "pendingPage",
+              pendingPage,
+              pendingTotal,
+              "pending",
+            )}
+          </CardContent>
+        </Card>
       </section>
-      <nav aria-label="Pending requests pages" className="flex gap-4 text-sm">{pendingPage > 1 ? <Link className="min-h-11 underline" href={pageLink("pendingPage", pendingPage - 1)}>Previous pending</Link> : null}{pendingPage * 25 < pendingTotal ? <Link className="min-h-11 underline" href={pageLink("pendingPage", pendingPage + 1)}>Next pending</Link> : null}</nav>
-
-      {processed.length > 0 ? (
-        <section aria-label="Processed" className="flex flex-col gap-3">
-          <h2 className="text-lg font-medium tracking-[-0.01em]">Processed ({processedTotal})</h2>
-          <div className="flex flex-col divide-y divide-border rounded-panel border border-border bg-surface-raised">
-            {processed.map((request) => (
-              <div key={request.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="text-[13px]">
-                    {request.user_name || request.user_email || request.user_id.slice(0, 8) + "…"}
-                    <span className="ml-2 text-subtle-foreground">
-                      {formatShortDate(request.requested_at)}
-                      {request.processed_at ? ` → ${formatShortDate(request.processed_at)}` : ""}
-                    </span>
-                  </p>
-                  {request.note ? (
-                    <p className="text-xs text-subtle-foreground">Note: {request.note}</p>
-                  ) : null}
-                </div>
-                <Badge tone={TONES[request.status] ?? "neutral"}>{request.status}</Badge>
-              </div>
-            ))}
-          </div>
+      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
+        <section
+          id="operations"
+          aria-label="Deletion operations"
+          className="min-w-0 scroll-mt-20"
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle>Deletion operations</CardTitle>
+              <p className="admin-page-description">
+                Incomplete operations and the latest 25 completions.
+              </p>
+            </CardHeader>
+            <CardContent>
+              {jobs.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No operations on this page.
+                </p>
+              ) : (
+                <ul className="grid gap-3">
+                  {jobs.map((job) => (
+                    <li
+                      key={job.id}
+                      className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3 last:border-0 last:pb-0"
+                    >
+                      <div className="grid min-w-0 gap-1">
+                        <p className="break-words text-sm font-medium">
+                          {(job.failure_stage ?? job.status).replaceAll(
+                            "_",
+                            " ",
+                          )}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Started {formatShortDate(job.created_at)}
+                        </p>
+                        <p className="break-all text-xs text-muted-foreground">
+                          Operation {job.id}
+                        </p>
+                      </div>
+                      {job.status === "completed" ? (
+                        <Badge tone="success">Completed</Badge>
+                      ) : (
+                        <RetryDeletionButton id={job.id} />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {pagination(
+                "Incomplete operations",
+                "jobsPage",
+                jobsPage,
+                pendingJobs,
+                "operations",
+              )}
+            </CardContent>
+          </Card>
         </section>
-      ) : null}
-      <nav aria-label="Processed requests pages" className="flex gap-4 text-sm">{processedPage > 1 ? <Link className="min-h-11 underline" href={pageLink("processedPage", processedPage - 1)}>Previous processed</Link> : null}{processedPage * 25 < processedTotal ? <Link className="min-h-11 underline" href={pageLink("processedPage", processedPage + 1)}>Next processed</Link> : null}</nav>
+        <section
+          id="processed"
+          aria-label="Processed requests"
+          className="min-w-0 scroll-mt-20"
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle>Processed requests ({processedTotal})</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {processed.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No processed requests on this page.
+                </p>
+              ) : (
+                <ul className="grid gap-3">
+                  {processed.map((request) => (
+                    <li
+                      key={request.id}
+                      className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3 last:border-0 last:pb-0"
+                    >
+                      <div className="grid min-w-0 gap-1 text-sm">
+                        <p className="break-words font-medium">
+                          {request.user_name ||
+                            request.user_email ||
+                            request.user_id}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Requested {formatShortDate(request.requested_at)}
+                          {request.processed_at &&
+                            ` · Processed ${formatShortDate(request.processed_at)}`}
+                        </p>
+                        {request.note && (
+                          <p className="break-words whitespace-pre-wrap">
+                            Note: {request.note}
+                          </p>
+                        )}
+                      </div>
+                      <Badge tone={TONES[request.status] ?? "neutral"}>
+                        {request.status}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {pagination(
+                "Processed requests",
+                "processedPage",
+                processedPage,
+                processedTotal,
+                "processed",
+              )}
+            </CardContent>
+          </Card>
+        </section>
+      </div>
     </div>
   );
 }
